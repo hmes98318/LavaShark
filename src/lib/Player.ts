@@ -259,9 +259,17 @@ export default class Player {
 
         this.moving = true;
 
-        await this.node?.rest.destroyPlayer(this.guildId);
-
+        // The old node reports the end of the track when its player is destroyed. Node ignores the events of players
+        // that are not assigned to it, so the new node has to be assigned first, otherwise the track would be dropped.
+        const previousNode = this.node;
         this.node = node;
+
+        try {
+            await previousNode?.rest.destroyPlayer(this.guildId);
+        } catch (error) {
+            // The old node may be unreachable, which can be the reason for moving the player.
+            this.lavashark.emit('debug', `Failed to destroy player ${this.guildId} on node ${previousNode?.identifier}: ${error instanceof Error ? error.message : String(error)}`);
+        }
 
         if (Object.keys(this.voiceState).length === 2) {
             this.state = ConnectionState.CONNECTING;

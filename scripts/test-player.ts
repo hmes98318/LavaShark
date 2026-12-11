@@ -19,6 +19,8 @@ type StubNode = {
     node: Node;
     calls: UpdateCall[];
     failNextUpdate: () => void;
+    onDestroyPlayer: (listener: () => void) => void;
+    failDestroyPlayer: () => void;
 };
 
 /**
@@ -28,6 +30,8 @@ type StubNode = {
 function createStubNode(identifier: string): StubNode {
     const calls: UpdateCall[] = [];
     let shouldFail = false;
+    let shouldFailDestroy = false;
+    let destroyListener: () => void = () => { };
 
     const node = {
         identifier,
@@ -40,7 +44,10 @@ function createStubNode(identifier: string): StubNode {
                 }
                 calls.push({ guildId, options: structuredClone(options) });
             },
-            destroyPlayer: async (): Promise<void> => { },
+            destroyPlayer: async (): Promise<void> => {
+                destroyListener();
+                if (shouldFailDestroy) throw new Error('stub node is unreachable');
+            },
         },
     } as unknown as Node;
 
@@ -48,6 +55,8 @@ function createStubNode(identifier: string): StubNode {
         node,
         calls,
         failNextUpdate: () => { shouldFail = true; },
+        onDestroyPlayer: (listener: () => void) => { destroyListener = listener; },
+        failDestroyPlayer: () => { shouldFailDestroy = true; },
     };
 }
 
@@ -184,4 +193,32 @@ test('moveNode does not send filters when none are enabled', async () => {
     await player.moveNode(to.node);
 
     assert.deepEqual(to.calls, [{ guildId: 'guild', options: { volume: 100 } }]);
+});
+
+test('moveNode assigns the new node before the old node destroys the player', async () => {
+    const from = createStubNode('from');
+    const to = createStubNode('to');
+    const player = await createPlayer(from);
+
+    // Node ignores the events of players that are not assigned to it, so the track end that the old node
+    // reports for the destroyed player must not reach the player.
+    let nodeDuringDestroy: Node | null = null;
+    from.onDestroyPlayer(() => { nodeDuringDestroy = player.node; });
+
+    await player.moveNode(to.node);
+
+    assert.equal(nodeDuringDestroy, to.node);
+});
+
+test('moveNode still moves the player when the old node is unreachable', async () => {
+    const from = createStubNode('from');
+    const to = createStubNode('to');
+    const player = await createPlayer(from);
+
+    await player.setVolume(30);
+    from.failDestroyPlayer();
+    await player.moveNode(to.node);
+
+    assert.equal(player.node, to.node);
+    assert.deepEqual(to.calls, [{ guildId: 'guild', options: { volume: 30 } }]);
 });
