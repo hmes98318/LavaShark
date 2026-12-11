@@ -1,7 +1,7 @@
 import type { Dispatcher } from "undici";
 import type Track from "../lib/queue/Track";
 import type UnresolvedTrack from "../lib/queue/UnresolvedTrack";
-import type { FilterOptions } from "./Filter.types";
+import type { FilterPayload } from "./Filter.types";
 import type { ITrack, PlaylistInfo } from "./Track.types";
 
 
@@ -14,7 +14,7 @@ export type UpdatePlayerOptions = {
     endTime?: number;
     volume?: number;
     paused?: boolean;
-    filters?: FilterOptions;
+    filters?: FilterPayload;
     voice?: {
         sessionId: string;
         token: string;

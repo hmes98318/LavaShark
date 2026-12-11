@@ -1,17 +1,16 @@
-import Player from './Player';
+import type Player from './Player';
 
 import type {
     ChannelMixOptions,
     DistortionOptions,
-    EchoOptions,
     FilterOptions,
-    HighPassOptions,
-    LavaDSPXEchoOptions,
+    FilterPayload,
     KaraokeOptions,
-    LavaDSPXFiltersOptions,
-    LavaDSPXLowPassOptions,
+    LavaDSPXEchoOptions,
+    LavaDSPXNormalizationOptions,
+    LavaDSPXPassOptions,
     LowPassOptions,
-    NormalizationOptions,
+    PluginFilterOptions,
     PluginFiltersOptions,
     RotationOptions,
     TimescaleOptions,
@@ -20,10 +19,47 @@ import type {
 } from '../@types';
 
 
+/** The filters of Lavalink itself that are configured with a plain options object. */
+const OBJECT_FILTER_KEYS = [
+    'channelMix',
+    'distortion',
+    'karaoke',
+    'lowPass',
+    'rotation',
+    'timescale',
+    'tremolo',
+    'vibrato'
+] as const;
+
+const MAX_EQUALIZER_BANDS = 15;
+
+type ObjectFilterKey = typeof OBJECT_FILTER_KEYS[number];
+
+/** The filters of Lavalink itself. Plugin filters are open-ended, so they are stored separately. */
+type BuiltInFilterOptions = Omit<FilterOptions, 'pluginFilters'>;
+
+
+/**
+ * Manages the audio filters of a player.
+ *
+ * Lavalink replaces all previously applied filters with every update, so this class keeps the complete filter state.
+ * The `set*` methods that configure a single filter only change that local state and can be chained.
+ * Call {@link Filters.apply} to send the state to the node. {@link Filters.set} and {@link Filters.clear} replace the
+ * whole state and send it immediately.
+ *
+ * @example
+ * ```ts
+ * await player.filters
+ *     .setTimescale({ speed: 1.2 })
+ *     .setLavaDSPXEcho({ echoLength: 0.3, decay: 0.5 })
+ *     .apply();
+ * ```
+ */
 export default class Filters {
     private readonly player: Player;
 
-    private options: FilterOptions;
+    private options: BuiltInFilterOptions;
+    private pluginFilters: Map<string, PluginFilterOptions>;
 
     /**
      * Creates an instance of filters
@@ -32,16 +68,33 @@ export default class Filters {
     constructor(player: Player) {
         this.player = player;
         this.options = {};
+        this.pluginFilters = new Map();
     }
 
     /** Checks if some filter is enabled */
     get enabled(): boolean {
-        return !!Object.keys(this.options).length;
+        return Object.keys(this.options).length > 0 || this.pluginFilters.size > 0;
     }
 
-    /** Gets a copy of active filters object */
+    /** Gets a deep copy of the active filters */
     get active(): FilterOptions {
-        return Object.assign({}, this.options);
+        const options: FilterOptions = { ...this.options };
+
+        if (this.pluginFilters.size > 0) {
+            // Object.fromEntries defines plain properties, so plugin names such as __proto__ cannot touch prototypes.
+            options.pluginFilters = Object.fromEntries(this.pluginFilters);
+        }
+
+        return structuredClone(options);
+    }
+
+    /** Gets the filters object that is sent to Lavalink */
+    get payload(): FilterPayload {
+        const { equalizer, ...filters } = this.active;
+
+        if (!equalizer) return filters;
+
+        return { ...filters, equalizer: equalizer.map((gain, band) => ({ band, gain })) };
     }
 
     /**
@@ -51,23 +104,10 @@ export default class Filters {
      * @param options.leftToRight - The left to right mix
      * @param options.rightToLeft - The right to left mix
      * @param options.rightToRight - The right to right mix
-     * @param apply - Whether to send filter payload to Lavalink or not
      * @returns The filters instance, for chaining calls
      */
-    public setChannelMix(options: ChannelMixOptions | null, apply = true): this {
-        if (options === undefined) throw new TypeError('ChannelMixOptions must not be empty!');
-        if (typeof options !== 'object' || Array.isArray(options)) throw new TypeError('ChannelMixOptions must be an object.');
-
-        if (options === null) {
-            delete this.options.channelMix;
-        }
-        else {
-            this.options.channelMix = options;
-        }
-
-        if (apply) this.apply();
-
-        return this;
+    public setChannelMix(options: ChannelMixOptions | null): this {
+        return this.setObjectFilter('channelMix', options);
     }
 
     /**
@@ -81,44 +121,32 @@ export default class Filters {
      * @param options.tanScale - The tan scale
      * @param options.offset - The offset
      * @param options.scale - The scale
-     * @param apply - Whether to send filter payload to Lavalink or not
      * @returns The filters instance, for chaining calls
      */
-    public setDistortion(options: DistortionOptions | null, apply = true): this {
-        if (options === undefined) throw new TypeError('DistortionOptions must not be empty!');
-        if (typeof options !== 'object' || Array.isArray(options)) throw new TypeError('DistortionOptions must be an object.');
-
-        if (options === null) {
-            delete this.options.distortion;
-        }
-        else {
-            this.options.distortion = options;
-        }
-
-        if (apply) this.apply();
-
-        return this;
+    public setDistortion(options: DistortionOptions | null): this {
+        return this.setObjectFilter('distortion', options);
     }
 
     /**
      * Sets Equalizer filter
      * @param options - The equalizer band array
-     * @param apply - Whether to send filter payload to Lavalink or not
      * @returns The filters instance, for chaining calls
      */
-    public setEqualizer(options: number[] | null, apply = true): this {
+    public setEqualizer(options: number[] | null): this {
         if (options === undefined) throw new TypeError('Equalizer must not be empty!');
+
         if (options === null) {
             delete this.options.equalizer;
-            if (apply) this.apply();
             return this;
         }
 
-        if (typeof options !== 'object' || !Array.isArray(options)) throw new TypeError('Equalizer must be an Array.');
-        if (options.length > 15) throw new RangeError('Equalizer Array size must be less or equal than 15');
+        if (!Array.isArray(options)) throw new TypeError('Equalizer must be an Array.');
+        if (options.length > MAX_EQUALIZER_BANDS) {
+            throw new RangeError(`Equalizer Array size must be less or equal than ${MAX_EQUALIZER_BANDS}`);
+        }
 
-        this.options.equalizer = options;
-        if (apply) this.apply();
+        this.options.equalizer = [...options];
+
         return this;
     }
 
@@ -129,68 +157,30 @@ export default class Filters {
      * @param options.monoLevel - The mono level
      * @param options.filterBand - The band to filter
      * @param options.filterWidth - The filter width
-     * @param apply - Whether to send filter payload to Lavalink or not
      * @returns The filters instance, for chaining calls
      */
-    public setKaraoke(options: KaraokeOptions | null, apply = true): this {
-        if (options === undefined) throw new TypeError('KaraokeOptions must not be empty!');
-        if (typeof options !== 'object' || Array.isArray(options)) throw new TypeError('KaraokeOptions must be an object.');
-
-        if (options === null) {
-            delete this.options.karaoke;
-        }
-        else {
-            this.options.karaoke = options;
-        }
-
-        if (apply) this.apply();
-
-        return this;
+    public setKaraoke(options: KaraokeOptions | null): this {
+        return this.setObjectFilter('karaoke', options);
     }
 
     /**
      * Sets LowPass filter
      * @param options - The lowpass options
      * @param options.smoothing - The lowpass smoothing
-     * @param apply - Whether to send filter payload to Lavalink or not
      * @returns The filters instance, for chaining calls
      */
-    public setLowPass(options: LowPassOptions | null, apply = true): this {
-        if (options === undefined) throw new TypeError('LowPassOptions must not be empty!');
-        if (typeof options !== 'object' || Array.isArray(options)) throw new TypeError('LowPassOptions must be an object.');
-
-        if (options === null) {
-            delete this.options.lowPass;
-        }
-        else {
-            this.options.lowPass = options;
-        }
-
-        if (apply) this.apply();
-        return this;
+    public setLowPass(options: LowPassOptions | null): this {
+        return this.setObjectFilter('lowPass', options);
     }
 
     /**
      * Sets Rotation filter
      * @param options - The rotation options
      * @param options.rotationHz - The rotation speed, in Hertz
-     * @param apply - Whether to send filter payload to Lavalink or not
      * @returns The filters instance, for chaining calls
      */
-    public setRotation(options: RotationOptions | null, apply = true): this {
-        if (options === undefined) throw new TypeError('RotationOptions must not be empty!');
-        if (typeof options !== 'object' || Array.isArray(options)) throw new TypeError('RotationOptions must be an object.');
-
-        if (options === null) {
-            delete this.options.rotation;
-        }
-        else {
-            this.options.rotation = options;
-        }
-
-        if (apply) this.apply();
-
-        return this;
+    public setRotation(options: RotationOptions | null): this {
+        return this.setObjectFilter('rotation', options);
     }
 
     /**
@@ -199,23 +189,10 @@ export default class Filters {
      * @param options.speed - The speed
      * @param options.rate - The rate
      * @param options.pitch - The pitch
-     * @param apply - Whether to send filter payload to Lavalink or not
      * @returns The filters instance, for chaining calls
      */
-    public setTimescale(options: TimescaleOptions | null, apply = true): this {
-        if (options === undefined) throw new TypeError('TimescaleOptions must not be empty!');
-        if (typeof options !== 'object' || Array.isArray(options)) throw new TypeError('TimescaleOptions must be an object.');
-
-        if (options === null) {
-            delete this.options.timescale;
-        }
-        else {
-            this.options.timescale = options;
-        }
-
-        if (apply) this.apply();
-
-        return this;
+    public setTimescale(options: TimescaleOptions | null): this {
+        return this.setObjectFilter('timescale', options);
     }
 
     /**
@@ -223,23 +200,10 @@ export default class Filters {
      * @param options - The tremolo options
      * @param options.frequency - The frequency 0 < f ≤ 14
      * @param options.depth - The depth 0 < d ≤ 1
-     * @param apply - Whether to send filter payload to Lavalink or not
      * @returns The filters instance, for chaining calls
      */
-    public setTremolo(options: TremoloOptions | null, apply = true): this {
-        if (options === undefined) throw new TypeError('TremoloOptions must not be empty!');
-        if (typeof options !== 'object' || Array.isArray(options)) throw new TypeError('TremoloOptions must be an object.');
-
-        if (options === null) {
-            delete this.options.tremolo;
-        }
-        else {
-            this.options.tremolo = options;
-        }
-
-        if (apply) this.apply();
-
-        return this;
+    public setTremolo(options: TremoloOptions | null): this {
+        return this.setObjectFilter('tremolo', options);
     }
 
     /**
@@ -247,160 +211,188 @@ export default class Filters {
      * @param options - The vibrato options
      * @param options.frequency - The frequency 0 < f ≤ 14
      * @param options.depth - The depth 0 < d ≤ 1
-     * @param apply - Whether to send filter payload to Lavalink or not
      * @returns The filters instance, for chaining calls
      */
-    public setVibrato(options: VibratoOptions | null, apply = true): this {
-        if (options === undefined) throw new TypeError('VibratoOptions must not be empty!');
-        if (typeof options !== 'object' || Array.isArray(options)) throw new TypeError('VibratoOptions must be an object.');
-
-        if (options === null) {
-            delete this.options.vibrato;
-        }
-        else {
-            this.options.vibrato = options;
-        }
-
-        if (apply) this.apply();
-
-        return this;
-    }
-
-    public setPluginFilters(options: PluginFiltersOptions | null, apply = true): this {
-        if (options === undefined) throw new TypeError('PluginFiltersOptions must not be empty!');
-        if (options !== null && (typeof options !== 'object' || Array.isArray(options))) {
-            throw new TypeError('PluginFiltersOptions must be an object.');
-        }
-
-        if (options === null) {
-            delete this.options.pluginFilters;
-        }
-        else {
-            this.options.pluginFilters = options;
-        }
-
-        if (apply) this.apply();
-
-        return this;
-    }
-
-    public setPluginFilter(pluginName: string, options: Record<string, unknown> | null, apply = true): this {
-        if (!pluginName || typeof pluginName !== 'string') throw new TypeError('Plugin name must be a non-empty string.');
-        if (['__proto__', 'constructor', 'prototype'].includes(pluginName)) {
-            throw new TypeError('Invalid plugin name: prototype pollution attempt detected.');
-        }
-        if (options === undefined) throw new TypeError('Plugin filter options must not be empty!');
-        if (options !== null && (typeof options !== 'object' || Array.isArray(options))) {
-            throw new TypeError('Plugin filter options must be an object.');
-        }
-
-        if (!this.options.pluginFilters) {
-            this.options.pluginFilters = {};
-        }
-
-        if (options === null) {
-            delete this.options.pluginFilters[pluginName];
-            if (Object.keys(this.options.pluginFilters).length === 0) {
-                delete this.options.pluginFilters;
-            }
-        }
-        else {
-            this.options.pluginFilters[pluginName] = options;
-        }
-
-        if (apply) this.apply();
-
-        return this;
-    }
-
-    public setNormalization(options: NormalizationOptions | null, apply = true): this {
-        return this.setPluginFilter('normalization', options as Record<string, unknown> | null, apply);
-    }
-
-    public setEcho(options: EchoOptions | null, apply = true): this {
-        if (options && options.delay !== undefined && options.echoLength === undefined) {
-            const { delay, ...rest } = options;
-            return this.setPluginFilter('echo', { echoLength: delay, ...rest }, apply);
-        }
-        return this.setPluginFilter('echo', options as Record<string, unknown> | null, apply);
-    }
-
-    public setHighPass(options: HighPassOptions | null, apply = true): this {
-        return this.setPluginFilter('high-pass', options as Record<string, unknown> | null, apply);
-    }
-
-    /** Sets the filters provided by LavaDSPX-Plugin. */
-    public setLavaDSPXFilters(options: LavaDSPXFiltersOptions | null, apply = true): this {
-        return this.setPluginFilters(options as PluginFiltersOptions | null, apply);
-    }
-
-    /** Sets LavaDSPX's normalization filter. */
-    public setLavaDSPXNormalization(options: NormalizationOptions | null, apply = true): this {
-        return this.setPluginFilter('normalization', options as Record<string, unknown> | null, apply);
-    }
-
-    /** Sets LavaDSPX's echo filter. */
-    public setLavaDSPXEcho(options: LavaDSPXEchoOptions | null, apply = true): this {
-        return this.setPluginFilter('echo', options as Record<string, unknown> | null, apply);
-    }
-
-    /** Sets LavaDSPX's high-pass filter. */
-    public setLavaDSPXHighPass(options: HighPassOptions | null, apply = true): this {
-        return this.setPluginFilter('high-pass', options as Record<string, unknown> | null, apply);
-    }
-
-    /** Sets LavaDSPX's low-pass filter. */
-    public setLavaDSPXLowPass(options: LavaDSPXLowPassOptions | null, apply = true): this {
-        return this.setPluginFilter('low-pass', options as Record<string, unknown> | null, apply);
+    public setVibrato(options: VibratoOptions | null): this {
+        return this.setObjectFilter('vibrato', options);
     }
 
     /**
-     * Sets the volume
-     * @param vol - The volume to set [0,500]
+     * Sets a filter that is provided by a Lavalink plugin.
+     * The schema of the options is defined by the plugin, and the node ignores names that no installed plugin registers.
+     * @param name - The name that the plugin registers the filter with
+     * @param options - The options of the filter, or `null` to remove the filter
      * @returns The filters instance, for chaining calls
+     * @throws {TypeError} If the name is empty or the options are not an object
      */
-    public setVolume(vol: number): this {
-        if (typeof vol !== 'number') throw new TypeError('Volume must be an number.');
-        if (vol < 0 || vol > 500) throw new TypeError('Volume must be an number between 0 and 500.');
+    public setPluginFilter(name: string, options: PluginFilterOptions | null): this {
+        Filters.checkPluginFilterName(name);
 
-        this.options.volume = vol;
+        if (options === undefined) throw new TypeError(`Plugin filter "${name}" options must not be empty!`);
 
-        this.player.node?.rest.updatePlayer(this.player.guildId, { volume: vol });
+        if (options === null) {
+            this.pluginFilters.delete(name);
+        }
+        else {
+            this.pluginFilters.set(name, Filters.copyPluginFilter(name, options));
+        }
 
         return this;
     }
 
-    /** Sets all filters */
-    public set(filters: FilterOptions): void {
-        this.options = this.options.volume ? { volume: this.options.volume } : {};
+    /**
+     * Replaces all filters that are provided by Lavalink plugins
+     * @param options - The options of every plugin filter, keyed by name, or `null` to remove all of them
+     * @returns The filters instance, for chaining calls
+     * @throws {TypeError} If the options or one of the filters are not an object. The previous filters are kept
+     */
+    public setPluginFilters(options: PluginFiltersOptions | null): this {
+        if (options === undefined) throw new TypeError('PluginFiltersOptions must not be empty!');
 
-        for (const [filter, config] of Object.entries(filters)) {
-            if (!['channelMix', 'distortion', 'equalizer', 'karaoke', 'lowPass', 'pluginFilters', 'rotation', 'timescale', 'tremolo', 'vibrato'].includes(filter)) {
-                continue;
+        const pluginFilters = new Map<string, PluginFilterOptions>();
+
+        if (options !== null) {
+            if (typeof options !== 'object' || Array.isArray(options)) {
+                throw new TypeError('PluginFiltersOptions must be an object.');
             }
-            else {
-                this.options[filter] = config;
+
+            for (const [name, filterOptions] of Object.entries(options)) {
+                pluginFilters.set(name, Filters.copyPluginFilter(name, filterOptions));
             }
         }
 
-        this.apply();
+        this.pluginFilters = pluginFilters;
+
+        return this;
     }
 
-    /** Clears all active filters */
-    public clear(): void {
+    /**
+     * Sets the normalization filter of LavaDSPX-Plugin
+     * @param options - The normalization options, or `null` to remove the filter
+     * @param options.maxAmplitude - The amplitude that peaks are attenuated to
+     * @param options.adaptive - Whether peak amplitudes persist
+     * @returns The filters instance, for chaining calls
+     */
+    public setLavaDSPXNormalization(options: LavaDSPXNormalizationOptions | null): this {
+        return this.setPluginFilter('normalization', options);
+    }
+
+    /**
+     * Sets the echo filter of LavaDSPX-Plugin
+     * @param options - The echo options, or `null` to remove the filter
+     * @param options.echoLength - The length of the echo, in seconds
+     * @param options.decay - The decay of the echo
+     * @returns The filters instance, for chaining calls
+     */
+    public setLavaDSPXEcho(options: LavaDSPXEchoOptions | null): this {
+        return this.setPluginFilter('echo', options);
+    }
+
+    /**
+     * Sets the high-pass filter of LavaDSPX-Plugin
+     * @param options - The high-pass options, or `null` to remove the filter
+     * @param options.cutoffFrequency - The cutoff frequency, in Hz
+     * @param options.boostFactor - The volume multiplier of the output
+     * @returns The filters instance, for chaining calls
+     */
+    public setLavaDSPXHighPass(options: LavaDSPXPassOptions | null): this {
+        return this.setPluginFilter('high-pass', options);
+    }
+
+    /**
+     * Sets the low-pass filter of LavaDSPX-Plugin.
+     * It is a different filter than the built-in {@link Filters.setLowPass}.
+     * @param options - The low-pass options, or `null` to remove the filter
+     * @param options.cutoffFrequency - The cutoff frequency, in Hz
+     * @param options.boostFactor - The volume multiplier of the output
+     * @returns The filters instance, for chaining calls
+     */
+    public setLavaDSPXLowPass(options: LavaDSPXPassOptions | null): this {
+        return this.setPluginFilter('low-pass', options);
+    }
+
+    /**
+     * Replaces all filters and sends them to the node
+     * @param filters - The filters to set
+     * @throws {TypeError} If a filter is unknown or invalid. Nothing is changed or sent
+     */
+    public async set(filters: FilterOptions): Promise<void> {
+        if (typeof filters !== 'object' || filters === null || Array.isArray(filters)) {
+            throw new TypeError('FilterOptions must be an object.');
+        }
+
+        const supported: readonly string[] = [...OBJECT_FILTER_KEYS, 'equalizer', 'pluginFilters'];
+
+        for (const name of Object.keys(filters)) {
+            if (!supported.includes(name)) {
+                throw new TypeError(`Unknown filter "${name}". Supported filters: ${supported.join(', ')}.`);
+            }
+        }
+
+        // The new state is built on a separate instance, so invalid input leaves the current state untouched.
+        const next = new Filters(this.player);
+
+        for (const key of OBJECT_FILTER_KEYS) {
+            const options = filters[key];
+            if (options !== undefined) next.setObjectFilter(key, options);
+        }
+
+        if (filters.equalizer !== undefined) next.setEqualizer(filters.equalizer);
+        if (filters.pluginFilters !== undefined) next.setPluginFilters(filters.pluginFilters);
+
+        this.options = next.options;
+        this.pluginFilters = next.pluginFilters;
+
+        await this.apply();
+    }
+
+    /** Clears all active filters and sends the change to the node */
+    public async clear(): Promise<void> {
         this.options = {};
+        this.pluginFilters = new Map();
 
-        this.player.node?.rest.updatePlayer(this.player.guildId, { filters: {} });
+        await this.apply();
     }
 
-    /** Sends filters payload to Lavalink Node */
-    public apply(): void {
-        const payload = this.options;
-        if ('volume' in payload) {
-            delete payload.volume;
-        }
-        if (this.options.equalizer) { Object.assign(payload, { equalizer: this.options.equalizer.map((gain, band) => ({ band, gain })) }); }
+    /**
+     * Sends the filters to the node. The node replaces all previously applied filters with them.
+     * Does nothing while the player has no node.
+     * @throws {Error} If the node rejects the update
+     */
+    public async apply(): Promise<void> {
+        await this.player.node?.rest.updatePlayer(this.player.guildId, { filters: this.payload });
+    }
 
-        this.player.node?.rest.updatePlayer(this.player.guildId, { filters: payload });
+    private setObjectFilter<K extends ObjectFilterKey>(key: K, options: NonNullable<BuiltInFilterOptions[K]> | null): this {
+        if (options === undefined) throw new TypeError(`Filter "${key}" options must not be empty!`);
+
+        if (options === null) {
+            delete this.options[key];
+            return this;
+        }
+
+        if (typeof options !== 'object' || Array.isArray(options)) {
+            throw new TypeError(`Filter "${key}" options must be an object.`);
+        }
+
+        this.options[key] = { ...options };
+
+        return this;
+    }
+
+    private static checkPluginFilterName(name: unknown): void {
+        if (typeof name !== 'string' || name === '') {
+            throw new TypeError('Plugin filter name must be a non-empty string.');
+        }
+    }
+
+    private static copyPluginFilter(name: string, options: unknown): PluginFilterOptions {
+        Filters.checkPluginFilterName(name);
+
+        if (typeof options !== 'object' || options === null || Array.isArray(options)) {
+            throw new TypeError(`Plugin filter "${name}" options must be an object.`);
+        }
+
+        return { ...options };
     }
 }

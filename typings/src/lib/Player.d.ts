@@ -40,6 +40,7 @@ export default class Player {
     voiceState: VoiceState;
     moving: boolean;
     private positionTimestamp;
+    private currentVolume;
     private readonly lavashark;
     static checkOptions(options: PlayerOptions): void;
     /**
@@ -64,7 +65,7 @@ export default class Player {
      */
     get queueDuration(): number;
     /**
-     * Gets the volume of the player
+     * Gets the volume of the player, in percentage
      */
     get volume(): number;
     /**
@@ -131,6 +132,14 @@ export default class Player {
      * @param {Number} position - The position to seek, in milliseconds
      */
     seek(position: number): Promise<void>;
+    /**
+     * Sets the volume of the player
+     * @param {Number} volume - The volume to set, an integer in the range [0, 500]
+     * @throws {TypeError} If the volume is not an integer
+     * @throws {RangeError} If the volume is outside the range [0, 500]
+     * @throws {Error} If the player does not have a node
+     */
+    setVolume(volume: number): Promise<void>;
     /**
      * Set repeat mode for this queue
      * @param {RepeatMode} mode - The repeat mode to apply

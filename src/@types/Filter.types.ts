@@ -47,49 +47,11 @@ export type VibratoOptions = {
     depth?: number;
 }
 
-export type NormalizationOptions = {
-    maxAmplitude?: number;
-    adaptive?: boolean;
-};
+/** The configuration of a single filter that is provided by a Lavalink plugin. Its schema is defined by the plugin. */
+export type PluginFilterOptions = Record<string, unknown>;
 
-export type EchoOptions = {
-    echoLength?: number;
-    delay?: number;
-    decay?: number;
-};
-
-export type HighPassOptions = {
-    cutoffFrequency?: number;
-    boostFactor?: number;
-};
-
-/** Options for the LavaDSPX plugin's low-pass filter. */
-export type LavaDSPXLowPassOptions = {
-    cutoffFrequency?: number;
-    boostFactor?: number;
-};
-
-/** Options for the LavaDSPX plugin's echo filter. */
-export type LavaDSPXEchoOptions = {
-    echoLength?: number;
-    decay?: number;
-};
-
-/** The filters currently exposed by LavaDSPX-Plugin. */
-export type LavaDSPXFiltersOptions = {
-    'low-pass'?: LavaDSPXLowPassOptions;
-    'high-pass'?: HighPassOptions;
-    normalization?: NormalizationOptions;
-    echo?: LavaDSPXEchoOptions;
-};
-
-export type PluginFiltersOptions = {
-    normalization?: NormalizationOptions;
-    echo?: EchoOptions;
-    'high-pass'?: HighPassOptions;
-    highPass?: HighPassOptions;
-    [key: string]: Record<string, unknown> | unknown;
-};
+/** The filters that are provided by Lavalink plugins, keyed by the name that each plugin registers. */
+export type PluginFiltersOptions = Record<string, PluginFilterOptions>;
 
 export type FilterOptions = {
     channelMix?: ChannelMixOptions;
@@ -108,7 +70,14 @@ export type FilterOptions = {
     timescale?: TimescaleOptions;
     tremolo?: TremoloOptions;
     vibrato?: VibratoOptions;
-    volume?: number;
+};
 
-    [key: string]: unknown;
+export type EqualizerBand = {
+    band: number;
+    gain: number;
+};
+
+/** The filters object that is sent to Lavalink in a player update. */
+export type FilterPayload = Omit<FilterOptions, 'equalizer'> & {
+    equalizer?: EqualizerBand[];
 };

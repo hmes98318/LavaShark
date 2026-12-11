@@ -11,9 +11,13 @@ import type {
     PlayerOptions,
     PlayerState,
     PlayOptions,
+    UpdatePlayerOptions,
     VoiceState
 } from '../@types';
 
+
+const DEFAULT_VOLUME = 100;
+const MAX_VOLUME = 500;
 
 export enum ConnectionState {
     CONNECTING,
@@ -61,6 +65,7 @@ export default class Player {
     public moving: boolean;
 
     private positionTimestamp: number;
+    private currentVolume: number;
     private readonly lavashark: LavaShark;
 
     static checkOptions(options: PlayerOptions) {
@@ -106,6 +111,7 @@ export default class Player {
 
         this.position = 0;
         this.positionTimestamp = 0;
+        this.currentVolume = DEFAULT_VOLUME;
 
         this.playing = false;
         this.paused = false;
@@ -144,10 +150,10 @@ export default class Player {
     }
 
     /**
-     * Gets the volume of the player
+     * Gets the volume of the player, in percentage
      */
     get volume(): number {
-        return (this.filters.active.volume ?? 100);
+        return this.currentVolume;
     }
 
     /**
@@ -255,7 +261,6 @@ export default class Player {
 
         await this.node?.rest.destroyPlayer(this.guildId);
 
-
         this.node = node;
 
         if (Object.keys(this.voiceState).length === 2) {
@@ -264,19 +269,22 @@ export default class Player {
             await this.sendVoiceUpdate();
         }
 
+        // The new node starts with a fresh player, so the volume and filters are restored together with the track.
+        const update: UpdatePlayerOptions = { volume: this.volume };
+
         if (this.filters.enabled) {
-            this.filters.apply();
+            update.filters = this.filters.payload;
         }
 
         if (this.playing && this.current) {
-            await this.node.rest.updatePlayer(this.guildId, {
-                track: { encoded: this.current.encoded },
-                position: this.current.isStream ? 0 : this.position
-            });
+            update.track = { encoded: this.current.encoded };
+            update.position = this.current.isStream ? 0 : this.position;
         }
         else {
             this.moving = false;
         }
+
+        await this.node.rest.updatePlayer(this.guildId, update);
     }
 
     /**
@@ -441,6 +449,23 @@ export default class Player {
         await this.node?.rest.updatePlayer(this.guildId, {
             position
         });
+    }
+
+    /**
+     * Sets the volume of the player
+     * @param {Number} volume - The volume to set, an integer in the range [0, 500]
+     * @throws {TypeError} If the volume is not an integer
+     * @throws {RangeError} If the volume is outside the range [0, 500]
+     * @throws {Error} If the player does not have a node
+     */
+    public async setVolume(volume: number): Promise<void> {
+        if (!Number.isInteger(volume)) throw new TypeError(`Volume must be an integer, received ${volume}.`);
+        if (volume < 0 || volume > MAX_VOLUME) throw new RangeError(`Volume must be between 0 and ${MAX_VOLUME}, received ${volume}.`);
+        if (this.node === null) throw new Error('Assertion failed. The player does not have a node.');
+
+        await this.node.rest.updatePlayer(this.guildId, { volume });
+
+        this.currentVolume = volume;
     }
 
     /**
