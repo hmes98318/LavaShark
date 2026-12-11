@@ -10,10 +10,11 @@
     ],
     "scripts": {
         "build": "tsc",
-        "test": "npm run build && npm run test:filters && npm run test:player && npm run test:apple-music && npm run test:deezer && npm run test:spotify",
+        "test": "npm run build && npm run test:filters && npm run test:node && npm run test:player && npm run test:apple-music && npm run test:deezer && npm run test:spotify",
         "test:apple-music": "tsx scripts/test-sources-apple-music.ts",
         "test:deezer": "tsx scripts/test-sources-deezer.ts",
         "test:filters": "tsx scripts/test-filters.ts",
+        "test:node": "tsx scripts/test-node.ts",
         "test:player": "tsx scripts/test-player.ts",
         "test:spotify": "tsx scripts/test-sources-spotify.ts",
         "lint": "eslint . --ext .ts --color",

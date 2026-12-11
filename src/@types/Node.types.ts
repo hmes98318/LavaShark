@@ -115,7 +115,8 @@ export interface TrackStartEvent extends PlayerEventPayload {
     track: string | ITrack;
 }
 
-export type TrackEndReason = 'FINISHED' | 'LOAD_FAILED' | 'STOPPED' | 'REPLACED' | 'CLEANUP';
+/** The track end reasons that Lavalink v4 sends in a `TrackEndEvent`. */
+export type TrackEndReason = 'finished' | 'loadFailed' | 'stopped' | 'replaced' | 'cleanup';
 
 export interface TrackEndEvent extends PlayerEventPayload {
     type: 'TrackEndEvent';

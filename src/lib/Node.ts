@@ -442,16 +442,15 @@ export default class Node {
     }
 
     private handleTrackEnd(ev: TrackEndEvent, player: Player) {
-        if (ev.reason === 'REPLACED') {
-            if (player.repeatMode === RepeatMode.QUEUE && player.current) {
-                player.queue.add(player.current);
-            }
+        // Another track took over the player. It reports its own start and end, and by now
+        // `player.current` already is that track, so there is nothing to poll or to requeue.
+        if (ev.reason === 'replaced') {
             return;
         }
 
         player.playing = false;
 
-        if (['LOAD_FAILED', 'CLEANUP'].includes(ev.reason)) {
+        if (ev.reason === 'loadFailed' || ev.reason === 'cleanup') {
             if (player.current) {
                 this.lavashark.emit('trackEnd', player, player.current, ev.reason);
             }
