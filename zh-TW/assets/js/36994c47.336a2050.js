@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunk_lavashark_website=self.webpackChunk_lavashark_website||[]).push([["191"],{5516(e){e.exports=JSON.parse('{"name":"docusaurus-plugin-content-blog","id":"default"}')}}]);

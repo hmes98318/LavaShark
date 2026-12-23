@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunk_lavashark_website=self.webpackChunk_lavashark_website||[]).push([["1668"],{6569(e,s,a){a.r(s),a.d(s,{default:()=>n});var r=a(4848);a(6540);var t=a(4164),u=a(4308),c=a(8287),l=a(2831),h=a(1085);function n(e){return(0,r.jsx)(u.e3,{className:(0,t.A)(c.G.wrapper.docsPages),children:(0,r.jsx)(h.A,{children:(0,l.v)(e.route.routes)})})}}}]);

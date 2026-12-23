@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunk_lavashark_website=self.webpackChunk_lavashark_website||[]).push([["1833"],{5513(e){e.exports=JSON.parse('{"title":"Recent posts","items":[]}')}}]);
