@@ -51,13 +51,9 @@ Create a new Node instance
 | `lavashark` | [`LavaShark`](LavaShark.md) | The LavaShark instance |
 | `options` | [`NodeOptions`](../types/Node.types.md#nodeoptions) | The node options |
 
-#### Returns
-
-[`Node`](Node.md)
-
 #### Defined in
 
-[lib/Node.ts:117](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L117)
+[lib/Node.ts:117](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L117)
 
 ## Properties
 
@@ -67,7 +63,7 @@ Create a new Node instance
 
 #### Defined in
 
-[lib/Node.ts:38](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L38)
+[lib/Node.ts:38](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L38)
 
 ___
 
@@ -77,7 +73,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:40](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L40)
+[lib/Node.ts:40](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L40)
 
 ___
 
@@ -87,7 +83,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:41](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L41)
+[lib/Node.ts:41](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L41)
 
 ___
 
@@ -97,7 +93,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:43](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L43)
+[lib/Node.ts:43](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L43)
 
 ___
 
@@ -107,7 +103,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:44](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L44)
+[lib/Node.ts:44](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L44)
 
 ___
 
@@ -117,7 +113,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:37](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L37)
+[lib/Node.ts:37](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L37)
 
 ## Accessors
 
@@ -131,7 +127,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:157](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L157)
+[lib/Node.ts:157](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L157)
 
 ___
 
@@ -145,7 +141,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:161](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L161)
+[lib/Node.ts:161](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L161)
 
 ## Methods
 
@@ -161,15 +157,21 @@ Connect to node
 
 #### Defined in
 
-[lib/Node.ts:199](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L199)
+[lib/Node.ts:199](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L199)
 
 ___
 
 ### disconnect
 
-▸ **disconnect**(): `void`
+▸ **disconnect**(`full?`): `void`
 
 Disconnect from node
+
+#### Parameters
+
+| Name | Type | Default value | Description |
+| :------ | :------ | :------ | :------ |
+| `full?` | `boolean` | `false` | Fully disconnect the node. Removes it from the nodes list and stops the periodic reconnection |
 
 #### Returns
 
@@ -177,7 +179,7 @@ Disconnect from node
 
 #### Defined in
 
-[lib/Node.ts:231](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L231)
+[lib/Node.ts:231](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L231)
 
 ___
 
@@ -193,7 +195,7 @@ Get the Lavalink Node information
 
 #### Defined in
 
-[lib/Node.ts:288](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L288)
+[lib/Node.ts:288](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L288)
 
 ___
 
@@ -207,7 +209,7 @@ Get the ping for the node
 
 | Name | Type | Default value | Description |
 | :------ | :------ | :------ | :------ |
-| `timeout` | `number` | `1500` | Timeout value in milliseconds |
+| `timeout?` | `number` | `1500` | Timeout value in milliseconds |
 
 #### Returns
 
@@ -217,7 +219,7 @@ Get the ping for the node
 
 #### Defined in
 
-[lib/Node.ts:308](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L308)
+[lib/Node.ts:308](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L308)
 
 ___
 
@@ -233,7 +235,7 @@ Gets the route planner status
 
 #### Defined in
 
-[lib/Node.ts:335](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L335)
+[lib/Node.ts:335](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L335)
 
 ___
 
@@ -249,7 +251,7 @@ Get the Lavalink Node stats
 
 #### Defined in
 
-[lib/Node.ts:297](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L297)
+[lib/Node.ts:297](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L297)
 
 ___
 
@@ -265,7 +267,7 @@ Get the Lavalink Node version
 
 #### Defined in
 
-[lib/Node.ts:278](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L278)
+[lib/Node.ts:278](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L278)
 
 ___
 
@@ -281,7 +283,7 @@ Reconnects the node
 
 #### Defined in
 
-[lib/Node.ts:239](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L239)
+[lib/Node.ts:239](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L239)
 
 ___
 
@@ -297,7 +299,7 @@ Unmarks all failed address
 
 #### Defined in
 
-[lib/Node.ts:350](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L350)
+[lib/Node.ts:350](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L350)
 
 ___
 
@@ -319,7 +321,7 @@ Unmarks a failed address
 
 #### Defined in
 
-[lib/Node.ts:343](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L343)
+[lib/Node.ts:343](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L343)
 
 ___
 
@@ -331,9 +333,9 @@ Update node stats
 
 #### Parameters
 
-| Name | Type | Default value |
-| :------ | :------ | :------ |
-| `timeout` | `number` | `1500` |
+| Name | Type | Default value | Description |
+| :------ | :------ | :------ | :------ |
+| `timeout?` | `number` | `1500` | - |
 
 #### Returns
 
@@ -341,7 +343,7 @@ Update node stats
 
 #### Defined in
 
-[lib/Node.ts:357](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L357)
+[lib/Node.ts:357](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L357)
 
 ___
 
@@ -357,19 +359,19 @@ Update session exists
 
 #### Defined in
 
-[lib/Node.ts:249](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L249)
+[lib/Node.ts:249](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L249)
 
 ___
 
 ### checkOptions
 
-▸ **checkOptions**(`options`): `void`
+▸ `Static` **checkOptions**(`options`): `void`
 
 #### Parameters
 
-| Name | Type |
-| :------ | :------ |
-| `options` | [`NodeOptions`](../types/Node.types.md#nodeoptions) |
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `options` | [`NodeOptions`](../types/Node.types.md#nodeoptions) | - |
 
 #### Returns
 
@@ -377,4 +379,4 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:55](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Node.ts#L55)
+[lib/Node.ts:55](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L55)

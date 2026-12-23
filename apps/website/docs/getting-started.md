@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Getting started
 
-Here is an example tutorial for using discord.js v14. If you're using an earlier version, please update it. The [discord.js Guide](https://discordjs.guide/) provides resources to help you with the update process.  
+Here is an example tutorial for using discord.js v14 (14.22 or higher). If you're using an earlier version, please update it. The [discord.js Guide](https://discordjs.guide/) provides resources to help you with the update process.  
 
 ### Initializing the LavaShark and discord.js library  
 
@@ -67,7 +67,7 @@ client.lavashark.on('error', (node, err) => {
 
 // -- Client events --
 
-client.on('ready', () => {
+client.on('clientReady', () => {
     console.log('Ready!');
 
     // Starts the lavashark & connects to all lavalink nodes
@@ -109,7 +109,7 @@ client.on('messageCreate', async message => {
          */
 
         if (res.loadType === "error") {
-            console.log(`Search Error: ${res.exception.message}`);
+            console.log(`Search Error: ${res.exception?.message ?? res.data?.message}`);
             return message.reply('❌ | Not found music.');
         }
         else if (res.loadType === "empty") {

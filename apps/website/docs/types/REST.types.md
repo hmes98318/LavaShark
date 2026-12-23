@@ -33,7 +33,7 @@
 
 #### Defined in
 
-[@types/REST.types.ts:24](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/REST.types.ts#L24)
+[@types/REST.types.ts:27](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/REST.types.ts#L27)
 
 ___
 
@@ -50,7 +50,7 @@ ___
 
 #### Defined in
 
-[@types/REST.types.ts:40](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/REST.types.ts#L40)
+[@types/REST.types.ts:44](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/REST.types.ts#L44)
 
 ___
 
@@ -64,21 +64,21 @@ ___
 | :------ | :------ |
 | `exception?` | [`LoadException`](REST.types.md#loadexception) |
 | `loadType` | ``"track"`` \| ``"playlist"`` \| ``"search"`` \| ``"empty"`` \| ``"error"`` |
-| `playlistInfo?` | [`PlaylistInfo`](REST.types.md#playlistinfo) |
+| `playlistInfo?` | [`PlaylistInfo`](Track.types.md#playlistinfo) |
 
 #### Defined in
 
-[@types/REST.types.ts:48](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/REST.types.ts#L48)
+[@types/REST.types.ts:49](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/REST.types.ts#L49)
 
 ___
 
 ### LoadTracksResult
 
-Ƭ **LoadTracksResult**: [`LoadResultBase`](REST.types.md#loadresultbase) & \{ `tracks`: [`ITrack`](./interfaces/Track.types.ITrack.md)[]  \}
+Ƭ **LoadTracksResult**: [`LoadResultBase`](REST.types.md#loadresultbase) & \{ `data`: [`ITrack`](interfaces/Track.types.ITrack.md)[] \}
 
 #### Defined in
 
-[@types/REST.types.ts:51](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/REST.types.ts#L51)
+[@types/REST.types.ts:55](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/REST.types.ts#L55)
 
 ___
 
@@ -90,23 +90,23 @@ ___
 
 | Name | Type |
 | :------ | :------ |
-| `info` | [`PlaylistInfo`](REST.types.md#playlistinfo) |
+| `info` | [`PlaylistInfo`](Track.types.md#playlistinfo) |
 | `pluginInfo` | `object` |
-| `tracks` | [`ITrack`](./interfaces/Track.types.ITrack.md)[] |
+| `tracks` | [`ITrack`](interfaces/Track.types.ITrack.md)[] |
 
 #### Defined in
 
-[@types/REST.types.ts:58](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/REST.types.ts#L58)
+[@types/REST.types.ts:59](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/REST.types.ts#L59)
 
 ___
 
 ### PlaylistLoadResult
 
-Ƭ **PlaylistLoadResult**: `Omit`\<[`LoadResultBase`](REST.types.md#loadresultbase), ``"loadType"``\> & \{ `data`: [`PlaylistData`](REST.types.md#playlistdata) ; `loadType`: ``"playlist"``  \}
+Ƭ **PlaylistLoadResult**: `Omit`\<[`LoadResultBase`](REST.types.md#loadresultbase), ``"loadType"``\> & \{ `data`: [`PlaylistData`](REST.types.md#playlistdata) ; `loadType`: ``"playlist"`` \}
 
 #### Defined in
 
-[@types/REST.types.ts:64](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/REST.types.ts#L64)
+[@types/REST.types.ts:65](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/REST.types.ts#L65)
 
 ___
 
@@ -125,17 +125,17 @@ ___
 
 #### Defined in
 
-[@types/REST.types.ts:33](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/REST.types.ts#L33)
+[@types/REST.types.ts:36](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/REST.types.ts#L36)
 
 ___
 
 ### SearchResult
 
-Ƭ **SearchResult**: [`LoadResultBase`](REST.types.md#loadresultbase) & \{ `tracks`: ([`Track`](../classes/Track.md) \| `UnresolvedTrack`)[]  \}
+Ƭ **SearchResult**: [`LoadResultBase`](REST.types.md#loadresultbase) & \{ `tracks`: ([`Track`](../classes/Track.md) \| `UnresolvedTrack`)[] \}
 
 #### Defined in
 
-[@types/REST.types.ts:55](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/REST.types.ts#L55)
+[@types/REST.types.ts:70](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/REST.types.ts#L70)
 
 ___
 
@@ -145,20 +145,23 @@ ___
 
 #### Type declaration
 
-| Name | Type | Description |
-| :------ | :------ | :------ |
-| `encodedTrack?` | `string` \| ``null`` | - |
-| `endTime?` | `number` | - |
-| `filters?` | [`FilterOptions`](Filter.types.md#filteroptions) | - |
-| `noReplace?` | `boolean` | - |
-| `paused?` | `boolean` | - |
-| `position?` | `number` | identifier?: string; |
-| `voice?` | \{ `endpoint`: `string` ; `sessionId`: `string` ; `token`: `string`  \} | - |
-| `voice.endpoint` | `string` | - |
-| `voice.sessionId` | `string` | - |
-| `voice.token` | `string` | - |
-| `volume?` | `number` | - |
+| Name | Type |
+| :------ | :------ |
+| `endTime?` | `number` |
+| `filters?` | [`FilterPayload`](Filter.types.md#filterpayload) |
+| `noReplace?` | `boolean` |
+| `paused?` | `boolean` |
+| `position?` | `number` |
+| `track?` | \{ `encoded?`: `string` \| ``null`` ; `identifier?`: `string` \} |
+| `track.encoded?` | `string` \| ``null`` |
+| `track.identifier?` | `string` |
+| `voice?` | \{ `channelId?`: `string` ; `endpoint`: `string` ; `sessionId`: `string` ; `token`: `string` \} |
+| `voice.channelId?` | `string` |
+| `voice.endpoint` | `string` |
+| `voice.sessionId` | `string` |
+| `voice.token` | `string` |
+| `volume?` | `number` |
 
 #### Defined in
 
-[@types/REST.types.ts:8](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/REST.types.ts#L8)
+[@types/REST.types.ts:8](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/REST.types.ts#L8)

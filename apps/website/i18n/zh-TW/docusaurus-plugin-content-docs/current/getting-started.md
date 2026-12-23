@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # 入門
 
-這裡有一個使用 discord.js v14 的示例教程。如果你使用的是較早版本，請更新它。[discord.js 指南](https://discordjs.guide/) 提供了資源來幫助你進行更新過程。  
+這裡有一個使用 discord.js v14（14.22 或更高版本）的示例教程。如果你使用的是較早版本，請更新它。[discord.js 指南](https://discordjs.guide/) 提供了資源來幫助你進行更新過程。  
 
 ### 初始化 LavaShark 和 discord.js 函式庫
 
@@ -67,7 +67,7 @@ client.lavashark.on('error', (node, err) => {
 
 // -- Client 事件 --
 
-client.on('ready', () => {
+client.on('clientReady', () => {
     console.log('Ready!');
 
     // 啟動 LavaShark 並連接到所有 lavalink 節點
@@ -109,7 +109,7 @@ client.on('messageCreate', async message => {
          */
 
         if (res.loadType === "error") {
-            console.log(`Search Error: ${res.exception.message}`);
+            console.log(`Search Error: ${res.exception?.message ?? res.data?.message}`);
             return message.reply('❌ | Not found music.');
         }
         else if (res.loadType === "empty") {

@@ -49,6 +49,7 @@
 - [setSelfDeaf](Player.md#setselfdeaf)
 - [setSelfMute](Player.md#setselfmute)
 - [setVoiceChannel](Player.md#setvoicechannel)
+- [setVolume](Player.md#setvolume)
 - [skip](Player.md#skip)
 - [update](Player.md#update)
 - [checkOptions](Player.md#checkoptions)
@@ -57,7 +58,7 @@
 
 ### constructor
 
-• **new Player**(`lavashark`, `options`)
+• **new Player**(`lavashark`, `options`): [`Player`](Player.md)
 
 創建一個 Player 實例
 
@@ -70,17 +71,17 @@
 
 #### Defined in
 
-[lib/Player.ts:88](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L88)
+[lib/Player.ts:93](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L93)
 
 ## Properties
 
 ### current
 
-• **current**: ``null`` | [`Track`](Track.md)
+• **current**: [`Track`](Track.md) \| ``null``
 
 #### Defined in
 
-[lib/Player.ts:48](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L48)
+[lib/Player.ts:52](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L52)
 
 ___
 
@@ -90,7 +91,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:38](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L38)
+[lib/Player.ts:42](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L42)
 
 ___
 
@@ -100,7 +101,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:37](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L37)
+[lib/Player.ts:41](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L41)
 
 ___
 
@@ -110,17 +111,17 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:61](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L61)
+[lib/Player.ts:65](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L65)
 
 ___
 
 ### node
 
-• **node**: ``null`` | [`Node`](Node.md)
+• **node**: [`Node`](Node.md) \| ``null``
 
 #### Defined in
 
-[lib/Player.ts:40](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L40)
+[lib/Player.ts:44](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L44)
 
 ___
 
@@ -130,7 +131,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:56](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L56)
+[lib/Player.ts:60](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L60)
 
 ___
 
@@ -140,7 +141,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:55](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L55)
+[lib/Player.ts:59](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L59)
 
 ___
 
@@ -150,17 +151,17 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:53](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L53)
+[lib/Player.ts:57](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L57)
 
 ___
 
 ### queue
 
-• **queue**: `Queue`
+• **queue**: [`Queue`](Queue.md)
 
 #### Defined in
 
-[lib/Player.ts:49](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L49)
+[lib/Player.ts:53](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L53)
 
 ___
 
@@ -170,7 +171,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:51](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L51)
+[lib/Player.ts:55](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L55)
 
 ___
 
@@ -180,7 +181,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:45](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L45)
+[lib/Player.ts:49](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L49)
 
 ___
 
@@ -190,7 +191,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:46](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L46)
+[lib/Player.ts:50](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L50)
 
 ___
 
@@ -200,17 +201,17 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:58](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L58)
+[lib/Player.ts:62](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L62)
 
 ___
 
 ### textChannelId
 
-• `Optional` **textChannelId**: ``null`` | `string`
+• `Optional` **textChannelId**: `string` \| ``null``
 
 #### Defined in
 
-[lib/Player.ts:43](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L43)
+[lib/Player.ts:47](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L47)
 
 ___
 
@@ -220,7 +221,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:42](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L42)
+[lib/Player.ts:46](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L46)
 
 ___
 
@@ -230,7 +231,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:59](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L59)
+[lib/Player.ts:63](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L63)
 
 ## Accessors
 
@@ -246,7 +247,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:127](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L127)
+[lib/Player.ts:133](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L133)
 
 ___
 
@@ -262,11 +263,11 @@ ___
 
 **`Deprecated`**
 
-- Use `queue.duration` instead
+- 請改用 `queue.duration`
 
 #### Defined in
 
-[lib/Player.ts:142](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L142)
+[lib/Player.ts:148](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L148)
 
 ___
 
@@ -274,7 +275,7 @@ ___
 
 • `get` **volume**(): `number`
 
-獲取播放器的音量
+獲取播放器的音量，以百分比表示
 
 #### Returns
 
@@ -282,7 +283,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:149](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L149)
+[lib/Player.ts:155](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L155)
 
 ## Methods
 
@@ -296,8 +297,8 @@ ___
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `tracks` | `default` | [`Track`](Track.md) | (`default` | [`Track`](Track.md))[] | 要添加到隊列的歌曲 |
-| `requester` | `unknown` | 歌曲的請求者 |
+| `tracks` | `UnresolvedTrack` \| [`Track`](Track.md) \| (`UnresolvedTrack` \| [`Track`](Track.md))[] | 要添加到隊列的歌曲 |
+| `requester` | `User` | 歌曲的請求者 |
 
 #### Returns
 
@@ -305,7 +306,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:169](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L169)
+[lib/Player.ts:175](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L175)
 
 ___
 
@@ -321,7 +322,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:188](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L188)
+[lib/Player.ts:194](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L194)
 
 ___
 
@@ -337,7 +338,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:229](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L229)
+[lib/Player.ts:235](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L235)
 
 ___
 
@@ -345,7 +346,7 @@ ___
 
 ▸ **disconnect**(): `void`
 
-與語音通道斷開連接
+與語音頻道斷開連接
 
 #### Returns
 
@@ -353,7 +354,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:210](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L210)
+[lib/Player.ts:216](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L216)
 
 ___
 
@@ -373,7 +374,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:247](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L247)
+[lib/Player.ts:253](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L253)
 
 ___
 
@@ -395,7 +396,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:370](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L370)
+[lib/Player.ts:386](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L386)
 
 ___
 
@@ -413,7 +414,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:286](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L286)
+[lib/Player.ts:302](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L302)
 
 ___
 
@@ -427,7 +428,7 @@ ___
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `options?` | [`PlayOptions`](../types/Player.types.md#playoptions) | Play options |
+| `options?` | [`PlayOptions`](../types/Player.types.md#playoptions) | 播放選項 |
 
 #### Returns
 
@@ -435,7 +436,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:308](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L308)
+[lib/Player.ts:324](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L324)
 
 ___
 
@@ -449,16 +450,16 @@ ___
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `track` | [`Track`](Track.md) | 要優先播放的曲目 |
-| `requester` | `User` | 歌曲的請求者 |
+| `track` | `UnresolvedTrack` \| [`Track`](Track.md) | 要優先播放的曲目 |
+| `requester` | `User` | - |
 
 #### Returns
 
-`Promise`\<`void`\>
+`Promise`\<`boolean`\>
 
 #### Defined in
 
-[lib/Player.ts:347](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L347)
+[lib/Player.ts:363](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L363)
 
 ___
 
@@ -474,7 +475,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:394](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L394)
+[lib/Player.ts:410](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L410)
 
 ___
 
@@ -488,7 +489,7 @@ ___
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `position` | `number` | The position to seek, in milliseconds |
+| `position` | `number` | 要跳轉到的位置，以毫秒為單位 |
 
 #### Returns
 
@@ -496,7 +497,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:430](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L430)
+[lib/Player.ts:446](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L446)
 
 ___
 
@@ -510,7 +511,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:527](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L527)
+[lib/Player.ts:560](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L560)
 
 ___
 
@@ -532,7 +533,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:450](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L450)
+[lib/Player.ts:483](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L483)
 
 ___
 
@@ -554,7 +555,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:492](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L492)
+[lib/Player.ts:525](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L525)
 
 ___
 
@@ -576,7 +577,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:505](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L505)
+[lib/Player.ts:538](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L538)
 
 ___
 
@@ -598,7 +599,41 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:518](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L518)
+[lib/Player.ts:551](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L551)
+
+___
+
+### setVolume
+
+▸ **setVolume**(`volume`): `Promise`\<`void`\>
+
+設置播放器的音量
+
+#### Parameters
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `volume` | `number` | 要設置的音量，範圍 [0, 500] 的整數 |
+
+#### Returns
+
+`Promise`\<`void`\>
+
+**`Throws`**
+
+當音量不是整數時拋出
+
+**`Throws`**
+
+當音量超出 [0, 500] 範圍時拋出
+
+**`Throws`**
+
+當 Player 沒有節點時拋出
+
+#### Defined in
+
+[lib/Player.ts:469](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L469)
 
 ___
 
@@ -620,7 +655,7 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:402](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L402)
+[lib/Player.ts:418](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L418)
 
 ___
 
@@ -628,35 +663,33 @@ ___
 
 ▸ **update**(`state`): `void`
 
-Update player state
+更新 Player 狀態
 
 #### Parameters
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `state` | [`PlayerState`](../types/Node.types.md#playerstate) | playerUpdate event |
+| `state` | [`PlayerState`](../types/Node.types.md#playerstate) | playerUpdate 事件 |
 
 #### Returns
 
 `void`
 
-**`Inner`**
-
 #### Defined in
 
-[lib/Player.ts:550](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L550)
+[lib/Player.ts:584](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L584)
 
 ___
 
 ### checkOptions
 
-▸ **checkOptions**(`options`): `void`
+▸ `Static` **checkOptions**(`options`): `void`
 
 #### Parameters
 
-| Name | Type |
-| :------ | :------ |
-| `options` | [`PlayerOptions`](../types/Player.types.md#playeroptions) |
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `options` | [`PlayerOptions`](../types/Player.types.md#playeroptions) | - |
 
 #### Returns
 
@@ -664,4 +697,4 @@ ___
 
 #### Defined in
 
-[lib/Player.ts:66](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/Player.ts#L66)
+[lib/Player.ts:71](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Player.ts#L71)

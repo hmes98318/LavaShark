@@ -17,12 +17,13 @@ sidebar_position: 1
 
 :::note
 **LavaShark v2** 只支援 **Lavalink v4** 節點。  
+Discord 語音頻道要求 DAVE 端對端加密，請使用 **Lavalink v4.2.0** 或更高版本。  
 :::
 
-## Installation
+## 安裝
 
 :::tip
-需要 Node.js **v22.12.0** 或更高版本。  
+需要 Node.js **v22.19.0** 或更高版本。  
 * 你需要至少一個 [Lavalink 伺服器](https://github.com/lavalink-devs/Lavalink)節點才能運行。請參考「[伺服器配置](./server-config.md)」部分進行配置設置。
 :::
 

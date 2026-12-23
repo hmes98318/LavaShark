@@ -30,21 +30,21 @@
 
 ### constructor
 
-• **new Queue**()
+• **new Queue**(): [`Queue`](Queue.md)
 
 #### Defined in
 
-[Queue.ts:8](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L8)
+[lib/queue/Queue.ts:8](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L8)
 
 ## Properties
 
 ### tracks
 
-• **tracks**: ([`Track`](./Track.md))[]
+• **tracks**: (`UnresolvedTrack` \| [`Track`](Track.md))[]
 
 #### Defined in
 
-[Queue.ts:6](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L6)
+[lib/queue/Queue.ts:6](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L6)
 
 ## Accessors
 
@@ -52,7 +52,7 @@
 
 • `get` **duration**(): `number`
 
-獲取隊列的持續時間，以毫秒為單位
+獲取隊列的持續時間，以毫秒為單位。
 
 #### Returns
 
@@ -60,7 +60,7 @@
 
 #### Defined in
 
-[Queue.ts:22](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L22)
+[lib/queue/Queue.ts:22](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L22)
 
 ___
 
@@ -76,7 +76,7 @@ ___
 
 #### Defined in
 
-[Queue.ts:15](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L15)
+[lib/queue/Queue.ts:15](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L15)
 
 ## Methods
 
@@ -84,13 +84,13 @@ ___
 
 ▸ **add**(`track`): `void`
 
-[內部使用] 將音軌添加到隊列中。外部使用者應使用 Player.addTracks() 方法代替
+[內部使用] 將音軌添加到隊列中。外部使用者應使用 Player.addTracks() 方法代替。
 
 #### Parameters
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `track` | `default` | `default` | 要添加到隊列的歌曲 |
+| `track` | `UnresolvedTrack` \| [`Track`](Track.md) | 要添加到隊列的歌曲 |
 
 #### Returns
 
@@ -98,7 +98,7 @@ ___
 
 #### Defined in
 
-[Queue.ts:30](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L30)
+[lib/queue/Queue.ts:30](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L30)
 
 ___
 
@@ -114,7 +114,7 @@ ___
 
 #### Defined in
 
-[Queue.ts:81](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L81)
+[lib/queue/Queue.ts:81](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L81)
 
 ___
 
@@ -129,7 +129,7 @@ ___
 | Name | Type | Description |
 | :------ | :------ | :------ |
 | `index` | `number` | 插入歌曲的索引位置 |
-| `track` | [`Track`](./Track.md) | 要插入的歌曲 |
+| `track` | `UnresolvedTrack` \| [`Track`](Track.md) | 要插入的歌曲 |
 
 #### Returns
 
@@ -141,7 +141,7 @@ ___
 
 #### Defined in
 
-[Queue.ts:40](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L40)
+[lib/queue/Queue.ts:40](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L40)
 
 ___
 
@@ -149,7 +149,7 @@ ___
 
 ▸ **move**(`index1`, `index2`): `boolean`
 
-將歌曲從對列中的一個索引移動到另一個索引交換。
+在隊列中將歌曲從一個索引移動到另一個索引。
 
 #### Parameters
 
@@ -166,25 +166,25 @@ ___
 
 #### Defined in
 
-[Queue.ts:134](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L134)
+[lib/queue/Queue.ts:137](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L137)
 
 ___
 
 ### poll
 
-▸ **poll**(): [`Track`](./Track.md)
+▸ **poll**(): `UnresolvedTrack` \| [`Track`](Track.md) \| ``null``
 
 從隊列中取出下一首歌曲
 
 #### Returns
 
-[`Track`](./Track.md)
+`UnresolvedTrack` \| [`Track`](Track.md) \| ``null``
 
-隊列中的下一個歌曲，如果隊列為空則返回 null
+隊列中的下一首歌曲，如果隊列為空則返回 null
 
 #### Defined in
 
-[Queue.ts:53](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L53)
+[lib/queue/Queue.ts:53](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L53)
 
 ___
 
@@ -202,7 +202,7 @@ ___
 
 #### Defined in
 
-[Queue.ts:89](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L89)
+[lib/queue/Queue.ts:89](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L89)
 
 ▸ **remove**(`index`): `boolean`
 
@@ -222,7 +222,7 @@ ___
 
 #### Defined in
 
-[Queue.ts:95](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L95)
+[lib/queue/Queue.ts:95](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L95)
 
 ▸ **remove**(`start`, `end`): `boolean`
 
@@ -243,7 +243,7 @@ ___
 
 #### Defined in
 
-[Queue.ts:102](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L102)
+[lib/queue/Queue.ts:102](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L102)
 
 ___
 
@@ -251,7 +251,7 @@ ___
 
 ▸ **shuffle**(): `void`
 
-隨機洗牌隊列
+隨機打亂隊列
 
 #### Returns
 
@@ -259,7 +259,7 @@ ___
 
 #### Defined in
 
-[Queue.ts:68](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L68)
+[lib/queue/Queue.ts:68](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L68)
 
 ___
 
@@ -267,7 +267,7 @@ ___
 
 ▸ **skipNTracks**(`n`): `void`
 
-從隊列中移除 n 首歌曲
+從隊列中移除接下來的 n 首歌曲
 
 #### Parameters
 
@@ -281,4 +281,4 @@ ___
 
 #### Defined in
 
-[Queue.ts:61](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L61)
+[lib/queue/Queue.ts:61](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L61)

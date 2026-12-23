@@ -36,15 +36,15 @@ Lavalink Info
 | :------ | :------ |
 | `buildTime` | `number` |
 | `filters` | `string`[] |
-| `git` | \{ `branch`: `string` ; `commit`: `string` ; `commitTime`: `number`  \} |
+| `git` | \{ `branch`: `string` ; `commit`: `string` ; `commitTime`: `number` \} |
 | `git.branch` | `string` |
 | `git.commit` | `string` |
 | `git.commitTime` | `number` |
 | `jvm` | `string` |
 | `lavaplayer` | `string` |
-| `plugins` | \{ `name`: `string` ; `version`: `string`  \}[] |
+| `plugins` | \{ `name`: `string` ; `version`: `string` \}[] |
 | `sourceManagers` | `string`[] |
-| `version` | \{ `major`: `number` ; `minor`: `number` ; `patch`: `number` ; `preRelease`: `string` \| ``null`` ; `semver`: `string`  \} |
+| `version` | \{ `major`: `number` ; `minor`: `number` ; `patch`: `number` ; `preRelease`: `string` \| ``null`` ; `semver`: `string` \} |
 | `version.major` | `number` |
 | `version.minor` | `number` |
 | `version.patch` | `number` |
@@ -53,7 +53,7 @@ Lavalink Info
 
 #### Defined in
 
-[@types/Node.types.ts:81](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L81)
+[@types/Node.types.ts:82](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L82)
 
 ___
 
@@ -67,20 +67,20 @@ Lavalink node options
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `followRedirects?` | `boolean` | Whether to follow redirects or not (default is false) |
+| `followRedirects?` | `boolean` | Whether to follow redirects or not (default: true) |
 | `hostname` | `string` | The node hostname |
 | `id?` | `string` | The node identifier |
 | `maxRetryAttempts?` | `number` | The max number of retry attempts |
 | `password?` | `string` | The node password |
 | `port` | `number` | The node port |
-| `resumeKey?` | ``"enable"`` \| ``"disable"`` \| ``"ENABLE"`` \| ``"DISABLE"`` | Whether to enable resume key |
-| `resumeTimeout?` | `number` | The resume timeout, in seconds |
+| `resumeTimeout?` | `number` | The resume timeout, in seconds (default: 60s) |
+| `resuming?` | `boolean` | Whether to resume the session after the client disconnects (default: true) |
 | `retryAttemptsInterval?` | `number` | The interval between retry attempts |
 | `secure?` | `boolean` | Whether to use SSL/TLS or not |
 
 #### Defined in
 
-[@types/Node.types.ts:5](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L5)
+[@types/Node.types.ts:6](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L6)
 
 ___
 
@@ -94,15 +94,15 @@ Lavalink node stats
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `cpu` | \{ `cores`: `number` ; `lavalinkLoad`: `number` ; `systemLoad`: `number`  \} | CPU stats, [0, 1] |
+| `cpu` | \{ `cores`: `number` ; `lavalinkLoad`: `number` ; `systemLoad`: `number` \} | CPU stats, [0, 1] |
 | `cpu.cores` | `number` | - |
 | `cpu.lavalinkLoad` | `number` | - |
 | `cpu.systemLoad` | `number` | - |
-| `frameStats?` | \{ `deficit`: `number` ; `nulled`: `number` ; `sent`: `number`  \} | Audio frame stats |
+| `frameStats?` | \{ `deficit`: `number` ; `nulled`: `number` ; `sent`: `number` \} | Audio frame stats |
 | `frameStats.deficit` | `number` | - |
 | `frameStats.nulled` | `number` | - |
 | `frameStats.sent` | `number` | - |
-| `memory` | \{ `allocated`: `number` ; `free`: `number` ; `reservable`: `number` ; `used`: `number`  \} | RAM stats, in bytes |
+| `memory` | \{ `allocated`: `number` ; `free`: `number` ; `reservable`: `number` ; `used`: `number` \} | RAM stats, in bytes |
 | `memory.allocated` | `number` | - |
 | `memory.free` | `number` | - |
 | `memory.reservable` | `number` | - |
@@ -113,7 +113,7 @@ Lavalink node stats
 
 #### Defined in
 
-[@types/Node.types.ts:29](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L29)
+[@types/Node.types.ts:30](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L30)
 
 ___
 
@@ -131,7 +131,7 @@ ___
 
 #### Defined in
 
-[@types/Node.types.ts:145](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L145)
+[@types/Node.types.ts:147](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L147)
 
 ___
 
@@ -145,14 +145,14 @@ ___
 | :------ | :------ |
 | `blockIndex?` | `string` |
 | `currentAddressIndex?` | `string` |
-| `failingAddresses` | \{ `address`: `string` ; `failingTime`: `string` ; `failingTimestamp`: `number`  \}[] |
-| `ipBlock` | \{ `size`: `string` ; `type`: `string`  \} |
+| `failingAddresses` | \{ `address`: `string` ; `failingTime`: `string` ; `failingTimestamp`: `number` \}[] |
+| `ipBlock` | \{ `size`: `string` ; `type`: `string` \} |
 | `ipBlock.size` | `string` |
 | `ipBlock.type` | `string` |
 
 #### Defined in
 
-[@types/Node.types.ts:63](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L63)
+[@types/Node.types.ts:64](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L64)
 
 ___
 
@@ -171,17 +171,19 @@ Route planner API
 
 #### Defined in
 
-[@types/Node.types.ts:58](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L58)
+[@types/Node.types.ts:59](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L59)
 
 ___
 
 ### TrackEndReason
 
-Ƭ **TrackEndReason**: ``"FINISHED"`` \| ``"LOAD_FAILED"`` \| ``"STOPPED"`` \| ``"REPLACED"`` \| ``"CLEANUP"``
+Ƭ **TrackEndReason**: ``"finished"`` \| ``"loadFailed"`` \| ``"stopped"`` \| ``"replaced"`` \| ``"cleanup"``
+
+The track end reasons that Lavalink v4 sends in a `TrackEndEvent`.
 
 #### Defined in
 
-[@types/Node.types.ts:117](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L117)
+[@types/Node.types.ts:119](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L119)
 
 ___
 
@@ -193,4 +195,4 @@ Lavalink version
 
 #### Defined in
 
-[@types/Node.types.ts:78](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L78)
+[@types/Node.types.ts:79](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L79)

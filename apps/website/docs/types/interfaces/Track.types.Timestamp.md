@@ -17,7 +17,7 @@
 
 #### Defined in
 
-[@types/Track.types.ts:26](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Track.types.ts#L26)
+[@types/Track.types.ts:28](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Track.types.ts#L28)
 
 ___
 
@@ -27,4 +27,4 @@ ___
 
 #### Defined in
 
-[@types/Track.types.ts:27](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Track.types.ts#L27)
+[@types/Track.types.ts:29](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Track.types.ts#L29)

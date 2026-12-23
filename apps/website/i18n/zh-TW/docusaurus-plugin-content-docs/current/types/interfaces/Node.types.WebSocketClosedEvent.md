@@ -2,7 +2,7 @@
 
 [@types/Node.types](../Node.types.md).WebSocketClosedEvent
 
-Lavalink node incoming payloads
+Lavalink 節點傳入的資料
 
 ## Hierarchy
 
@@ -29,7 +29,7 @@ Lavalink node incoming payloads
 
 #### Defined in
 
-[@types/Node.types.ts:142](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L142)
+[@types/Node.types.ts:144](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L144)
 
 ___
 
@@ -39,7 +39,7 @@ ___
 
 #### Defined in
 
-[@types/Node.types.ts:140](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L140)
+[@types/Node.types.ts:142](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L142)
 
 ___
 
@@ -49,11 +49,11 @@ ___
 
 #### Inherited from
 
-[PlayerEventPayload](Node.types.PlayerEventPayload.md).[guildId](Node.types.PlayerEventPayload.md#guildid)
+`PlayerEventPayload.guildId`
 
 #### Defined in
 
-[@types/Node.types.ts:109](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L109)
+[@types/Node.types.ts:110](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L110)
 
 ___
 
@@ -63,11 +63,11 @@ ___
 
 #### Inherited from
 
-[PlayerEventPayload](Node.types.PlayerEventPayload.md).[op](Node.types.PlayerEventPayload.md#op)
+`PlayerEventPayload.op`
 
 #### Defined in
 
-[@types/Node.types.ts:107](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L107)
+[@types/Node.types.ts:108](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L108)
 
 ___
 
@@ -77,7 +77,7 @@ ___
 
 #### Defined in
 
-[@types/Node.types.ts:141](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L141)
+[@types/Node.types.ts:143](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L143)
 
 ___
 
@@ -87,8 +87,8 @@ ___
 
 #### Inherited from
 
-[PlayerEventPayload](Node.types.PlayerEventPayload.md).[type](Node.types.PlayerEventPayload.md#type)
+`PlayerEventPayload.type`
 
 #### Defined in
 
-[@types/Node.types.ts:108](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Node.types.ts#L108)
+[@types/Node.types.ts:109](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L109)

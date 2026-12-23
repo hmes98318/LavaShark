@@ -28,7 +28,7 @@
 
 #### Defined in
 
-[@types/Track.types.ts:1](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Track.types.ts#L1)
+[@types/Track.types.ts:1](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Track.types.ts#L1)
 
 ___
 
@@ -40,8 +40,10 @@ ___
 
 | Name | Type |
 | :------ | :------ |
+| `artworkUrl?` | `string` |
 | `author` | `string` |
 | `identifier` | `string` |
+| `isrc?` | `string` |
 | `isSeekable` | `boolean` |
 | `isStream` | `boolean` |
 | `length` | `number` |
@@ -53,4 +55,4 @@ ___
 
 #### Defined in
 
-[@types/Track.types.ts:7](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Track.types.ts#L7)
+[@types/Track.types.ts:7](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Track.types.ts#L7)

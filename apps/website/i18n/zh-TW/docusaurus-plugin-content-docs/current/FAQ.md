@@ -9,6 +9,11 @@ sidebar_position: 4
 **LavaShark v2** 只支援 **Lavalink v4** 節點。  
 
 
+### 語音連線以代碼 4017 關閉
+Discord 只接受使用 DAVE 端對端加密的語音連線。請使用 **Lavalink v4.2.0** 或更高版本，以及 **LavaShark v2.3.2** 或更高版本。  
+關閉代碼可從 `playerDisconnect` 事件取得。
+
+
 ### 機器人加入頻道但沒有任何聲音播出
 檢查你是否註冊了 [`GuildVoiceStates`](https://discord-api-types.dev/api/discord-api-types-v10/enum/GatewayIntentBits) 的網關意圖，  
 以及是否在 discord 的 client 上註冊 `raw` 事件。

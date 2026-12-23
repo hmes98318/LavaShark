@@ -4,11 +4,10 @@ sidebar_position: 2
 
 # Server configuration
 
-you need to download the Lavalink server ([lavalink-devs/Lavalink](https://github.com/lavalink-devs/Lavalink)) and run it, or use other public nodes.  
+You need to download the Lavalink server ([lavalink-devs/Lavalink](https://github.com/lavalink-devs/Lavalink)) and run it, or use other public nodes.  
 
 If you need public nodes, you can refer to the following repository.  
 * [DarrenOfficial/lavalink-list](https://github.com/DarrenOfficial/lavalink-list)
-* [brblacky/lavalink-list](https://github.com/brblacky/lavalink-list)
 
 
 ## Deploying with Binary
@@ -17,7 +16,7 @@ Download binaries from the [Download Server](https://repo.arbjerg.dev/artifacts/
 
 Put an `application.yml` file in your working directory. ([Example here](https://github.com/lavalink-devs/Lavalink/blob/master/LavalinkServer/application.yml.example))  
 
-Run with `java -jar Lavalink.jar` from the same directory.  
+Run with `java -jar Lavalink.jar` from the same directory. Java 17 or higher is required.  
 
 
 ## Deploying with Docker
@@ -42,7 +41,7 @@ services:
       - "8001:8001"
 
   lavalink:
-    image: fredboat/lavalink:4.1.1  # pin the image version to Lavalink v4
+    image: fredboat/lavalink:4.3.0  # pin the image version to Lavalink v4
     container_name: lavalink_v4
     restart: unless-stopped
     environment:
@@ -94,16 +93,17 @@ plugins:
     # Clients are queried in the order they are given (so the first client is queried first and so on...)
     clients:
       - MUSIC
-      - TVHTML5EMBEDDED
-      - ANDROID_MUSIC
       - WEB
+      - WEBEMBEDDED
+      - TV          # used for playback with OAuth
     oauth:
+      # Use a burner account, not your primary one: YouTube may terminate the account.
       # setting "enabled: true" is the bare minimum to get OAuth working.
       enabled: true
 
       # if you have a refresh token, you may set it below (make sure to uncomment the line to apply it).
-      # setting a valid refresh token will skip the OAuth flow entirely. See above note on how to retrieve
-      # your refreshToken.
+      # setting a valid refresh token will skip the OAuth flow entirely. Without one, the code to complete the OAuth flow
+      # and then your refresh token are printed in the Lavalink log (docker compose logs lavalink).
       # refreshToken: "paste your refresh token here if applicable"
 
       # Set this if you don't want the OAuth flow to be triggered, if you intend to supply a refresh token later.
@@ -121,7 +121,7 @@ plugins:
 lavalink:
   plugins:
     # https://github.com/lavalink-devs/youtube-source
-    - dependency: "dev.lavalink.youtube:youtube-plugin:1.14.0"
+    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"
       repository: "https://maven.lavalink.dev/releases"
   server:
     password: "youshallnotpass"
@@ -131,7 +131,8 @@ lavalink:
       soundcloud: true
       twitch: true
       vimeo: true
-      http: true
+      nico: true
+      http: true # warning: keeping HTTP enabled without a proxy configured could expose your server's IP address.
       local: false
     filters: # All filters are enabled by default
       volume: true
@@ -144,6 +145,7 @@ lavalink:
       rotation: true
       channelMix: true
       lowPass: true
+    nonAllocatingFrameBuffer: false # Setting to true reduces the number of allocations made by each player at the expense of frame rebuilding (e.g. non-instantaneous volume changes)
     bufferDurationMs: 400 # The duration of the NAS buffer. Higher values fare better against longer GC pauses. Duration <= 0 to disable JDA-NAS. Minimum of 40ms, lower values may introduce pauses.
     frameBufferDurationMs: 5000 # How many milliseconds of audio to keep buffered
     opusEncodingQuality: 10 # Opus encoder quality. Valid values range from 0 to 10, where 10 is best quality but is the most expensive on the CPU.
@@ -154,6 +156,7 @@ lavalink:
     playerUpdateInterval: 5 # How frequently to send player updates to clients, in seconds
     youtubeSearchEnabled: true
     soundcloudSearchEnabled: true
+    soundcloudFilterOutPreviewTracks: false
     gc-warnings: true
     #ratelimit:
       #ipBlocks: ["1.0.0.0/8", "..."] # list of ip blocks
@@ -161,7 +164,7 @@ lavalink:
       #strategy: "RotateOnBan" # RotateOnBan | LoadBalance | NanoSwitch | RotatingNanoSwitch
       #searchTriggersFail: true # Whether a search 429 should trigger marking the ip as failing
       #retryLimit: -1 # -1 = use default lavaplayer value | 0 = infinity | >0 = retry will happen this numbers times
-    #youtubeConfig: # Required for avoiding all age restrictions by YouTube, some restricted videos still can be played without.
+    #youtubeConfig: # Only used by the deprecated built-in YouTube source (sources.youtube). Required for avoiding all age restrictions by YouTube, some restricted videos still can be played without.
       #email: "" # Email of Google account
       #password: "" # Password of Google account
     #httpConfig: # Useful for blocking bad-actors from ip-grabbing your music node and attacking it, this way only the http proxy will be attacked
@@ -169,6 +172,10 @@ lavalink:
       #proxyPort: 3128 # Proxy port, 3128 is the default for squidProxy
       #proxyUser: "" # Optional user for basic authentication fields, leave blank if you don't use basic auth
       #proxyPassword: "" # Password for basic authentication
+    timeouts:
+      connectTimeoutMs: 3000
+      connectionRequestTimeoutMs: 3000
+      socketTimeoutMs: 3000
 
 metrics:
   prometheus:
@@ -197,6 +204,7 @@ logging:
     includeQueryString: true
     includePayload: true
     maxPayloadLength: 10000
+    beforeRequest: false
 
   logback:
     rollingpolicy:

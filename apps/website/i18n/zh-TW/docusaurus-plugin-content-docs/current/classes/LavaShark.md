@@ -10,8 +10,6 @@
 
 - [clientId](LavaShark.md#clientid)
 - [nodes](LavaShark.md#nodes)
-- [on](LavaShark.md#on)
-- [once](LavaShark.md#once)
 - [players](LavaShark.md#players)
 - [sendWS](LavaShark.md#sendws)
 - [unresolvedSearchSource](LavaShark.md#unresolvedsearchsource)
@@ -24,20 +22,23 @@
 - [createPlayer](LavaShark.md#createplayer)
 - [decodeTrack](LavaShark.md#decodetrack)
 - [decodeTracks](LavaShark.md#decodetracks)
+- [emit](LavaShark.md#emit)
 - [getPlayer](LavaShark.md#getplayer)
 - [handleVoiceUpdate](LavaShark.md#handlevoiceupdate)
 - [nodePing](LavaShark.md#nodeping)
 - [nodesPing](LavaShark.md#nodesping)
+- [on](LavaShark.md#on)
+- [once](LavaShark.md#once)
 - [search](LavaShark.md#search)
 - [start](LavaShark.md#start)
-- [stopCheckNodeState](LavaShark.md#stopCheckNodeState)
+- [stopCheckNodeState](LavaShark.md#stopchecknodestate)
 - [checkOptions](LavaShark.md#checkoptions)
 
 ## Constructors
 
 ### constructor
 
-• **new LavaShark**(`options`)
+• **new LavaShark**(`options`): [`LavaShark`](LavaShark.md)
 
 創建一個 LavaShark 實例
 
@@ -47,17 +48,13 @@
 | :------ | :------ | :------ |
 | `options` | [`LavaSharkOptions`](../types/LavaShark.types.md#lavasharkoptions) | LavaShark 選項 |
 
-#### Returns
-
-[`LavaShark`](LavaShark.md)
-
 #### Overrides
 
-EventEmitter.constructor
+`EventEmitter.constructor`
 
 #### Defined in
 
-[lib/LavaShark.ts:109](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L109)
+[lib/LavaShark.ts:109](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L109)
 
 ## Properties
 
@@ -67,7 +64,7 @@ EventEmitter.constructor
 
 #### Defined in
 
-[lib/LavaShark.ts:28](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L28)
+[lib/LavaShark.ts:28](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L28)
 
 ___
 
@@ -77,7 +74,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:29](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L29)
+[lib/LavaShark.ts:29](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L29)
 
 ___
 
@@ -85,11 +82,9 @@ ___
 
 • **players**: `Map`\<`string`, [`Player`](Player.md)\>
 
-\<guildId, Player\>
-
 #### Defined in
 
-[lib/LavaShark.ts:30](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L30)
+[lib/LavaShark.ts:30](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L30)
 
 ___
 
@@ -97,7 +92,7 @@ ___
 
 • `Readonly` **sendWS**: (`guildId`: `string`, `payload`: [`OutgoingDiscordPayload`](../types/LavaShark.types.md#outgoingdiscordpayload)) => `void`
 
-**`範例`**
+**`Example`**
 
 ```ts
 sendWS: (guildId, payload) => {
@@ -105,24 +100,9 @@ sendWS: (guildId, payload) => {
 }
 ```
 
-#### Type declaration
-
-▸ (`guildId`, `payload`): `void`
-
-##### Parameters
-
-| Name | Type | Description |
-| :------ | :------ | :------ |
-| `guildId` | `string` | guildId |
-| `payload` | [`OutgoingDiscordPayload`](../types/LavaShark.types.md#outgoingdiscordpayload) | payload |
-
-##### Returns
-
-`void`
-
 #### Defined in
 
-[lib/LavaShark.ts:51](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L51)
+[lib/LavaShark.ts:51](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L51)
 
 ___
 
@@ -132,7 +112,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:37](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L37)
+[lib/LavaShark.ts:37](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L37)
 
 ___
 
@@ -142,7 +122,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:38](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L38)
+[lib/LavaShark.ts:38](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L38)
 
 ## Methods
 
@@ -164,7 +144,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:198](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L198)
+[lib/LavaShark.ts:198](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L198)
 
 ___
 
@@ -172,7 +152,7 @@ ___
 
 ▸ **bestNode**(): `Promise`\<[`Node`](Node.md)\>
 
-取得最佳可用節點  
+取得最佳可用節點
 
 #### Returns
 
@@ -180,7 +160,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:163](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L163)
+[lib/LavaShark.ts:163](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L163)
 
 ___
 
@@ -194,7 +174,7 @@ ___
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `options` | [`PlayerOptions`](../types/Player.types.md#playeroptions) | The player options |
+| `options` | [`PlayerOptions`](../types/Player.types.md#playeroptions) | Player 選項 |
 
 #### Returns
 
@@ -202,7 +182,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:283](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L283)
+[lib/LavaShark.ts:283](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L283)
 
 ___
 
@@ -224,7 +204,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:211](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L211)
+[lib/LavaShark.ts:211](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L211)
 
 ___
 
@@ -238,7 +218,7 @@ ___
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `encodedTracks` | `string`[] | The base64 encoded tracks |
+| `encodedTracks` | `string`[] | 音軌的 base64 編碼陣列 |
 
 #### Returns
 
@@ -246,7 +226,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:223](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L223)
+[lib/LavaShark.ts:223](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L223)
 
 ___
 
@@ -262,10 +242,10 @@ ___
 
 #### Parameters
 
-| Name | Type |
-| :------ | :------ |
-| `event` | `EventName` |
-| `...args` | `Parameters`\<[`LavaSharkEvents`](../types/LavaShark.types.md#lavasharkevents)[`EventName`]\> |
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `event` | `EventName` | - |
+| `...args` | `Parameters`\<[`LavaSharkEvents`](../types/LavaShark.types.md#lavasharkevents)[`EventName`]\> | - |
 
 #### Returns
 
@@ -273,17 +253,17 @@ ___
 
 #### Overrides
 
-EventEmitter.emit
+`EventEmitter.emit`
 
 #### Defined in
 
-[lib/LavaShark.ts:146](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L146)
+[lib/LavaShark.ts:146](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L146)
 
 ___
 
 ### getPlayer
 
-▸ **getPlayer**(`guildId`): ``null`` | [`Player`](Player.md)
+▸ **getPlayer**(`guildId`): [`Player`](Player.md) \| ``null``
 
 使用 guild ID 檢索現有的 Player
 
@@ -295,11 +275,11 @@ ___
 
 #### Returns
 
-``null`` | [`Player`](Player.md)
+[`Player`](Player.md) \| ``null``
 
 #### Defined in
 
-[lib/LavaShark.ts:301](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L301)
+[lib/LavaShark.ts:301](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L301)
 
 ___
 
@@ -307,13 +287,13 @@ ___
 
 ▸ **handleVoiceUpdate**(`payload`): `void`
 
-Handles voice state & voice server update packets
+處理 voice state 與 voice server update 數據包
 
 #### Parameters
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `payload` | [`IncomingDiscordPayload`](../types/LavaShark.types.md#incomingdiscordpayload) | The voice packet |
+| `payload` | [`IncomingDiscordPayload`](../types/LavaShark.types.md#incomingdiscordpayload) | 語音數據包 |
 
 #### Returns
 
@@ -321,7 +301,7 @@ Handles voice state & voice server update packets
 
 #### Defined in
 
-[lib/LavaShark.ts:404](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L404)
+[lib/LavaShark.ts:404](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L404)
 
 ___
 
@@ -335,8 +315,8 @@ ___
 
 | Name | Type | Default value | Description |
 | :------ | :------ | :------ | :------ |
-| `node` | [`Node`](Node.md) | `undefined` | 要 ping 的節點 |
-| `timeout` | `number` | `1500` | 超時值，以毫秒為單位 |
+| `node` | [`Node`](Node.md) | - | 要 ping 的節點 |
+| `timeout?` | `number` | `1500` | 超時值，以毫秒為單位 |
 
 #### Returns
 
@@ -346,7 +326,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:460](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L460)
+[lib/LavaShark.ts:460](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L460)
 
 ___
 
@@ -360,7 +340,7 @@ ___
 
 | Name | Type | Default value | Description |
 | :------ | :------ | :------ | :------ |
-| `timeout` | `number` | `1500` | 超時值，以毫秒為單位 |
+| `timeout?` | `number` | `1500` | 超時值，以毫秒為單位 |
 
 #### Returns
 
@@ -370,7 +350,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:473](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L473)
+[lib/LavaShark.ts:473](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L473)
 
 ___
 
@@ -386,10 +366,10 @@ ___
 
 #### Parameters
 
-| Name | Type |
-| :------ | :------ |
-| `event` | `EventName` |
-| `listener` | [`LavaSharkEvents`](../types/LavaShark.types.md#lavasharkevents)[`EventName`] |
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `event` | `EventName` | - |
+| `listener` | [`LavaSharkEvents`](../types/LavaShark.types.md#lavasharkevents)[`EventName`] | 回呼函式 |
 
 #### Returns
 
@@ -397,11 +377,11 @@ ___
 
 #### Overrides
 
-EventEmitter.on
+`EventEmitter.on`
 
 #### Defined in
 
-[lib/LavaShark.ts:150](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L150)
+[lib/LavaShark.ts:150](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L150)
 
 ___
 
@@ -417,10 +397,10 @@ ___
 
 #### Parameters
 
-| Name | Type |
-| :------ | :------ |
-| `event` | `EventName` |
-| `listener` | [`LavaSharkEvents`](../types/LavaShark.types.md#lavasharkevents)[`EventName`] |
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `event` | `EventName` | - |
+| `listener` | [`LavaSharkEvents`](../types/LavaShark.types.md#lavasharkevents)[`EventName`] | 回呼函式 |
 
 #### Returns
 
@@ -428,11 +408,11 @@ ___
 
 #### Overrides
 
-EventEmitter.once
+`EventEmitter.once`
 
 #### Defined in
 
-[lib/LavaShark.ts:154](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L154)
+[lib/LavaShark.ts:154](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L154)
 
 ___
 
@@ -455,7 +435,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:322](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L322)
+[lib/LavaShark.ts:322](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L322)
 
 ___
 
@@ -465,12 +445,11 @@ ___
 
 連接到所有 Lavalink 節點
 
-
 #### Parameters
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `clientId` | `string` | The client id (BOT) |
+| `clientId` | `string` | 客戶端 ID（機器人） |
 
 #### Returns
 
@@ -478,7 +457,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:385](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L385)
+[lib/LavaShark.ts:385](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L385)
 
 ___
 
@@ -492,7 +471,7 @@ ___
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `nodeIdentifier` | `string` | The identifier of the node |
+| `nodeIdentifier` | `string` | 節點的識別名稱 |
 
 #### Returns
 
@@ -500,7 +479,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:262](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L262)
+[lib/LavaShark.ts:262](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L262)
 
 ___
 
@@ -510,9 +489,9 @@ ___
 
 #### Parameters
 
-| Name | Type |
-| :------ | :------ |
-| `options` | [`LavaSharkOptions`](../types/LavaShark.types.md#lavasharkoptions) |
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `options` | [`LavaSharkOptions`](../types/LavaShark.types.md#lavasharkoptions) | - |
 
 #### Returns
 
@@ -520,4 +499,4 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:53](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/LavaShark.ts#L53)
+[lib/LavaShark.ts:53](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L53)

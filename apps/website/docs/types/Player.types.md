@@ -4,11 +4,32 @@
 
 ### Type Aliases
 
-- [PlayOptions](Player.types.md#playoptions)
 - [PlayerOptions](Player.types.md#playeroptions)
+- [PlayOptions](Player.types.md#playoptions)
 - [VoiceState](Player.types.md#voicestate)
 
 ## Type Aliases
+
+### PlayerOptions
+
+Ƭ **PlayerOptions**: `Object`
+
+#### Type declaration
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `guildId` | `string` | The guild id that player belongs to |
+| `queue?` | [`Queue`](../classes/Queue.md) | The queue object that player will use |
+| `selfDeaf?` | `boolean` | Whether the bot joins the voice channel deafened or not |
+| `selfMute?` | `boolean` | Whether the bot joins the voice channel muted or not |
+| `textChannelId?` | `string` | The text channel id |
+| `voiceChannelId` | `string` | The voice channel id |
+
+#### Defined in
+
+[@types/Player.types.ts:6](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Player.types.ts#L6)
+
+___
 
 ### PlayOptions
 
@@ -25,30 +46,7 @@
 
 #### Defined in
 
-[@types/Player.types.ts:26](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Player.types.ts#L26)
-
-___
-
-### PlayerOptions
-
-Ƭ **PlayerOptions**: `Object`
-
-Main constructor options
-
-#### Type declaration
-
-| Name | Type | Description |
-| :------ | :------ | :------ |
-| `guildId` | `string` | The guild id that player belongs to |
-| `queue?` | `Queue` | The queue object that player will use |
-| `selfDeaf?` | `boolean` | Whether the bot joins the voice channel deafened or not |
-| `selfMute?` | `boolean` | Whether the bot joins the voice channel muted or not |
-| `textChannelId?` | `string` | The text channel id |
-| `voiceChannelId` | `string` | The voice channel id |
-
-#### Defined in
-
-[@types/Player.types.ts:6](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Player.types.ts#L6)
+[@types/Player.types.ts:26](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Player.types.ts#L26)
 
 ___
 
@@ -65,4 +63,4 @@ ___
 
 #### Defined in
 
-[@types/Player.types.ts:21](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Player.types.ts#L21)
+[@types/Player.types.ts:21](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Player.types.ts#L21)

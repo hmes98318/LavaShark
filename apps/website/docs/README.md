@@ -17,12 +17,13 @@ A lightweight Lavalink client built with Node.js.
 
 :::note
 **LavaShark v2** only supports **Lavalink v4** nodes.  
+Discord voice channels require DAVE end-to-end encryption, so use **Lavalink v4.2.0** or higher.  
 :::
 
 ## Installation
 
 :::tip
-Node.js **v22.12.0** or higher is required.  
+Node.js **v22.19.0** or higher is required.  
 * You need at least one [**Lavalink Server**](https://github.com/lavalink-devs/Lavalink) node to run. Please refer to the [**Server Configuration**](./server-config.md) section for setting up the configuration.
 :::
 

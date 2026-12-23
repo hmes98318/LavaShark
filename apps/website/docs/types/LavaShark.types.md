@@ -4,326 +4,19 @@
 
 ### Type Aliases
 
-- [EventListeners](LavaShark.types.md#eventlisteners)
 - [IncomingDiscordPayload](LavaShark.types.md#incomingdiscordpayload)
+- [LavaSharkEvents](LavaShark.types.md#lavasharkevents)
 - [LavaSharkOptions](LavaShark.types.md#lavasharkoptions)
 - [Metadata](LavaShark.types.md#metadata)
 - [OutgoingDiscordPayload](LavaShark.types.md#outgoingdiscordpayload)
-- [SEARCH\_SOURCE](LavaShark.types.md#search_source)
+- [SEARCH_SOURCE](LavaShark.types.md#search_source)
 - [SpotifyConfig](LavaShark.types.md#spotifyconfig)
-- [UNRESOLVED\_SOURCES](LavaShark.types.md#unresolved_sources)
+- [UNRESOLVED_SOURCES](LavaShark.types.md#unresolved_sources)
 - [VoiceServerUpdateData](LavaShark.types.md#voiceserverupdatedata)
 - [VoiceServerUpdatePayload](LavaShark.types.md#voiceserverupdatepayload)
 - [VoiceStateUpdatePayload](LavaShark.types.md#voicestateupdatepayload)
 
 ## Type Aliases
-
-### EventListeners
-
-#### Type declaration
-| Event | listener |
-| :------ | :------ |
-| `debug` | `message`: `string` |
-| `raw` | `node`: [`Node`](../classes/Node.md), `payload`: `unknown` |
-| `nodeConnect` | `node`: [`Node`](../classes/Node.md) |
-| `nodeResume` | `node`: [`Node`](../classes/Node.md) |
-| `nodeDisconnect` | `node`: [`Node`](../classes/Node.md), `code`: `number`, `reason`: `string` |
-| `warn` | `node`: [`Node`](../classes/Node.md), `warn`: `string` |
-| `error` | `node`: [`Node`](../classes/Node.md), `error`: `Error` |
-| `trackAdd` | `player`: [`Player`](../classes/Player.md), `tracks`: [`Track`](../classes/Track.md) \| Array\<[`Track`](../classes/Track.md)\> |
-| `trackStart` | `player`: [`Player`](../classes/Player.md), `track`: [`Track`](../classes/Track.md) |
-| `trackEnd` | `player`: [`Player`](../classes/Player.md), `track`: [`Track`](../classes/Track.md), `reason`: [`TrackEndReason`](Node.types.md#trackendreason) |
-| `trackStuck` | `player`: [`Player`](../classes/Player.md), `track`: [`Track`](../classes/Track.md), `thresholdMs`: `number` |
-| `trackException` | `player`: [`Player`](../classes/Player.md), `track`: `default` \| [`Track`](../classes/Track.md), `exception`: [`LoadException`](REST.types.md#loadexception) & \{ `cause`: `string`  \} |
-| `playerCreate` | `player`: [`Player`](../classes/Player.md) |
-| `playerDestroy` | `player`: [`Player`](../classes/Player.md) |
-| `playerDisconnect` | `player`: [`Player`](../classes/Player.md), `code`: `number`, `reason`: `string` |
-| `queueEnd` | `player`: [`Player`](../classes/Player.md) |
-| `pong` | `node`: [`Node`](../classes/Node.md), `buffer`: `Buffer` |
-
-#### Type parameters
-
-| Name |
-| :------ |
-| `T` |
-
-#### Type declaration
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"debug"`` |
-| `listener` | (`message`: `string`) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"raw"`` |
-| `listener` | (`node`: [`Node`](../classes/Node.md), `payload`: `unknown`) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"nodeConnect"`` |
-| `listener` | (`node`: [`Node`](../classes/Node.md)) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"nodeResume"`` |
-| `listener` | (`node`: [`Node`](../classes/Node.md)) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"nodeDisconnect"`` |
-| `listener` | (`node`: [`Node`](../classes/Node.md), `code`: `number`, `reason`: `string`) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"warn"`` |
-| `listener` | (`node`: [`Node`](../classes/Node.md), `warn`: `string`) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"error"`` |
-| `listener` | (`node`: [`Node`](../classes/Node.md), `error`: `Error`) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"trackAdd"`` |
-| `listener` | (`player`: [`Player`](../classes/Player.md), `tracks`: [`Track`](../classes/Track.md) \| [`Track`](../classes/Track.md)[]) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"trackStart"`` |
-| `listener` | (`player`: [`Player`](../classes/Player.md), `track`: [`Track`](../classes/Track.md)) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"trackEnd"`` |
-| `listener` | (`player`: [`Player`](../classes/Player.md), `track`: [`Track`](../classes/Track.md), `reason`: [`TrackEndReason`](Node.types.md#trackendreason)) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"trackStuck"`` |
-| `listener` | (`player`: [`Player`](../classes/Player.md), `track`: [`Track`](../classes/Track.md), `thresholdMs`: `number`) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"trackException"`` |
-| `listener` | (`player`: [`Player`](../classes/Player.md), `track`: `default` \| [`Track`](../classes/Track.md), `exception`: [`LoadException`](REST.types.md#loadexception) & \{ `cause`: `string`  \}) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"playerConnect"`` |
-| `listener` | (`player`: [`Player`](../classes/Player.md)) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"playerCreate"`` |
-| `listener` | (`player`: [`Player`](../classes/Player.md)) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"playerDestroy"`` |
-| `listener` | (`player`: [`Player`](../classes/Player.md)) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"playerDisconnect"`` |
-| `listener` | (`player`: [`Player`](../classes/Player.md), `code`: `number`, `reason`: `string`) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"queueEnd"`` |
-| `listener` | (`player`: [`Player`](../classes/Player.md)) => `void` |
-
-##### Returns
-
-`T`
-
-▸ (`event`, `listener`): `T`
-
-LavaShark events
-
-##### Parameters
-
-| Name | Type |
-| :------ | :------ |
-| `event` | ``"pong"`` |
-| `listener` | (`node`: [`Node`](../classes/Node.md), `buffer`: `Buffer`) => `void` |
-
-##### Returns
-
-`T`
-
-#### Defined in
-
-[@types/LavaShark.types.ts:52](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/LavaShark.types.ts#L52)
-
-___
 
 ### IncomingDiscordPayload
 
@@ -340,7 +33,40 @@ ___
 
 #### Defined in
 
-[@types/LavaShark.types.ts:11](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/LavaShark.types.ts#L11)
+[@types/LavaShark.types.ts:10](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaShark.types.ts#L10)
+
+___
+
+### LavaSharkEvents
+
+Ƭ **LavaSharkEvents**: `Object`
+
+LavaShark events
+
+| Event | Listener parameters |
+| :------ | :------ |
+| `debug` | `message`: `string` |
+| `error` | `node`: [`Node`](../classes/Node.md), `error`: `Error` |
+| `nodeConnect` | `node`: [`Node`](../classes/Node.md) |
+| `nodeDisconnect` | `node`: [`Node`](../classes/Node.md), `code`: `number`, `reason`: `string` |
+| `nodeResume` | `node`: [`Node`](../classes/Node.md) |
+| `playerConnect` | `player`: [`Player`](../classes/Player.md) |
+| `playerCreate` | `player`: [`Player`](../classes/Player.md) |
+| `playerDestroy` | `player`: [`Player`](../classes/Player.md) |
+| `playerDisconnect` | `player`: [`Player`](../classes/Player.md), `code`: `number`, `reason`: `string` |
+| `pong` | `node`: [`Node`](../classes/Node.md), `buffer`: `Buffer` |
+| `queueEnd` | `player`: [`Player`](../classes/Player.md) |
+| `raw` | `node`: [`Node`](../classes/Node.md), `payload`: `unknown` |
+| `trackAdd` | `player`: [`Player`](../classes/Player.md), `tracks`: [`Track`](../classes/Track.md) \| `UnresolvedTrack` \| ([`Track`](../classes/Track.md) \| `UnresolvedTrack`)[] |
+| `trackEnd` | `player`: [`Player`](../classes/Player.md), `track`: [`Track`](../classes/Track.md), `reason`: [`TrackEndReason`](Node.types.md#trackendreason) |
+| `trackException` | `player`: [`Player`](../classes/Player.md), `track`: [`Track`](../classes/Track.md) \| `UnresolvedTrack`, `exception`: [`LoadException`](REST.types.md#loadexception) & \{ `cause`: `string` \} |
+| `trackStart` | `player`: [`Player`](../classes/Player.md), `track`: [`Track`](../classes/Track.md) |
+| `trackStuck` | `player`: [`Player`](../classes/Player.md), `track`: [`Track`](../classes/Track.md), `thresholdMs`: `number` |
+| `warn` | `node`: [`Node`](../classes/Node.md), `warn`: `string` |
+
+#### Defined in
+
+[@types/LavaShark.types.ts:46](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaShark.types.ts#L46)
 
 ___
 
@@ -364,17 +90,17 @@ Main constructor options
 
 #### Defined in
 
-[@types/LavaShark.types.ts:89](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/LavaShark.types.ts#L89)
+[@types/LavaShark.types.ts:83](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaShark.types.ts#L83)
 
 ___
 
 ### Metadata
 
-Ƭ **Metadata**: `Pick`\<[`TrackInfo`](Track.types.md#trackinfo), ``"title"`` \| ``"author"`` \| ``"uri"``\> & \{ `duration`: [`Timestamp`](./interfaces/Track.types.Timestamp.md) ; `isrc?`: `string` ; `source`: `string`  \}
+Ƭ **Metadata**: `Pick`\<[`TrackInfo`](Track.types.md#trackinfo), ``"title"`` \| ``"author"`` \| ``"uri"``\> & \{ `duration`: [`Timestamp`](interfaces/Track.types.Timestamp.md) ; `isrc?`: `string` ; `source`: `string` \}
 
 #### Defined in
 
-[@types/LavaShark.types.ts:39](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/LavaShark.types.ts#L39)
+[@types/LavaShark.types.ts:38](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaShark.types.ts#L38)
 
 ___
 
@@ -391,17 +117,17 @@ ___
 
 #### Defined in
 
-[@types/LavaShark.types.ts:73](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/LavaShark.types.ts#L73)
+[@types/LavaShark.types.ts:67](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaShark.types.ts#L67)
 
 ___
 
-### SEARCH\_SOURCE
+### SEARCH_SOURCE
 
-Ƭ **SEARCH\_SOURCE**: ``"youtube"`` \| ``"youtubemusic"`` \| ``"soundcloud"``
+Ƭ **SEARCH_SOURCE**: ``"youtube"`` \| ``"youtubemusic"`` \| ``"soundcloud"``
 
 #### Defined in
 
-[@types/LavaShark.types.ts:78](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/LavaShark.types.ts#L78)
+[@types/LavaShark.types.ts:72](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaShark.types.ts#L72)
 
 ___
 
@@ -419,17 +145,17 @@ ___
 
 #### Defined in
 
-[@types/LavaShark.types.ts:82](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/LavaShark.types.ts#L82)
+[@types/LavaShark.types.ts:76](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaShark.types.ts#L76)
 
 ___
 
-### UNRESOLVED\_SOURCES
+### UNRESOLVED_SOURCES
 
-Ƭ **UNRESOLVED\_SOURCES**: ``"APPLE_MUSIC"`` \| ``"DEEZER"`` \| ``"SPOTIFY"``
+Ƭ **UNRESOLVED_SOURCES**: ``"APPLE_MUSIC"`` \| ``"DEEZER"`` \| ``"SPOTIFY"``
 
 #### Defined in
 
-[@types/LavaShark.types.ts:80](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/LavaShark.types.ts#L80)
+[@types/LavaShark.types.ts:74](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaShark.types.ts#L74)
 
 ___
 
@@ -447,24 +173,24 @@ ___
 
 #### Defined in
 
-[@types/LavaShark.types.ts:28](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/LavaShark.types.ts#L28)
+[@types/LavaShark.types.ts:27](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaShark.types.ts#L27)
 
 ___
 
 ### VoiceServerUpdatePayload
 
-Ƭ **VoiceServerUpdatePayload**: [`IncomingDiscordPayload`](LavaShark.types.md#incomingdiscordpayload) & \{ `d`: [`VoiceServerUpdateData`](LavaShark.types.md#voiceserverupdatedata) ; `t`: ``"VOICE_SERVER_UPDATE"``  \}
+Ƭ **VoiceServerUpdatePayload**: [`IncomingDiscordPayload`](LavaShark.types.md#incomingdiscordpayload) & \{ `d`: [`VoiceServerUpdateData`](LavaShark.types.md#voiceserverupdatedata) ; `t`: ``"VOICE_SERVER_UPDATE"`` \}
 
 #### Defined in
 
-[@types/LavaShark.types.ts:34](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/LavaShark.types.ts#L34)
+[@types/LavaShark.types.ts:33](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaShark.types.ts#L33)
 
 ___
 
 ### VoiceStateUpdatePayload
 
-Ƭ **VoiceStateUpdatePayload**: [`IncomingDiscordPayload`](LavaShark.types.md#incomingdiscordpayload) & \{ `d`: \{ `channel_id`: `string` \| ``null`` ; `guild_id`: `string` ; `session_id`: `string` ; `user_id`: `string`  \} ; `t`: ``"VOICE_STATE_UPDATE"``  \}
+Ƭ **VoiceStateUpdatePayload**: [`IncomingDiscordPayload`](LavaShark.types.md#incomingdiscordpayload) & \{ `d`: \{ `channel_id`: `string` \| ``null`` ; `guild_id`: `string` ; `session_id`: `string` ; `user_id`: `string` \} ; `t`: ``"VOICE_STATE_UPDATE"`` \}
 
 #### Defined in
 
-[@types/LavaShark.types.ts:18](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/LavaShark.types.ts#L18)
+[@types/LavaShark.types.ts:17](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaShark.types.ts#L17)

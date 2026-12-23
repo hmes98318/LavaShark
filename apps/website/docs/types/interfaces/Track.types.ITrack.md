@@ -6,10 +6,20 @@
 
 ### Properties
 
+- [encoded](Track.types.ITrack.md#encoded)
 - [info](Track.types.ITrack.md#info)
-- [track](Track.types.ITrack.md#track)
 
 ## Properties
+
+### encoded
+
+• **encoded**: `string`
+
+#### Defined in
+
+[@types/Track.types.ts:23](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Track.types.ts#L23)
+
+___
 
 ### info
 
@@ -17,14 +27,4 @@
 
 #### Defined in
 
-[@types/Track.types.ts:22](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Track.types.ts#L22)
-
-___
-
-### track
-
-• **track**: `string`
-
-#### Defined in
-
-[@types/Track.types.ts:21](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/@types/Track.types.ts#L21)
+[@types/Track.types.ts:24](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Track.types.ts#L24)

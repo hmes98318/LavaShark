@@ -30,21 +30,21 @@
 
 ### constructor
 
-• **new Queue**()
+• **new Queue**(): [`Queue`](Queue.md)
 
 #### Defined in
 
-[Queue.ts:8](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L8)
+[lib/queue/Queue.ts:8](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L8)
 
 ## Properties
 
 ### tracks
 
-• **tracks**: ([`Track`](./Track.md))[]
+• **tracks**: (`UnresolvedTrack` \| [`Track`](Track.md))[]
 
 #### Defined in
 
-[Queue.ts:6](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L6)
+[lib/queue/Queue.ts:6](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L6)
 
 ## Accessors
 
@@ -60,7 +60,7 @@ Gets the queue duration in milliseconds.
 
 #### Defined in
 
-[Queue.ts:22](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L22)
+[lib/queue/Queue.ts:22](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L22)
 
 ___
 
@@ -76,7 +76,7 @@ Gets the queue size.
 
 #### Defined in
 
-[Queue.ts:15](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L15)
+[lib/queue/Queue.ts:15](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L15)
 
 ## Methods
 
@@ -90,7 +90,7 @@ Gets the queue size.
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `track` | [`Track`](./Track.md) | The track to add to the queue |
+| `track` | `UnresolvedTrack` \| [`Track`](Track.md) | The track to add to the queue |
 
 #### Returns
 
@@ -98,7 +98,7 @@ Gets the queue size.
 
 #### Defined in
 
-[Queue.ts:30](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L30)
+[lib/queue/Queue.ts:30](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L30)
 
 ___
 
@@ -114,7 +114,7 @@ Clears the queue.
 
 #### Defined in
 
-[Queue.ts:81](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L81)
+[lib/queue/Queue.ts:81](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L81)
 
 ___
 
@@ -129,7 +129,7 @@ Inserts a track at the specified index, moving subsequent tracks back.
 | Name | Type | Description |
 | :------ | :------ | :------ |
 | `index` | `number` | The index at which to insert the track. |
-| `track` | [`Track`](./Track.md) | The track to insert. |
+| `track` | `UnresolvedTrack` \| [`Track`](Track.md) | The track to insert. |
 
 #### Returns
 
@@ -141,7 +141,7 @@ Throws an error if the index is out of range.
 
 #### Defined in
 
-[Queue.ts:40](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L40)
+[lib/queue/Queue.ts:40](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L40)
 
 ___
 
@@ -166,25 +166,25 @@ Returns true if the track was successfully moved, false otherwise.
 
 #### Defined in
 
-[Queue.ts:134](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L134)
+[lib/queue/Queue.ts:137](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L137)
 
 ___
 
 ### poll
 
-▸ **poll**(): ``null`` \| [`Track`](./Track.md)
+▸ **poll**(): `UnresolvedTrack` \| [`Track`](Track.md) \| ``null``
 
 Polls the queue for the next track.
 
 #### Returns
 
-``null`` \| [`Track`](./Track.md)
+`UnresolvedTrack` \| [`Track`](Track.md) \| ``null``
 
 The next track in the queue or null if the queue is empty.
 
 #### Defined in
 
-[Queue.ts:53](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L53)
+[lib/queue/Queue.ts:53](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L53)
 
 ___
 
@@ -202,7 +202,7 @@ Returns true if the track was successfully removed, false otherwise
 
 #### Defined in
 
-[Queue.ts:89](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L89)
+[lib/queue/Queue.ts:89](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L89)
 
 ▸ **remove**(`index`): `boolean`
 
@@ -222,7 +222,7 @@ Returns true if the track was successfully removed, false otherwise
 
 #### Defined in
 
-[Queue.ts:95](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L95)
+[lib/queue/Queue.ts:95](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L95)
 
 ▸ **remove**(`start`, `end`): `boolean`
 
@@ -243,7 +243,7 @@ Returns true if the tracks were successfully removed, false otherwise
 
 #### Defined in
 
-[Queue.ts:102](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L102)
+[lib/queue/Queue.ts:102](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L102)
 
 ___
 
@@ -259,7 +259,7 @@ Shuffles the queue
 
 #### Defined in
 
-[Queue.ts:68](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L68)
+[lib/queue/Queue.ts:68](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L68)
 
 ___
 
@@ -281,4 +281,4 @@ Remove the next n tracks from the queue
 
 #### Defined in
 
-[Queue.ts:61](https://github.com/hmes98318/LavaShark/blob/accfd833a0203cc1d8758108ff5b6cd5af205387/src/lib/queue/Queue.ts#L61)
+[lib/queue/Queue.ts:61](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L61)
