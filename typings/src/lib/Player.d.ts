@@ -5,7 +5,7 @@ import Track from './queue/Track';
 import UnresolvedTrack from './queue/UnresolvedTrack';
 import Filters from './Filters';
 import type { User } from 'discord.js';
-import type { PlayerOptions, PlayerState, PlayOptions, VoiceState } from '../@types';
+import type { PlayerOptions, PlayerState, PlayOptions, TrackEndReason, TrackExceptionEvent, VoiceState } from '../@types';
 export declare enum ConnectionState {
     CONNECTING = 0,
     CONNECTED = 1,
@@ -42,6 +42,13 @@ export default class Player {
     private positionTimestamp;
     private currentVolume;
     private readonly lavashark;
+    /** The track whose playback ended last: Lavalink can report its exception after its end */
+    private endedTrack;
+    /** The track Lavalink raised an exception for, which is therefore not repeated */
+    private failedTrack;
+    /** The move to a track that is in progress */
+    private advancing;
+    private destroyed;
     static checkOptions(options: PlayerOptions): void;
     /**
      * Create a new Player instance
@@ -101,11 +108,16 @@ export default class Player {
      */
     ping(): Promise<number>;
     /**
-     * Plays a track
+     * Plays the current track, or the next one of the queue when there is none.
+     * A queued track that cannot be resolved, or a track that Lavalink refuses, is reported with
+     * `trackException` and the next one is tried; `queueEnd` follows when none is left.
+     * A call made while the player is moving to a track joins that move.
      * @param {Object} [options] - Play options
      * @param {Number} [options.startTime] - Start time in milliseconds
      * @param {Number} [options.endTime] - End time in milliseconds
+     * @param {Boolean} [options.paused] - Whether to start the track paused
      * @param {Boolean} [options.noReplace] - Whether to ignore operation if a track is already playing or paused
+     * @throws {Error} If there is neither a current nor a queued track, or if the node cannot be reached
      */
     play(options?: PlayOptions): Promise<void>;
     /**
@@ -145,6 +157,30 @@ export default class Player {
      * @param {RepeatMode} mode - The repeat mode to apply
      */
     setRepeatMode(mode: RepeatMode): void;
+    /**
+     * Repeats or moves past the track that Lavalink reports the end of
+     * @inner
+     * @param {TrackEndReason} reason - Why the track ended
+     */
+    handleTrackEnd(reason: TrackEndReason): void;
+    /**
+     * Reports the track of an exception Lavalink raised, and keeps it from being repeated.
+     * Lavalink ends the track by itself, and can report that end before the exception.
+     * @inner
+     * @param {TrackExceptionEvent} event - The event of Lavalink
+     */
+    handleTrackException(event: TrackExceptionEvent): void;
+    /** Moves on after the end of a track */
+    private moveOn;
+    private advance;
+    /**
+     * Sends `track`, or else the next track of the queue, until the node accepts one
+     * @returns {Promise<boolean>} `false` when no track is left
+     */
+    private startNext;
+    /** Asks the node to play a track, replacing the one it plays */
+    private send;
+    private reportError;
     /**
      * Sends a voice state update payload to the discord gateway
      * @private

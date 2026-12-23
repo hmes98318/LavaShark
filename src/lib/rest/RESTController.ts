@@ -1,5 +1,6 @@
 import { fetch } from 'undici';
 
+import RESTError from './RESTError';
 import Node from '../Node';
 import {
     DECODE_TRACK,
@@ -164,9 +165,9 @@ export class RESTController {
             if (res.headers.get('content-type') === 'application/json') {
                 const error = await res.json() as LavalinkRESTError;
 
-                throw new Error(`Lavalink request failed with status code ${res.status}. Path: ${error.path}. ERROR: ${error.error}: ${error.message}`);
+                throw new RESTError(res.status, error.path, `${error.error}: ${error.message}`);
             }
-            throw new Error(`Request failed with status code ${res.status}`);
+            throw new RESTError(res.status, path);
         }
 
 

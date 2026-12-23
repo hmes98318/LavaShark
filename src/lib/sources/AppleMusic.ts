@@ -256,7 +256,8 @@ export default class AppleMusic extends AbstractExternalSource {
             tracks: [],
             exception: {
                 message: error.toString(),
-                severity: 'SUSPIOUS'
+                severity: 'suspicious',
+                cause: ''
             }
         };
     }

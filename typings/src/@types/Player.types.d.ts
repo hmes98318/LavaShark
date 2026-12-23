@@ -21,6 +21,6 @@ export type VoiceState = {
 export type PlayOptions = {
     startTime?: number;
     endTime?: number;
-    pause?: boolean;
+    paused?: boolean;
     noReplace?: boolean;
 };

@@ -126,10 +126,8 @@ export interface TrackEndEvent extends PlayerEventPayload {
 
 export interface TrackExceptionEvent extends PlayerEventPayload {
     type: 'TrackExceptionEvent';
-    track: string | ITrack;
-    exception: LoadException & {
-        cause: string;
-    };
+    track: ITrack;
+    exception: LoadException;
 }
 
 export interface TrackStuckEvent extends PlayerEventPayload {

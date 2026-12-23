@@ -4,16 +4,14 @@ import { setTimeout as promisesSetTimeout } from 'timers/promises';
 import WebSocket, { CloseEvent, ErrorEvent, MessageEvent } from 'ws';
 
 import LavaShark from './LavaShark';
-import Player, { ConnectionState, RepeatMode } from './Player';
+import Player, { ConnectionState } from './Player';
 import { RESTController } from './rest/RESTController';
 import { API_VERSION } from './rest/RESTPaths';
-import UnresolvedTrack from './queue/UnresolvedTrack';
 import { generateRandomKey } from './utils/generateRandomKey';
 import { VERSION } from "../index";
 
 import type {
     Info,
-    LoadException,
     NodeOptions,
     NodeStats,
     PlayerEventPayload,
@@ -371,29 +369,6 @@ export default class Node {
         }
     }
 
-    private async pollTrack(player: Player) {
-        let newTrack = player.queue.poll();
-
-        if (newTrack) {
-            if (newTrack instanceof UnresolvedTrack) {
-                try {
-                    newTrack = await newTrack.build();
-                } catch (err) {
-                    this.lavashark.emit('trackException', player, newTrack, (err as LoadException & { cause: string }));
-                    this.pollTrack(player);
-                    return;
-                }
-            }
-
-            player.current = newTrack;
-            player.play();
-            return;
-        }
-
-        player.current = null;
-        this.lavashark.emit('queueEnd', player);
-    }
-
     private handlePlayerEvent(e: PlayerEventPayload) {
         const player = this.lavashark.players.get(e.guildId);
 
@@ -405,7 +380,7 @@ export default class Node {
                 break;
             }
             case 'TrackEndEvent': {
-                this.handleTrackEnd(e as TrackEndEvent, player);
+                player.handleTrackEnd((e as TrackEndEvent).reason);
                 break;
             }
             case 'TrackStuckEvent': {
@@ -413,7 +388,7 @@ export default class Node {
                 break;
             }
             case 'TrackExceptionEvent': {
-                this.handleTrackException(e as TrackExceptionEvent, player);
+                player.handleTrackException(e as TrackExceptionEvent);
                 break;
             }
             case 'WebSocketClosedEvent': {
@@ -429,7 +404,6 @@ export default class Node {
 
     private handleTrackStart(_: TrackStartEvent, player: Player) {
         player.playing = true;
-        player.paused = false;
 
         if (player.moving) {
             player.moving = false;
@@ -441,51 +415,10 @@ export default class Node {
         }
     }
 
-    private handleTrackEnd(ev: TrackEndEvent, player: Player) {
-        // Another track took over the player. It reports its own start and end, and by now
-        // `player.current` already is that track, so there is nothing to poll or to requeue.
-        if (ev.reason === 'replaced') {
-            return;
-        }
-
-        player.playing = false;
-
-        if (ev.reason === 'loadFailed' || ev.reason === 'cleanup') {
-            if (player.current) {
-                this.lavashark.emit('trackEnd', player, player.current, ev.reason);
-            }
-
-            this.pollTrack(player);
-            return;
-        }
-
-        if (player.current) {
-            this.lavashark.emit('trackEnd', player, player.current, ev.reason);
-        }
-
-        if (player.repeatMode === RepeatMode.TRACK) {
-            player.play();
-            return;
-        }
-
-        if (player.repeatMode === RepeatMode.QUEUE && player.current) {
-            player.queue.add(player.current);
-        }
-
-        this.pollTrack(player);
-    }
-
     private handleTrackStuck(ev: TrackStuckEvent, player: Player) {
         if (player.current) {
             this.lavashark.emit('trackStuck', player, player.current, ev.thresholdMs);
         }
-    }
-
-    private handleTrackException(ev: TrackExceptionEvent, player: Player) {
-        if (player.current) {
-            this.lavashark.emit('trackException', player, player.current, ev.exception);
-        }
-        player.skip();
     }
 
     private handleWSClose(ev: WebSocketClosedEvent, player: Player) {

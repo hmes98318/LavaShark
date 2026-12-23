@@ -47,9 +47,7 @@ export type LavaSharkEvents = {
     'trackStart': (player: Player, track: Track) => void;
     'trackEnd': (player: Player, track: Track, reason: TrackEndReason) => void;
     'trackStuck': (player: Player, track: Track, thresholdMs: number) => void;
-    'trackException': (player: Player, track: Track | UnresolvedTrack, exception: LoadException & {
-        cause: string;
-    }) => void;
+    'trackException': (player: Player, track: Track | UnresolvedTrack, exception: LoadException) => void;
     'playerConnect': (player: Player) => void;
     'playerCreate': (player: Player) => void;
     'playerDestroy': (player: Player) => void;

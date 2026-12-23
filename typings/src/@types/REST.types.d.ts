@@ -36,8 +36,9 @@ export type RequestOptions = {
     headers?: Record<string, string>;
 };
 export type LoadException = {
-    message: string;
-    severity: 'COMMON' | 'SUSPIOUS' | 'FAULT';
+    message: string | null;
+    severity: 'common' | 'suspicious' | 'fault';
+    cause: string;
 };
 export type LoadResultBase = {
     loadType: 'track' | 'playlist' | 'search' | 'empty' | 'error';

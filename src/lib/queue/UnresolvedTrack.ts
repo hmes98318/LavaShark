@@ -1,4 +1,5 @@
 import Track from './Track';
+import ResolveError from './ResolveError';
 import LavaShark from '../LavaShark';
 import { formatTime } from "../utils/formatTime";
 
@@ -43,11 +44,11 @@ export default class UnresolvedTrack {
         let res = await this.lavashark.search(this.query, this.lavashark.unresolvedSearchSource);
 
         if (res.loadType !== 'search' || !res.tracks.length) {
-            if (!this.isrc) throw new Error(`Failed to resolve track ${this.uri}`);
+            if (!this.isrc) throw new ResolveError(this.uri);
 
             res = await this.lavashark.search(`${this.author} - ${this.title}`, this.lavashark.unresolvedSearchSource);
 
-            if (res.loadType !== 'search' || !res.tracks.length) throw new Error(`Failed to resolve track ${this.uri}`);
+            if (res.loadType !== 'search' || !res.tracks.length) throw new ResolveError(this.uri);
         }
 
         const track = res.tracks[0] as Track;

@@ -102,7 +102,8 @@ export default class Deezer extends AbstractExternalSource {
             tracks: [],
             exception: {
                 message: error.toString(),
-                severity: 'SUSPIOUS'
+                severity: 'suspicious',
+                cause: ''
             }
         };
     }

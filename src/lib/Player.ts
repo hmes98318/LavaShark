@@ -3,14 +3,17 @@ import Node, { NodeState } from './Node';
 import { Queue } from './queue/Queue';
 import Track from './queue/Track';
 import UnresolvedTrack from './queue/UnresolvedTrack';
+import ResolveError from './queue/ResolveError';
+import RESTError from './rest/RESTError';
 import Filters from './Filters';
 
 import type { User } from 'discord.js';
 import type {
-    LoadException,
     PlayerOptions,
     PlayerState,
     PlayOptions,
+    TrackEndReason,
+    TrackExceptionEvent,
     UpdatePlayerOptions,
     VoiceState
 } from '../@types';
@@ -68,6 +71,14 @@ export default class Player {
     private currentVolume: number;
     private readonly lavashark: LavaShark;
 
+    /** The track whose playback ended last: Lavalink can report its exception after its end */
+    private endedTrack: Track | null;
+    /** The track Lavalink raised an exception for, which is therefore not repeated */
+    private failedTrack: Track | null;
+    /** The move to a track that is in progress */
+    private advancing: Promise<void> | null;
+    private destroyed: boolean;
+
     static checkOptions(options: PlayerOptions) {
         if (!options.guildId) throw new TypeError('You must provide a guildId.');
         if (typeof options.guildId !== 'string') throw new TypeError('guildId must be a string.');
@@ -104,6 +115,7 @@ export default class Player {
         this.selfDeaf = options.selfDeaf ?? false;
         this.selfMute = options.selfMute ?? false;
 
+        this.node = null;
         this.current = null;
         this.queue = options.queue ?? new Queue();
 
@@ -118,11 +130,19 @@ export default class Player {
 
         this.moving = false;
 
+        this.endedTrack = null;
+        this.failedTrack = null;
+        this.advancing = null;
+        this.destroyed = false;
+
         this.state = ConnectionState.DISCONNECTED;
         this.voiceState = {};
 
         this.lavashark.emit('debug', `Player created for guild ${this.guildId}`);
-        this.assignNode();
+        this.assignNode().catch((error: Error) => {
+            // `connect` and `play` ask again and report the failure to their caller
+            this.lavashark.emit('debug', `No node for player ${this.guildId} yet: ${error.message}`);
+        });
 
         this.lavashark.emit('playerCreate', this);
     }
@@ -233,6 +253,7 @@ export default class Player {
      * Destroys the player
      */
     public destroy() {
+        this.destroyed = true;
         this.disconnect();
 
         this.node?.rest.destroyPlayer(this.guildId)
@@ -315,45 +336,23 @@ export default class Player {
     }
 
     /**
-     * Plays a track
+     * Plays the current track, or the next one of the queue when there is none.
+     * A queued track that cannot be resolved, or a track that Lavalink refuses, is reported with
+     * `trackException` and the next one is tried; `queueEnd` follows when none is left.
+     * A call made while the player is moving to a track joins that move.
      * @param {Object} [options] - Play options
      * @param {Number} [options.startTime] - Start time in milliseconds
      * @param {Number} [options.endTime] - End time in milliseconds
+     * @param {Boolean} [options.paused] - Whether to start the track paused
      * @param {Boolean} [options.noReplace] - Whether to ignore operation if a track is already playing or paused
+     * @throws {Error} If there is neither a current nor a queued track, or if the node cannot be reached
      */
-    public async play(options?: PlayOptions) {
-        if (this.node === null) {
-            await this.assignNode();
+    public async play(options?: PlayOptions): Promise<void> {
+        if (!this.advancing && !this.current && this.queue.size === 0) {
+            throw new Error('The queue is empty!');
         }
 
-        if (!this.current) {
-            let newTrack = this.queue.poll();
-
-            if (newTrack) {
-                if (newTrack instanceof UnresolvedTrack) {
-                    try {
-                        newTrack = await newTrack.build();
-                    } catch (err) {
-                        this.lavashark.emit('trackException', this, newTrack, (err as LoadException & { cause: string }));
-                        if (this.queue.size > 0) this.play();
-                        return;
-                    }
-                }
-            }
-            else {
-                throw new Error('The queue is empty!');
-            }
-
-            this.current = newTrack;
-        }
-
-        await this.node?.rest.updatePlayer(this.guildId, {
-            track: { encoded: this.current.encoded },
-            position: options?.startTime ?? 0,
-            ...options
-        });
-
-        this.playing = true;
+        await this.advance(this.current, options);
     }
 
     /**
@@ -498,6 +497,182 @@ export default class Player {
                 throw new TypeError('Invalid RepeatMode parameter.');
             }
         }
+    }
+
+    /**
+     * Repeats or moves past the track that Lavalink reports the end of
+     * @inner
+     * @param {TrackEndReason} reason - Why the track ended
+     */
+    public handleTrackEnd(reason: TrackEndReason): void {
+        // Another track took over the player. It reports its own start and end, and by now
+        // `current` already is that track, so there is nothing to poll or to requeue.
+        if (reason === 'replaced') return;
+
+        this.playing = false;
+
+        // A track that failed is not repeated
+        const isRepeatable = reason !== 'loadFailed' && reason !== 'cleanup' && this.current !== this.failedTrack;
+
+        this.endedTrack = this.current;
+
+        if (this.current) {
+            this.lavashark.emit('trackEnd', this, this.current, reason);
+        }
+
+        let repeated: Track | null = null;
+
+        if (isRepeatable && this.current) {
+            if (this.repeatMode === RepeatMode.TRACK) repeated = this.current;
+            else if (this.repeatMode === RepeatMode.QUEUE) this.queue.add(this.current);
+        }
+
+        this.moveOn(repeated).catch((error) => this.reportError(error));
+    }
+
+    /**
+     * Reports the track of an exception Lavalink raised, and keeps it from being repeated.
+     * Lavalink ends the track by itself, and can report that end before the exception.
+     * @inner
+     * @param {TrackExceptionEvent} event - The event of Lavalink
+     */
+    public handleTrackException(event: TrackExceptionEvent): void {
+        const known = [this.current, this.endedTrack].find(it => it?.encoded === event.track.encoded);
+        const track = known ?? new Track(event.track);
+        const hasEnded = track !== this.current || (track === this.endedTrack && !this.playing);
+
+        if (!hasEnded) {
+            this.failedTrack = track;
+        }
+        else if (this.repeatMode === RepeatMode.QUEUE) {
+            // Its end was taken for a normal one, which put it back into the queue
+            const index = this.queue.tracks.indexOf(track);
+
+            if (index >= 0) this.queue.remove(index);
+        }
+
+        this.lavashark.emit('trackException', this, track, event.exception);
+
+        // A paused player does not end the track by itself
+        if (!hasEnded && this.paused) {
+            this.node?.rest.updatePlayer(this.guildId, { track: { encoded: null } })
+                .catch((error) => this.reportError(error));
+        }
+    }
+
+    /** Moves on after the end of a track */
+    private async moveOn(repeated: Track | null): Promise<void> {
+        // Lavalink can report the end of a track before it has answered the request that started it.
+        // That request is another move, whose own caller handles its error.
+        await this.advancing?.catch(() => { });
+        await this.advance(repeated);
+    }
+
+    private advance(track: Track | null, options?: PlayOptions): Promise<void> {
+        this.advancing ??= this.startNext(track, options).then(
+            (isStarted) => {
+                this.advancing = null;
+
+                if (!isStarted && !this.destroyed) {
+                    this.lavashark.emit('queueEnd', this);
+                }
+            },
+            (error) => {
+                this.advancing = null;
+                throw error;
+            }
+        );
+
+        return this.advancing;
+    }
+
+    /**
+     * Sends `track`, or else the next track of the queue, until the node accepts one
+     * @returns {Promise<boolean>} `false` when no track is left
+     */
+    private async startNext(track: Track | null, options?: PlayOptions): Promise<boolean> {
+        let candidate = track;
+
+        while (!this.destroyed) {
+            if (!candidate) {
+                const next = this.queue.poll();
+
+                if (!next) {
+                    this.current = null;
+                    this.playing = false;
+                    return false;
+                }
+
+                if (next instanceof UnresolvedTrack) {
+                    try {
+                        candidate = await next.build();
+                    } catch (error) {
+                        if (!(error instanceof ResolveError)) {
+                            // The search itself failed, so the track may well exist
+                            this.queue.insert(0, next);
+                            this.current = null;
+                            throw error;
+                        }
+
+                        this.lavashark.emit('trackException', this, next, { message: error.message, severity: 'common', cause: '' });
+                        continue;
+                    }
+
+                    if (this.destroyed) break;
+                }
+                else {
+                    candidate = next;
+                }
+            }
+
+            this.current = candidate;
+
+            try {
+                await this.send(candidate, options);
+                return true;
+            } catch (error) {
+                // The node or the session failed, so the track is kept as the current one
+                if (!(error instanceof RESTError && error.isRefusal)) throw error;
+
+                this.lavashark.emit('trackException', this, candidate, { message: 'Lavalink refused the track', severity: 'fault', cause: error.message });
+
+                // The options belong to the refused track
+                candidate = null;
+                options = undefined;
+            }
+        }
+
+        return false;
+    }
+
+    /** Asks the node to play a track, replacing the one it plays */
+    private async send(track: Track, options?: PlayOptions): Promise<void> {
+        if (this.node === null) {
+            await this.assignNode();
+        }
+
+        const update: UpdatePlayerOptions = {
+            track: { encoded: track.encoded },
+            position: options?.startTime ?? 0
+        };
+
+        if (options?.endTime !== undefined) update.endTime = options.endTime;
+        if (options?.paused !== undefined) update.paused = options.paused;
+        if (options?.noReplace) update.noReplace = true;
+
+        this.failedTrack = null;
+        await this.node?.rest.updatePlayer(this.guildId, update);
+
+        this.playing = true;
+
+        // Lavalink starts a new track unpaused unless told otherwise
+        if (!options?.noReplace) this.paused = options?.paused ?? false;
+    }
+
+    private reportError(error: unknown): void {
+        if (!this.node) return;
+
+        this.lavashark.emit('error', this.node, error instanceof Error ? error : new Error(String(error)));
     }
 
     /**

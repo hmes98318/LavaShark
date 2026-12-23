@@ -42,8 +42,9 @@ export type RequestOptions = {
 
 
 export type LoadException = {
-    message: string;
-    severity: 'COMMON' | 'SUSPIOUS' | 'FAULT';
+    message: string | null;
+    severity: 'common' | 'suspicious' | 'fault';
+    cause: string;
 }
 
 export type LoadResultBase = {

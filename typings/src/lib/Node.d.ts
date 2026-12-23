@@ -99,12 +99,9 @@ export default class Node {
      * Update node stats
      */
     updateStats(timeout?: number): Promise<void>;
-    private pollTrack;
     private handlePlayerEvent;
     private handleTrackStart;
-    private handleTrackEnd;
     private handleTrackStuck;
-    private handleTrackException;
     private handleWSClose;
     private open;
     private message;

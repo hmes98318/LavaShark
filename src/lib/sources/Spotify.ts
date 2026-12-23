@@ -661,7 +661,8 @@ export default class Spotify extends AbstractExternalSource {
             tracks: [],
             exception: {
                 message: error.toString(),
-                severity: 'SUSPIOUS'
+                severity: 'suspicious',
+                cause: ''
             }
         };
     }
