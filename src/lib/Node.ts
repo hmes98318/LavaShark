@@ -3,7 +3,7 @@ import { setTimeout as promisesSetTimeout } from 'timers/promises';
 import WebSocket, { CloseEvent, ErrorEvent, MessageEvent } from 'ws';
 
 import LavaShark from './LavaShark';
-import Player, { ConnectionState } from './Player';
+import Player from './Player';
 import { RESTController } from './rest/RESTController';
 import { API_VERSION } from './rest/RESTPaths';
 import { generateRandomKey } from './utils/generateRandomKey';
@@ -442,8 +442,7 @@ export default class Node {
                 break;
             case 4006:
             case 4009:
-                player.state = ConnectionState.DISCONNECTED;
-                player.connect();
+                player.rejoin().catch((error) => this.lavashark.emit('error', this, error));
                 break;
         }
     }

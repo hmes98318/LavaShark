@@ -104,6 +104,12 @@ export default class Player {
      */
     disconnect(): void;
     /**
+     * Leaves the voice channel and joins it again. For a voice session that Discord ended:
+     * joining the channel the bot is still in does not hand out new voice details.
+     * @inner
+     */
+    rejoin(): Promise<void>;
+    /**
      * Destroys the player
      */
     destroy(): void;

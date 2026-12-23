@@ -594,3 +594,19 @@ test('skip rejects an amount that is not a positive integer', async () => {
     await assert.rejects(player.skip(0), RangeError);
     assert.deepEqual(updates, []);
 });
+
+for (const code of [4006, 4009]) {
+    test(`a voice session that ended with ${code} is replaced by leaving and joining again`, async () => {
+        const { node, player } = await createFixture();
+        const sent: Array<string | null> = [];
+        (player as unknown as { lavashark: { sendWS: (guildId: string, payload: { d: { channel_id: string | null } }) => void } })
+            .lavashark.sendWS = (_guildId, payload) => { sent.push(payload.d.channel_id); };
+        player.voiceState = { sessionId: 'old', event: { token: 'old', endpoint: 'endpoint', guild_id: GUILD } };
+
+        sendEvent(node, { type: 'WebSocketClosedEvent', code, reason: 'ended', byRemote: true });
+        await flush();
+
+        assert.deepEqual(sent, [null, 'voice']);
+        assert.deepEqual(player.voiceState, {});
+    });
+}
