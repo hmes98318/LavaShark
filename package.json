@@ -19,7 +19,9 @@
         "test:spotify": "tsx scripts/test-sources-spotify.ts",
         "lint": "eslint . --ext .ts --color",
         "typecheck": "tsc --noEmit",
-        "docs": "typedoc --json docs/typedoc.json --options typedoc-config.json"
+        "docs": "tsx scripts/api-docs/generate.ts",
+        "docs:check": "tsx scripts/api-docs/check.ts",
+        "docs:release": "node apps/website/scripts/release-version.mjs"
     },
     "repository": {
         "type": "git",
@@ -44,7 +46,6 @@
         "globals": "^17.15.0",
         "tsx": "^4.23.15",
         "typedoc": "^0.28.20",
-        "typedoc-plugin-markdown": "^4.14.1",
         "typescript": "~6.0.3",
         "typescript-eslint": "^8.75.0"
     },

@@ -5,6 +5,7 @@
 /build
 
 # Generated files
+.api-draft
 .docusaurus
 .cache-loader
 .idea
