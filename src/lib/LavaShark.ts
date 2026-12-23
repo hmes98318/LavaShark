@@ -10,13 +10,11 @@ import Deezer from './sources/Deezer';
 import Spotify from './sources/Spotify';
 
 import type {
-    ITrack,
     IncomingDiscordPayload,
     LavaSharkEvents,
     LavaSharkOptions,
     OutgoingDiscordPayload,
     PlayerOptions,
-    PlaylistData,
     SEARCH_SOURCE,
     SearchResult,
     VoiceServerUpdatePayload,
@@ -196,8 +194,8 @@ export default class LavaShark extends EventEmitter {
      * @param {AbstractExternalSource} extSource - The external source
      */
     public addExternalSource(extSource: AbstractExternalSource) {
-        if (extSource instanceof AbstractExternalSource) {
-            throw new Error(`${extSource.constructor.name} must extend AbstractExternalSource`);
+        if (!(extSource instanceof AbstractExternalSource)) {
+            throw new TypeError('External source must extend AbstractExternalSource');
         }
 
         this.externalSources.push(extSource);
@@ -210,9 +208,8 @@ export default class LavaShark extends EventEmitter {
      */
     public async decodeTrack(encoded: string): Promise<Track> {
         const node = await this.bestNode();
-        const trackInfo = await node.rest.decodeTrack(encoded);
 
-        return new Track({ encoded: encoded, info: { ...trackInfo } });
+        return new Track(await node.rest.decodeTrack(encoded));
     }
 
     /**
@@ -343,38 +340,32 @@ export default class LavaShark extends EventEmitter {
         const node = await this.bestNode();
         const res = await node.rest.loadTracks(query);
 
-        /**
-         * loadType: playlist, search, track, empty, error
-         */
-        if (res.loadType === 'error' || res.loadType === 'empty') {
-            return res as unknown as SearchResult;
-        }
-        else {
-            let tracks: Track[] = [];
+        switch (res.loadType) {
+            case 'track': {
+                return { loadType: res.loadType, tracks: [new Track(res.data)] };
+            }
+            case 'search': {
+                return { loadType: res.loadType, tracks: res.data.map(t => new Track(t)) };
+            }
+            case 'playlist': {
+                const tracks = res.data.tracks.map(t => new Track(t));
 
-            if (res.loadType === 'playlist') {
-                const playlistData = res.data as unknown as PlaylistData;
-
-                tracks = playlistData.tracks.map(t => new Track(t));
-
-                res.playlistInfo = {
-                    name: playlistData.info.name,
-                    duration: tracks.reduce((acc, cur) => acc + cur.duration.value, 0) ?? 0,
-                    selectedTrack: playlistData.info.selectedTrack
+                return {
+                    loadType: res.loadType,
+                    tracks,
+                    playlistInfo: {
+                        name: res.data.info.name,
+                        duration: tracks.reduce((acc, cur) => acc + cur.duration.value, 0),
+                        selectedTrack: res.data.info.selectedTrack
+                    }
                 };
             }
-            else if (res.loadType === 'search') {
-                tracks = (res.data as ITrack[]).map(t => new Track(t));
+            case 'error': {
+                return { loadType: res.loadType, tracks: [], exception: res.data };
             }
-            else if (res.loadType === 'track') {
-                tracks = [new Track(res.data as unknown as ITrack)];
+            default: {
+                return { loadType: 'empty', tracks: [] };
             }
-
-
-            return {
-                ...res,
-                tracks
-            };
         }
     }
 

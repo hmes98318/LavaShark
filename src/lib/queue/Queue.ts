@@ -35,7 +35,7 @@ export class Queue {
      * Inserts a track at the specified index, moving subsequent tracks back.
      * @param {number} index - The index at which to insert the track.
      * @param {Track | UnresolvedTrack} track - The track to insert.
-     * @throws {RangeError} Throws an error if the index is out of range.
+     * @returns {boolean} Returns false if the index is out of range.
      */
     public insert(index: number, track: Track | UnresolvedTrack) {
         if (index < 0 || index > this.tracks.length) {
@@ -59,7 +59,7 @@ export class Queue {
      * @param {number} n - The number of tracks to skip
      */
     public skipNTracks(n: number) {
-        this.tracks.splice(0, n - 1);
+        this.tracks.splice(0, n);
     }
 
     /**
@@ -96,7 +96,7 @@ export class Queue {
     /**
      * Removes the tracks in the specified range.
      * @param {number} start - The start index of the range.
-     * @param {number} end - The end index of the range.
+     * @param {number} end - The end index of the range, which is removed too.
      * @returns {boolean} Returns true if the tracks were successfully removed, false otherwise
      */
     public remove(start: number, end: number): boolean;
@@ -112,7 +112,7 @@ export class Queue {
                 return false;
             }
 
-            this.tracks.splice(arg1, arg2);
+            this.tracks.splice(arg1, arg2 - arg1 + 1);
         }
         else {
             if (typeof arg1 !== 'number' || isNaN(arg1)) throw TypeError('Index must be a number');
@@ -129,22 +129,33 @@ export class Queue {
     }
 
     /**
-     * Moves a track from one index to another within the queue.
-     * @param {number} index1 - The current index of the track.
-     * @param {number} index2 - The new index to which the track should be moved.
-     * @returns {boolean} Returns true if the track was successfully moved, false otherwise.
+     * Moves a track to another position, shifting the tracks in between.
+     * @param {number} from - The current index of the track.
+     * @param {number} to - The index the track has afterwards.
+     * @returns {boolean} Returns false if an index is out of range.
      */
-    public move(index1: number, index2: number): boolean {
-        if (
-            (index1 < 0 || index1 >= this.tracks.length) ||
-            (index2 < 0 || index2 >= this.tracks.length)
-        ) {
-            // Invalid index
-            return false;
-        }
+    public move(from: number, to: number): boolean {
+        if (!this.has(from) || !this.has(to)) return false;
 
-        // Swap the elements at index1 and index2
+        const [track] = this.tracks.splice(from, 1);
+        this.tracks.splice(to, 0, track);
+        return true;
+    }
+
+    /**
+     * Exchanges the positions of two tracks.
+     * @param {number} index1 - The index of one track.
+     * @param {number} index2 - The index of the other track.
+     * @returns {boolean} Returns false if an index is out of range.
+     */
+    public swap(index1: number, index2: number): boolean {
+        if (!this.has(index1) || !this.has(index2)) return false;
+
         [this.tracks[index1], this.tracks[index2]] = [this.tracks[index2], this.tracks[index1]];
         return true;
+    }
+
+    private has(index: number): boolean {
+        return Number.isInteger(index) && index >= 0 && index < this.tracks.length;
     }
 }

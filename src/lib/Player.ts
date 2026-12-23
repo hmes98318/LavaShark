@@ -431,19 +431,23 @@ export default class Player {
 
     /**
      * Skips the current playing track
-     * @param {Number} [amount=1] - The amount of tracks to skip
+     * @param {Number} [amount=1] - The amount of tracks to skip, the playing one included
+     * @returns {Promise<boolean>} `false` if nothing is playing or the node did not accept it
+     * @throws {TypeError} If the amount is not an integer
+     * @throws {RangeError} If the amount is less than 1
      */
-    public async skip(amount?: number) {
-        if (typeof amount === 'undefined') amount = 1;
-        if (typeof amount !== 'number') TypeError('Amount must be a number');
+    public async skip(amount: number = 1): Promise<boolean> {
+        if (!Number.isInteger(amount)) throw new TypeError(`Amount must be an integer, received ${amount}.`);
+        if (amount < 1) throw new RangeError(`Amount must be at least 1, received ${amount}.`);
 
         if (!this.playing) return false;
 
+        // The playing track is the first one skipped, the rest come from the queue
         if (amount > this.queue.size) {
             this.queue.clear();
         }
         else {
-            this.queue.skipNTracks(amount);
+            this.queue.skipNTracks(amount - 1);
         }
 
         try {

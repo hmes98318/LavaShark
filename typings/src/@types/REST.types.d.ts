@@ -40,23 +40,34 @@ export type LoadException = {
     severity: 'common' | 'suspicious' | 'fault';
     cause: string;
 };
-export type LoadResultBase = {
-    loadType: 'track' | 'playlist' | 'search' | 'empty' | 'error';
-    playlistInfo?: PlaylistInfo;
-    exception?: LoadException;
-};
-export type LoadTracksResult = LoadResultBase & {
-    data: ITrack[];
-};
 export type PlaylistData = {
     info: PlaylistInfo;
     pluginInfo: object;
     tracks: ITrack[];
 };
-export type PlaylistLoadResult = Omit<LoadResultBase, 'loadType'> & {
+/** The answer of Lavalink to a track lookup, whose `data` depends on `loadType` */
+export type LoadTracksResult = {
+    loadType: 'track';
+    data: ITrack;
+} | {
     loadType: 'playlist';
     data: PlaylistData;
+} | {
+    loadType: 'search';
+    data: ITrack[];
+} | {
+    loadType: 'empty';
+    data: Record<string, never>;
+} | {
+    loadType: 'error';
+    data: LoadException;
 };
-export type SearchResult = LoadResultBase & {
+export type SearchResult = {
+    loadType: LoadTracksResult['loadType'];
+    /** Empty for `empty` and `error` */
     tracks: Array<Track | UnresolvedTrack>;
+    /** Set for `playlist` */
+    playlistInfo?: PlaylistInfo;
+    /** Set for `error` */
+    exception?: LoadException;
 };

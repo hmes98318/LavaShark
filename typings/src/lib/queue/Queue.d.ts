@@ -20,7 +20,7 @@ export declare class Queue {
      * Inserts a track at the specified index, moving subsequent tracks back.
      * @param {number} index - The index at which to insert the track.
      * @param {Track | UnresolvedTrack} track - The track to insert.
-     * @throws {RangeError} Throws an error if the index is out of range.
+     * @returns {boolean} Returns false if the index is out of range.
      */
     insert(index: number, track: Track | UnresolvedTrack): boolean;
     /**
@@ -55,15 +55,23 @@ export declare class Queue {
     /**
      * Removes the tracks in the specified range.
      * @param {number} start - The start index of the range.
-     * @param {number} end - The end index of the range.
+     * @param {number} end - The end index of the range, which is removed too.
      * @returns {boolean} Returns true if the tracks were successfully removed, false otherwise
      */
     remove(start: number, end: number): boolean;
     /**
-     * Moves a track from one index to another within the queue.
-     * @param {number} index1 - The current index of the track.
-     * @param {number} index2 - The new index to which the track should be moved.
-     * @returns {boolean} Returns true if the track was successfully moved, false otherwise.
+     * Moves a track to another position, shifting the tracks in between.
+     * @param {number} from - The current index of the track.
+     * @param {number} to - The index the track has afterwards.
+     * @returns {boolean} Returns false if an index is out of range.
      */
-    move(index1: number, index2: number): boolean;
+    move(from: number, to: number): boolean;
+    /**
+     * Exchanges the positions of two tracks.
+     * @param {number} index1 - The index of one track.
+     * @param {number} index2 - The index of the other track.
+     * @returns {boolean} Returns false if an index is out of range.
+     */
+    swap(index1: number, index2: number): boolean;
+    private has;
 }

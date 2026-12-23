@@ -24,7 +24,6 @@ import type {
     NodeStats,
     RequestOptions,
     RoutePlannerStatus,
-    TrackInfo,
     UpdatePlayerOptions,
 } from '../../@types';
 
@@ -44,7 +43,7 @@ export class RESTController {
         return this.sessionId ?? 'none';
     }
 
-    public async decodeTrack(encodedTrack: string): Promise<TrackInfo> {
+    public async decodeTrack(encodedTrack: string): Promise<ITrack> {
         return this.request({
             method: 'GET',
             path: DECODE_TRACK() + `?encodedTrack=${encodeURIComponent(encodedTrack)}`

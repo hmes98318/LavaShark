@@ -1,5 +1,5 @@
 import Node from '../Node';
-import type { Info, ITrack, LoadTracksResult, NodeStats, RequestOptions, RoutePlannerStatus, TrackInfo, UpdatePlayerOptions } from '../../@types';
+import type { Info, ITrack, LoadTracksResult, NodeStats, RequestOptions, RoutePlannerStatus, UpdatePlayerOptions } from '../../@types';
 export declare class RESTController {
     private readonly node;
     /** The session of the node's WebSocket, which player requests belong to */
@@ -8,7 +8,7 @@ export declare class RESTController {
     constructor(node: Node);
     /** The session id for a path. Lavalink answers 404 until the node has sent it. */
     private get session();
-    decodeTrack(encodedTrack: string): Promise<TrackInfo>;
+    decodeTrack(encodedTrack: string): Promise<ITrack>;
     decodeTracks(encodedTracks: string[]): Promise<ITrack[]>;
     getRoutePlannerStatus(): Promise<RoutePlannerStatus>;
     freeRoutePlannerAddress(address: string): Promise<void>;

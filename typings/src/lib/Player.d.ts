@@ -141,7 +141,10 @@ export default class Player {
     resume(): Promise<boolean>;
     /**
      * Skips the current playing track
-     * @param {Number} [amount=1] - The amount of tracks to skip
+     * @param {Number} [amount=1] - The amount of tracks to skip, the playing one included
+     * @returns {Promise<boolean>} `false` if nothing is playing or the node did not accept it
+     * @throws {TypeError} If the amount is not an integer
+     * @throws {RangeError} If the amount is less than 1
      */
     skip(amount?: number): Promise<boolean>;
     /**

@@ -574,3 +574,23 @@ test('reconnecting asks for the previous session', async (context) => {
 
     assert.equal(await connect(), 'previous');
 });
+
+test('skip passes over as many tracks as asked, the playing one included', async () => {
+    const { player, updates } = await createFixture();
+    startPlaying(player, createStubTrack('current'), [createStubTrack('a'), createStubTrack('b')]);
+
+    assert.equal(await player.skip(2), true);
+
+    assert.deepEqual(player.queue.tracks.map(track => (track as Track).encoded), ['b']);
+    assert.deepEqual(sent(updates), [null]);
+});
+
+test('skip rejects an amount that is not a positive integer', async () => {
+    const { player, updates } = await createFixture();
+    startPlaying(player, createStubTrack('current'), []);
+
+    await assert.rejects(player.skip('2' as unknown as number), TypeError);
+    await assert.rejects(player.skip(1.5), TypeError);
+    await assert.rejects(player.skip(0), RangeError);
+    assert.deepEqual(updates, []);
+});
