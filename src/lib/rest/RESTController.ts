@@ -30,15 +30,18 @@ import type {
 
 
 export class RESTController {
-    private readonly restUrl: string;
-    private sessionId: string;
+    /** The session of the node's WebSocket, which player requests belong to */
+    public sessionId: string | null = null;
 
-    set setSessionId(sessionId: string) {
-        this.sessionId = sessionId;
-    }
+    private readonly restUrl: string;
 
     constructor(private readonly node: Node) {
         this.restUrl = `http${node.options.secure ? 's' : ''}://${node.options.hostname}:${node.options.port}`;
+    }
+
+    /** The session id for a path. Lavalink answers 404 until the node has sent it. */
+    private get session(): string {
+        return this.sessionId ?? 'none';
     }
 
     public async decodeTrack(encodedTrack: string): Promise<TrackInfo> {
@@ -90,7 +93,7 @@ export class RESTController {
     public async updateSession(resuming: boolean, timeout?: number) {
         await this.request({
             method: 'PATCH',
-            path: SESSIONS(this.sessionId),
+            path: SESSIONS(this.session),
             json: {
                 resuming,
                 timeout
@@ -101,12 +104,12 @@ export class RESTController {
     public async destroyPlayer(guildId: string) {
         await this.request({
             method: 'DELETE',
-            path: PLAYER(this.sessionId, guildId)
+            path: PLAYER(this.session, guildId)
         });
     }
 
     public async updatePlayer(guildId: string, options: UpdatePlayerOptions) {
-        let path = PLAYER(this.sessionId, guildId);
+        let path = PLAYER(this.session, guildId);
 
         if (options.noReplace) {
             path += '?noReplace=true';

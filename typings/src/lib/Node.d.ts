@@ -16,7 +16,6 @@ export default class Node {
     private penalties?;
     private ws;
     private packetQueue;
-    private resuming;
     private keepAliveInterval;
     private readonly lavashark;
     static checkOptions(options: NodeOptions): void;
@@ -55,9 +54,10 @@ export default class Node {
      */
     reconnect(): Promise<void>;
     /**
-     * Update session exists
+     * Tells Lavalink to keep the session, and its players, for `resumeTimeout` seconds after a disconnect
+     * @returns {Promise<boolean>} Whether Lavalink accepted it
      */
-    updatseNodeSession(): Promise<boolean>;
+    updateNodeSession(): Promise<boolean>;
     private KeepingNodeAwake;
     private stopKeepingNodeAwake;
     /**
@@ -105,8 +105,12 @@ export default class Node {
     private handleWSClose;
     private open;
     private message;
+    /**
+     * Takes over the session of the node. A session that is not the resumed previous one
+     * has none of the players, so their voice connection and playback are given to it again.
+     */
+    private ready;
     private error;
     private close;
-    private upgrade;
     private pong;
 }

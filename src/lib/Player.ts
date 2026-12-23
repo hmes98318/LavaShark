@@ -292,28 +292,47 @@ export default class Player {
             this.lavashark.emit('debug', `Failed to destroy player ${this.guildId} on node ${previousNode?.identifier}: ${error instanceof Error ? error.message : String(error)}`);
         }
 
-        if (Object.keys(this.voiceState).length === 2) {
+        await this.restore();
+    }
+
+    /**
+     * Gives the voice connection and the playback of this player to its node, which has none of them
+     * @inner
+     */
+    public async restore(): Promise<void> {
+        // A request that is still unanswered decides which track is the current one
+        await this.advancing?.catch(() => { });
+
+        if (this.node === null || this.destroyed) return;
+
+        // Set before the first request: the node can report the start of the track before it answers
+        const track = this.current;
+        this.moving = track !== null && this.playing;
+
+        if (this.voiceState.sessionId && this.voiceState.event) {
             this.state = ConnectionState.CONNECTING;
 
             await this.sendVoiceUpdate();
         }
 
-        // The new node starts with a fresh player, so the volume and filters are restored together with the track.
+        // The node starts with a fresh player, so the volume and filters are restored together with the track.
         const update: UpdatePlayerOptions = { volume: this.volume };
 
         if (this.filters.enabled) {
             update.filters = this.filters.payload;
         }
 
-        if (this.playing && this.current) {
-            update.track = { encoded: this.current.encoded };
-            update.position = this.current.isStream ? 0 : this.position;
-        }
-        else {
-            this.moving = false;
+        if (track) {
+            update.track = { encoded: track.encoded };
+            // A track that never started has no position, and a live stream none to return to
+            update.position = this.playing && !track.isStream ? this.position : 0;
+
+            if (this.paused) update.paused = true;
         }
 
         await this.node.rest.updatePlayer(this.guildId, update);
+
+        if (track) this.playing = true;
     }
 
     /**

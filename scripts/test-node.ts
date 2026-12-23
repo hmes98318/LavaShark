@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import { test } from 'node:test';
 
-import Node from '../src/lib/Node';
+import { WebSocketServer } from 'ws';
+
+import Node, { NodeState } from '../src/lib/Node';
 import Player, { RepeatMode } from '../src/lib/Player';
 import RESTError from '../src/lib/rest/RESTError';
 import UnresolvedTrack from '../src/lib/queue/UnresolvedTrack';
 
+import type { AddressInfo } from 'node:net';
 import type LavaShark from '../src/lib/LavaShark';
 import type Track from '../src/lib/queue/Track';
 import type { RESTController } from '../src/lib/rest/RESTController';
@@ -27,6 +31,8 @@ type Fixture = {
     /** Decides what the node answers to a player update */
     respond: { to: (options: UpdatePlayerOptions) => Promise<void> | void };
     search: { run: (query: string) => Promise<unknown> };
+    /** The `updateSession` calls of the node */
+    sessions: Array<[boolean, number | undefined]>;
 };
 
 /** Creates a track that only has the members which the node and the player read. */
@@ -46,6 +52,7 @@ function flush(): Promise<void> {
 async function createFixture(): Promise<Fixture> {
     const events: EmittedEvent[] = [];
     const updates: UpdatePlayerOptions[] = [];
+    const sessions: Fixture['sessions'] = [];
     const players = new Map<string, Player>();
     const respond: Fixture['respond'] = { to: () => { } };
     const search: Fixture['search'] = { run: async () => ({ loadType: 'empty', tracks: [] }) };
@@ -64,6 +71,10 @@ async function createFixture(): Promise<Fixture> {
 
     const node = new Node(lavashark, { id: 'stub', hostname: 'localhost', port: 2333, password: 'password' });
     node.rest = {
+        sessionId: null,
+        updateSession: async (resuming: boolean, timeout?: number): Promise<void> => {
+            sessions.push([resuming, timeout]);
+        },
         updatePlayer: async (_guildId: string, options: UpdatePlayerOptions): Promise<void> => {
             updates.push(structuredClone(options));
             await respond.to(options);
@@ -76,7 +87,7 @@ async function createFixture(): Promise<Fixture> {
     // Player assigns its node asynchronously.
     await flush();
 
-    return { node, player, events, updates, respond, search };
+    return { node, player, events, updates, respond, search, sessions };
 }
 
 /** Delivers a track end event the way the node's WebSocket does. */
@@ -455,4 +466,111 @@ test('a player made without a connected node reports no unhandled rejection', as
     await flush();
 
     assert.equal(player.node, null);
+});
+
+
+/** Delivers the first message of a node's WebSocket. */
+function sendReady(node: Node, sessionId: string, resumed = false): void {
+    const message = (node as unknown as { message: (event: { data: string }) => void }).message.bind(node);
+
+    message({ data: JSON.stringify({ op: 'ready', sessionId, resumed }) });
+}
+
+test('the first session is made resumable and nothing is restored', async () => {
+    const { node, player, updates, sessions } = await createFixture();
+    startPlaying(player, createStubTrack('current'), []);
+
+    sendReady(node, 'first');
+    await flush();
+
+    assert.equal(node.rest.sessionId, 'first');
+    assert.deepEqual(sessions, [[true, 60]]);
+    assert.deepEqual(updates, []);
+});
+
+test('a resumed session is reported and keeps its players', async () => {
+    const { node, player, events, updates } = await createFixture();
+    startPlaying(player, createStubTrack('current'), []);
+
+    sendReady(node, 'first');
+    sendReady(node, 'first', true);
+    await flush();
+
+    assert.equal(emitted(events, 'nodeResume').length, 1);
+    assert.deepEqual(updates, []);
+});
+
+test('a new session is given the playback of its players again', async () => {
+    const { node, player, events, updates } = await createFixture();
+    startPlaying(player, createStubTrack('current'), []);
+    player.voiceState = { sessionId: 'voice-session', event: { token: 'token', endpoint: 'endpoint', guild_id: GUILD } };
+    player.position = 4200;
+    player.paused = true;
+
+    sendReady(node, 'first');
+    sendReady(node, 'second');
+    await flush();
+    sendEvent(node, { type: 'TrackStartEvent' });
+
+    assert.deepEqual(updates, [
+        { voice: { sessionId: 'voice-session', token: 'token', endpoint: 'endpoint', channelId: 'voice' } },
+        { volume: 100, track: { encoded: 'current' }, position: 4200, paused: true },
+    ]);
+    assert.equal(player.paused, true);
+    // The track was started already, so it is not announced a second time
+    assert.equal(emitted(events, 'trackStart').length, 0);
+});
+
+test('a track kept while the node was unreachable starts from the beginning', async () => {
+    const { node, player, events, updates, respond } = await createFixture();
+    startPlaying(player, createStubTrack('old'), [createStubTrack('kept')]);
+    player.position = 4200;
+    sendReady(node, 'first');
+    respond.to = () => { throw new TypeError('fetch failed'); };
+    sendTrackEnd(node, 'finished');
+    await flush();
+    respond.to = () => { };
+    updates.length = 0;
+
+    sendReady(node, 'second');
+    await flush();
+    sendEvent(node, { type: 'TrackStartEvent' });
+
+    assert.deepEqual(updates, [{ volume: 100, track: { encoded: 'kept' }, position: 0 }]);
+    assert.equal(player.playing, true);
+    assert.equal(emitted(events, 'trackStart').length, 1);
+});
+
+test('reconnecting asks for the previous session', async (context) => {
+    const server = new WebSocketServer({ port: 0 });
+    context.after(() => server.close());
+    await once(server, 'listening');
+
+    const lavashark = { clientId: 'client', players: new Map(), emit: () => true } as unknown as LavaShark;
+    const node = new Node(lavashark, { hostname: '127.0.0.1', port: (server.address() as AddressInfo).port });
+
+    const until = async (state: NodeState): Promise<void> => {
+        while (node.state !== state) await new Promise(resolve => setTimeout(resolve, 5));
+    };
+
+    const connect = async (): Promise<string | undefined> => {
+        const connection = once(server, 'connection');
+        node.connect();
+        const [socket, request] = await connection;
+        await until(NodeState.CONNECTED);
+
+        // The node would otherwise schedule a reconnect that outlives the test
+        node.retryAttempts = Infinity;
+        socket.terminate();
+        await until(NodeState.DISCONNECTED);
+
+        return request.headers['session-id'] as string | undefined;
+    };
+
+    assert.equal(await connect(), undefined);
+
+    node.rest.sessionId = 'previous';
+    node.retryAttempts = 0;
+
+    assert.equal(await connect(), 'previous');
 });

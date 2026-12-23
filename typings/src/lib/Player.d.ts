@@ -103,6 +103,11 @@ export default class Player {
      */
     moveNode(node: Node): Promise<void>;
     /**
+     * Gives the voice connection and the playback of this player to its node, which has none of them
+     * @inner
+     */
+    restore(): Promise<void>;
+    /**
      * Gets the latency between lavalink client & node
      * @returns {Promise<Number>} - In milliseconds
      */

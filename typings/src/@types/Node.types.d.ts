@@ -95,6 +95,13 @@ export type Info = {
         version: string;
     }>;
 };
+/** The first message of a node's WebSocket */
+export interface ReadyPayload {
+    op: 'ready';
+    /** Whether the previous session was resumed, with its players */
+    resumed: boolean;
+    sessionId: string;
+}
 /** Lavalink node incoming payloads */
 export interface PlayerEventPayload {
     op: 'event';

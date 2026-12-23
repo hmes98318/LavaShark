@@ -1,4 +1,3 @@
-import { IncomingMessage } from 'http';
 import { setTimeout as promisesSetTimeout } from 'timers/promises';
 
 import WebSocket, { CloseEvent, ErrorEvent, MessageEvent } from 'ws';
@@ -15,6 +14,7 @@ import type {
     NodeOptions,
     NodeStats,
     PlayerEventPayload,
+    ReadyPayload,
     RoutePlannerStatus,
     TrackEndEvent,
     TrackExceptionEvent,
@@ -45,7 +45,6 @@ export default class Node {
     private ws: WebSocket | null;
 
     private packetQueue: string[];
-    private resuming: boolean;
     private keepAliveInterval: NodeJS.Timeout;
 
     private readonly lavashark: LavaShark;
@@ -201,11 +200,16 @@ export default class Node {
 
         this.state = NodeState.CONNECTING;
 
-        const headers = {
+        const headers: Record<string, string> = {
             'User-Id': this.lavashark.clientId,
             'Client-Name': `LavaShark/${VERSION}_${generateRandomKey(8)}`,
             Authorization: this.options.password ?? 'youshallnotpass'
         };
+
+        // Lavalink goes on playing for a while after a disconnect, under the same session
+        if (this.options.resuming && this.rest.sessionId) {
+            headers['Session-Id'] = this.rest.sessionId;
+        }
 
         const wsUrl = `ws${this.options.secure ? 's' : ''}://${this.options.hostname}:${this.options.port}/v${API_VERSION}/websocket`;
 
@@ -218,7 +222,6 @@ export default class Node {
         this.ws.onmessage = this.message.bind(this);
         this.ws.onerror = this.error.bind(this);
         this.ws.onclose = this.close.bind(this);
-        this.ws.on('upgrade', this.upgrade.bind(this));
         this.ws.on('pong', this.pong.bind(this));
     }
 
@@ -242,14 +245,15 @@ export default class Node {
     }
 
     /**
-     * Update session exists
+     * Tells Lavalink to keep the session, and its players, for `resumeTimeout` seconds after a disconnect
+     * @returns {Promise<boolean>} Whether Lavalink accepted it
      */
-    public async updatseNodeSession(): Promise<boolean> {
+    public async updateNodeSession(): Promise<boolean> {
         try {
-            await this.rest.updateSession(this.resuming, this.options.resumeTimeout ?? 60);
+            await this.rest.updateSession(true, this.options.resumeTimeout ?? 60);
             return true;
         } catch (_) {
-            this.lavashark.emit('error', this, new Error(`Updating session failed, on node "${this.options.id}"`));
+            this.lavashark.emit('error', this, new Error(`Updating session failed, on node "${this.identifier}"`));
             return false;
         }
     }
@@ -460,7 +464,7 @@ export default class Node {
 
         switch (payload.op) {
             case 'ready': {
-                this.rest.setSessionId = payload.sessionId;
+                void this.ready(payload as ReadyPayload);
                 break;
             }
             case 'stats': {
@@ -485,6 +489,36 @@ export default class Node {
         }
 
         this.lavashark.emit('raw', this, payload);
+    }
+
+    /**
+     * Takes over the session of the node. A session that is not the resumed previous one
+     * has none of the players, so their voice connection and playback are given to it again.
+     */
+    private async ready({ resumed, sessionId }: ReadyPayload): Promise<void> {
+        const hadSession = this.rest.sessionId !== null;
+        this.rest.sessionId = sessionId;
+
+        if (this.options.resuming) {
+            await this.updateNodeSession();
+        }
+
+        if (resumed) {
+            this.lavashark.emit('nodeResume', this);
+            return;
+        }
+
+        if (!hadSession) return;
+
+        for (const player of this.lavashark.players.values()) {
+            if (player.node !== this) continue;
+
+            try {
+                await player.restore();
+            } catch (error) {
+                this.lavashark.emit('error', this, new Error(`Failed to restore player ${player.guildId}: ${error instanceof Error ? error.message : String(error)}`));
+            }
+        }
     }
 
     private error({ error, message }: ErrorEvent) {
@@ -530,12 +564,6 @@ export default class Node {
 
         if (this.retryAttempts === 0) this.connect();
         else setTimeout(() => this.connect(), this.options.retryAttemptsInterval ?? 5000);
-    }
-
-    private upgrade(msg: IncomingMessage) {
-        if (msg.headers['session-resumed'] === 'true') {
-            this.lavashark.emit('nodeResume', this);
-        }
     }
 
     private pong(data: Buffer) {
