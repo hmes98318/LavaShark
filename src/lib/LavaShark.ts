@@ -87,8 +87,8 @@ export default class LavaShark extends EventEmitter {
      * @param {number} [options.nodes[].port] - The lavalink node port
      * @param {string} [options.nodes[].password] - The lavalink node password
      * @param {boolean} [options.nodes[].secure] - Whether the lavalink node uses TLS/SSL or not
-     * @param {boolean} [options.nodes[].followRedirects] - Whether to follow redirects or not (default is false)
-     * @param {string} [options.nodes[].resumeKey] - The resume key
+     * @param {boolean} [options.nodes[].followRedirects=true] - Whether to follow redirects or not
+     * @param {boolean} [options.nodes[].resuming=true] - Whether to resume the session after a disconnect
      * @param {number} [options.nodes[].resumeTimeout] - The resume timeout, in seconds
      * @param {number} [options.nodes[].maxRetryAttempts] - The max number of retry attempts
      * @param {number} [options.nodes[].retryAttemptsInterval] - The interval between retry attempts

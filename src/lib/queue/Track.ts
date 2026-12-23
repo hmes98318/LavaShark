@@ -4,23 +4,35 @@ import type { User } from 'discord.js';
 import type { ITrack, Metadata, Timestamp } from '../../@types';
 
 
+/** A track that Lavalink can play */
 export default class Track {
+    /** The identifier of the track at its source */
     public readonly identifier: string;
     public readonly uri: string;
     public readonly title: string;
     public readonly author: string;
+    /** The length of the track; not meaningful for a live stream */
     public readonly duration: Timestamp;
+    /** The source manager of Lavalink that loaded the track */
     public readonly source: string;
     public readonly isSeekable: boolean;
+    /** Whether the track is a live stream */
     public readonly isStream: boolean;
 
+    /** Who asked for the track, set by `Player.addTracks` */
     public requester: User | null;
+    /** The position the track was loaded with, in milliseconds */
     public position?: number;
+    /** The base64 data that Lavalink plays the track from */
     public encoded: string;
+    /** The details of the `UnresolvedTrack` this track was resolved from */
     public metadata?: Metadata;
 
     private readonly thumbnailUrl?: string;
 
+    /**
+     * @param {ITrack} data - A track as Lavalink returns it
+     */
     constructor(data: ITrack) {
         this.identifier = data.info.identifier;
         if (data.info.thumbnail) this.thumbnailUrl = data.info.thumbnail;
@@ -39,6 +51,7 @@ export default class Track {
         this.encoded = data.encoded;
     }
 
+    /** The artwork of the track, or `null` when its source has none */
     get thumbnail(): string | null {
         if (this.thumbnailUrl) return this.thumbnailUrl;
 
@@ -49,6 +62,7 @@ export default class Track {
         return null;
     }
 
+    /** Sets who asked for the track */
     public setRequester(requester: User | null): void {
         this.requester = requester;
     }

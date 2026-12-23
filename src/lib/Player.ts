@@ -42,8 +42,10 @@ export enum RepeatMode {
 
 export default class Player {
     public readonly guildId: string;
+    /** The audio filters of this player */
     public readonly filters: Filters;
 
+    /** The node that plays for this player, `null` until one is assigned and after `destroy()` */
     public node: Node | null;
 
     public voiceChannelId: string;
@@ -52,19 +54,26 @@ export default class Player {
     public selfDeaf?: boolean;
     public selfMute?: boolean;
 
+    /** The track the player is on. It is kept when the node could not be reached to play it. */
     public current: Track | null;
+    /** The tracks that play after the current one */
     public queue: Queue;
 
     public repeatMode: RepeatMode;
 
+    /** The position of the current track the node last reported, in milliseconds */
     public position: number;
 
+    /** Whether the node is playing a track, a paused one included */
     public playing: boolean;
     public paused: boolean;
 
+    /** The state of the voice connection */
     public state: ConnectionState;
+    /** The voice details from Discord that the node connects with */
     public voiceState: VoiceState;
 
+    /** Whether a track that already started is being given to a node again */
     public moving: boolean;
 
     private positionTimestamp: number;

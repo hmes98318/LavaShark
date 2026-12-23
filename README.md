@@ -45,11 +45,12 @@ lavalink:
 The plugin filter names are different from Lavalink's built-in filters. In particular, LavaDSPX uses `low-pass` and `high-pass`, while Lavalink's built-in low-pass filter is `lowPass`.
 
 ```ts
-player.filters
-    .setLavaDSPXNormalization({ maxAmplitude: 0.5, adaptive: true }, false)
-    .setLavaDSPXEcho({ echoLength: 0.3, decay: 0.5 }, false)
-    .setLavaDSPXHighPass({ cutoffFrequency: 80, boostFactor: 1.0 }, false)
-    .setLavaDSPXLowPass({ cutoffFrequency: 16000, boostFactor: 1.0 });
+await player.filters
+    .setLavaDSPXNormalization({ maxAmplitude: 0.5, adaptive: true })
+    .setLavaDSPXEcho({ echoLength: 0.3, decay: 0.5 })
+    .setLavaDSPXHighPass({ cutoffFrequency: 80, boostFactor: 1.0 })
+    .setLavaDSPXLowPass({ cutoffFrequency: 16000, boostFactor: 1.0 })
+    .apply();
 ```
 
 The resulting Lavalink player update contains:

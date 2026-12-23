@@ -32,13 +32,19 @@ export enum NodeState {
 }
 
 export default class Node {
-    public version?: version;   // Node.getVersion()
+    /** The Lavalink version, set by `getVersion()` */
+    public version?: version;
+    /** The options the node was created with, with their defaults filled in */
     public readonly options: NodeOptions;
 
+    /** The REST API of the node */
     public rest: RESTController;
+    /** The connection attempts made since the node was last connected */
     public retryAttempts: number;
 
+    /** The state of the WebSocket connection */
     public state: NodeState;
+    /** The latest statistics the node sent */
     public stats: NodeStats;
 
     private penalties?: number;
@@ -103,13 +109,11 @@ export default class Node {
      * @param {number} options.port - The lavalink node port
      * @param {string} [options.password] - The lavalink node password
      * @param {boolean} [options.secure] - Whether the lavalink node uses TLS/SSL or not
-     * @param {string} [options.region] - The lavalink node region
-     * @param {boolean} [options.resuming] - Whether to resume the session after the client disconnects
+     * @param {boolean} [options.resuming=true] - Whether to resume the session after the client disconnects
      * @param {number} [options.resumeTimeout] - The resume timeout, in seconds
      * @param {number} [options.maxRetryAttempts] - The max number of reconnect attempts
      * @param {number} [options.retryAttemptsInterval] - The interval between reconnect attempts, in milliseconds
-     * @param {boolean} [options.followRedirects] - Whether to follow redirects (3xx status codes)
-     * @param {boolean} [options.sendSpeakingEvents=false] - Tells the lavalink node to send speaking events (Supported in my custom lavalink fork)
+     * @param {boolean} [options.followRedirects=true] - Whether to follow redirects (3xx status codes)
      */
     constructor(lavashark: LavaShark, options: NodeOptions) {
         Node.checkOptions(options);
@@ -151,10 +155,12 @@ export default class Node {
         this.ws = null;
     }
 
+    /** The `id` of the node, or its hostname when it has none */
     get identifier() {
         return this.options.id ?? this.options.hostname;
     }
 
+    /** How loaded the node is, the lower the better; `Infinity` while it is not connected */
     get totalPenalties() {
         if (this.state !== NodeState.CONNECTED || !this.ws) {
             return Infinity;
