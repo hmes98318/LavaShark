@@ -27,8 +27,11 @@ import type {
 
 /** How long a node may take to answer a ping, in milliseconds */
 const PING_TIMEOUT = 1500;
-/** How often the WebSocket is pinged to notice a connection that died, in milliseconds */
-const HEARTBEAT_INTERVAL = 30 * 1000;
+/**
+ * How often the WebSocket is pinged to notice a connection that died, in milliseconds.
+ * It takes up to twice as long, which has to stay well below the resume timeout of 60 seconds.
+ */
+const HEARTBEAT_INTERVAL = 15 * 1000;
 
 export enum NodeState {
     CONNECTING,

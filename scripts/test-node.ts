@@ -600,9 +600,9 @@ test('a connection that stops answering the heartbeat is dropped', async (contex
 
     // The node would otherwise schedule a reconnect that outlives the test
     node.retryAttempts = Infinity;
-    context.mock.timers.tick(30 * 1000);
+    context.mock.timers.tick(15 * 1000);
     assert.equal(node.state, NodeState.CONNECTED);
-    context.mock.timers.tick(30 * 1000);
+    context.mock.timers.tick(15 * 1000);
 
     for (let i = 0; i < 100 && node.state !== NodeState.DISCONNECTED; i++) {
         await new Promise(resolve => setTimeout(resolve, 5));
