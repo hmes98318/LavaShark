@@ -80,6 +80,8 @@ Place the `application.yml` in the same directory as `docker-compose.yml`.
 server: # REST and WS server
   port: 2333
   address: 0.0.0.0
+  http2:
+    enabled: false # Whether to enable HTTP/2 support
 
 plugins:
   youtube:
@@ -89,12 +91,62 @@ plugins:
     allowDirectPlaylistIds: true  # Whether just playlist IDs can match. If false, only complete URLs will be loaded.
     # The clients to use for track loading. See below for a list of valid clients.
     # Clients are queried in the order they are given (so the first client is queried first and so on...)
+    clientOptions:
+      MUSIC:
+        playback: false
+        playlistLoading: false
+        searching: true
+        videoLoading: false
+      ANDROID_VR:
+        playback: true
+        playlistLoading: true
+        searching: true
+        videoLoading: true
+      TVHTML5_SIMPLY:
+        playback: true
+        playlistLoading: false
+        searching: true
+        videoLoading: true
+      IOS:
+        playback: true
+        playlistLoading: true
+        searching: true
+        videoLoading: true
+      TV:
+        playback: true
+        playlistLoading: false
+        searching: false
+        videoLoading: false
+      WEB:
+        playback: true
+        playlistLoading: true
+        searching: true
+        videoLoading: true
+      MWEB:
+        playback: true
+        playlistLoading: true
+        searching: false
+        videoLoading: true
+      ANDROID_MUSIC:
+        playback: true
+        playlistLoading: false
+        searching: true
+        videoLoading: true
+      WEBEMBEDDED:
+        playback: true
+        playlistLoading: false
+        searching: false
+        videoLoading: true
     clients:
-      - MUSIC
-      - ANDROID_VR
-      - WEB
+      - MUSIC           # ytmsearch only
+      - ANDROID_VR      # searches, and loads videos, playlists and mixes
+      - TVHTML5_SIMPLY  # plays Opus
+      - IOS             # plays audio only
+      - TV              # plays with the OAuth token
+      - WEB             # fallbacks from here on
+      - MWEB
+      - ANDROID_MUSIC
       - WEBEMBEDDED
-      - TV          # used for playback with OAuth
     oauth:
       # Use a burner account, not your primary one: YouTube may terminate the account.
       # setting "enabled: true" is the bare minimum to get OAuth working.
@@ -120,9 +172,13 @@ plugins:
 lavalink:
   plugins:
     # https://github.com/lavalink-devs/youtube-source
-    # A snapshot with fixes that release 1.18.2 lacks. Check that videos still play before moving to a newer build.
-    - dependency: "dev.lavalink.youtube:youtube-plugin:f45bbb7aebfcbc1c553769e04af6cd43afa8b7c3"
-      snapshot: true
+    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"
+      repository: "https://maven.lavalink.dev/releases"
+    # A snapshot version (the build of one commit) can take its place for a fix that is not released yet. This one keeps a
+    # refresh token per client (oauth.tv.refreshToken), cannot get a new one, and plays nothing with ANDROID_VR
+    # without oauth.vr:
+    # - dependency: "dev.lavalink.youtube:youtube-plugin:c1d8e4636ffa1ffa851d57d0879f0464901ac2f2"
+    #   snapshot: true
   server:
     password: "youshallnotpass"
     sources:
