@@ -754,3 +754,69 @@ for (const mode of [RepeatMode.OFF, RepeatMode.TRACK, RepeatMode.QUEUE]) {
         assert.deepEqual(player.queue.tracks.map(track => (track as Track).encoded), ['current']);
     });
 }
+
+/** Creates a track that lasts long enough for any position of these tests. */
+function createLongTrack(name: string): Track {
+    return { encoded: name, isStream: false, isSeekable: true, duration: { value: 600_000 } } as unknown as Track;
+}
+
+test('a new track starts at its own position', async (context) => {
+    const { node, player } = await createFixture();
+    context.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+    startPlaying(player, createLongTrack('current'), [createLongTrack('queued')]);
+    player.update({ position: 90_000, time: Date.now(), connected: true });
+
+    sendTrackEnd(node, 'finished');
+    await flush();
+
+    assert.equal(player.position, 0);
+    context.mock.timers.tick(2000);
+    assert.equal(player.exactPosition, 2000);
+
+    sendTrackEnd(node, 'finished');
+    await flush();
+
+    assert.equal(player.position, 0);
+});
+
+test('play() and seek() set the position before the node reports one', async (context) => {
+    const { player } = await createFixture();
+    context.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+    player.queue.add(createLongTrack('current'));
+
+    await player.play({ startTime: 30_000 });
+    assert.equal(player.position, 30_000);
+
+    await player.seek(120_000);
+    context.mock.timers.tick(1000);
+    assert.equal(player.position, 120_000);
+    assert.equal(player.exactPosition, 121_000);
+});
+
+test('the time a player is paused does not count as playback', async (context) => {
+    const { player } = await createFixture();
+    context.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+    player.queue.add(createLongTrack('current'));
+    await player.play();
+
+    context.mock.timers.tick(3000);
+    await player.pause();
+    context.mock.timers.tick(4000);
+    assert.equal(player.exactPosition, 3000);
+
+    await player.resume();
+    context.mock.timers.tick(1000);
+    assert.equal(player.exactPosition, 4000);
+});
+
+test('the timescale filter speeds up the time since the last report only', async (context) => {
+    const { player } = await createFixture();
+    context.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+    startPlaying(player, createLongTrack('current'), []);
+    Object.defineProperty(player.filters, 'active', { get: () => ({ timescale: { speed: 1.25 } }) });
+    player.update({ position: 60_000, time: Date.now(), connected: true });
+
+    context.mock.timers.tick(2000);
+
+    assert.equal(player.exactPosition, 62_500);
+});

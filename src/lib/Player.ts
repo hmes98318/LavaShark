@@ -61,7 +61,7 @@ export default class Player {
 
     public repeatMode: RepeatMode;
 
-    /** The position of the current track the node last reported, in milliseconds */
+    /** The position of the current track when the node last reported it or the player changed it, in milliseconds */
     public position: number;
 
     /** Whether the node is playing a track, a paused one included */
@@ -160,17 +160,19 @@ export default class Player {
     }
 
     /**
-     * Gets the exact track position based on the last playerUpdate packet
+     * Gets the track position now, counting the time since `position` was taken
      */
     get exactPosition(): number {
-        if (this.paused) return this.position;
+        if (this.paused || !this.playing) return this.position;
 
         const filterConfig = this.filters.active.timescale;
 
         const rate = filterConfig?.rate ?? 1;
         const speed = filterConfig?.speed ?? 1;
 
-        return Math.min(this.current?.duration.value ?? 0, (this.position + (Date.now() - this.positionTimestamp)) * rate * speed);
+        const elapsed = (Date.now() - this.positionTimestamp) * rate * speed;
+
+        return Math.min(this.current?.duration.value ?? 0, this.position + elapsed);
     }
 
     /**
@@ -350,6 +352,8 @@ export default class Player {
             update.position = this.playing && !track.isStream ? this.position : 0;
 
             if (this.paused) update.paused = true;
+
+            this.setPosition(update.position);
         }
 
         await this.node.rest.updatePlayer(this.guildId, update);
@@ -436,10 +440,14 @@ export default class Player {
         }
 
 
+        // Taken before the state changes: the time spent paused does not move the track
+        const position = this.exactPosition;
+
         await this.node.rest.updatePlayer(this.guildId, {
             paused: state
         });
 
+        this.setPosition(position);
         this.paused = state;
 
         return true;
@@ -531,6 +539,8 @@ export default class Player {
         await this.node?.rest.updatePlayer(this.guildId, {
             position
         });
+
+        this.setPosition(position);
     }
 
     /**
@@ -678,6 +688,7 @@ export default class Player {
                 if (!next) {
                     this.current = null;
                     this.playing = false;
+                    this.setPosition(0);
                     return false;
                 }
 
@@ -740,12 +751,20 @@ export default class Player {
 
         this.discardedTrack = null;
         this.skippedTrack = null;
+        // Before the request: the node may report on the new track before it answers
+        if (!options?.noReplace) this.setPosition(options?.startTime ?? 0);
+
         await this.node?.rest.updatePlayer(this.guildId, update);
 
         this.playing = true;
 
         // Lavalink starts a new track unpaused unless told otherwise
         if (!options?.noReplace) this.paused = options?.paused ?? false;
+    }
+
+    private setPosition(position: number): void {
+        this.position = position;
+        this.positionTimestamp = Date.now();
     }
 
     /**

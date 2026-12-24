@@ -37,7 +37,7 @@ export default class Player {
     /** The tracks that play after the current one */
     queue: Queue;
     repeatMode: RepeatMode;
-    /** The position of the current track the node last reported, in milliseconds */
+    /** The position of the current track when the node last reported it or the player changed it, in milliseconds */
     position: number;
     /** Whether the node is playing a track, a paused one included */
     playing: boolean;
@@ -74,7 +74,7 @@ export default class Player {
      */
     constructor(lavashark: LavaShark, options: PlayerOptions);
     /**
-     * Gets the exact track position based on the last playerUpdate packet
+     * Gets the track position now, counting the time since `position` was taken
      */
     get exactPosition(): number;
     /**
@@ -211,6 +211,7 @@ export default class Player {
     private startNext;
     /** Asks the node to play a track, replacing the one it plays */
     private send;
+    private setPosition;
     /**
      * Asks the node to end its track, which it then reports with a track end event
      * @returns {Promise<boolean>} Whether the node accepted it
