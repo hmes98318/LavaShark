@@ -10,7 +10,6 @@
 
 - [author](Track.md#author)
 - [duration](Track.md#duration)
-- [encodedTrack](Track.md#encodedtrack)
 - [identifier](Track.md#identifier)
 - [isSeekable](Track.md#isseekable)
 - [isStream](Track.md#isstream)

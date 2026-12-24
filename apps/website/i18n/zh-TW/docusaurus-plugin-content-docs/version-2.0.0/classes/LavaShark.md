@@ -10,8 +10,6 @@
 
 - [clientId](LavaShark.md#clientid)
 - [nodes](LavaShark.md#nodes)
-- [on](LavaShark.md#on)
-- [once](LavaShark.md#once)
 - [players](LavaShark.md#players)
 - [sendWS](LavaShark.md#sendws)
 - [unresolvedSearchSource](LavaShark.md#unresolvedsearchsource)

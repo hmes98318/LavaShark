@@ -64,7 +64,7 @@ ___
 | :------ | :------ |
 | `exception?` | [`LoadException`](REST.types.md#loadexception) |
 | `loadType` | ``"track"`` \| ``"playlist"`` \| ``"search"`` \| ``"empty"`` \| ``"error"`` |
-| `playlistInfo?` | [`PlaylistInfo`](REST.types.md#playlistinfo) |
+| `playlistInfo?` | `PlaylistInfo` |
 
 #### Defined in
 
@@ -90,7 +90,7 @@ ___
 
 | Name | Type |
 | :------ | :------ |
-| `info` | [`PlaylistInfo`](REST.types.md#playlistinfo) |
+| `info` | `PlaylistInfo` |
 | `pluginInfo` | `object` |
 | `tracks` | [`ITrack`](./interfaces/Track.types.ITrack.md)[] |
 

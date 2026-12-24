@@ -22,7 +22,6 @@
 
 ### Methods
 
-- [checkNodeSession](Node.md#checknodesession)
 - [connect](Node.md#connect)
 - [disconnect](Node.md#disconnect)
 - [getInfo](Node.md#getinfo)

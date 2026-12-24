@@ -257,14 +257,14 @@ ___
 
 | Name | Type |
 | :------ | :------ |
-| `EventName` | extends keyof [`LavaSharkEvents`](../types/LavaShark.types.md#lavasharkevents) |
+| `EventName` | extends keyof `LavaSharkEvents` |
 
 #### Parameters
 
 | Name | Type |
 | :------ | :------ |
 | `event` | `EventName` |
-| `...args` | `Parameters`\<[`LavaSharkEvents`](../types/LavaShark.types.md#lavasharkevents)[`EventName`]\> |
+| `...args` | `Parameters`\<`LavaSharkEvents`[`EventName`]\> |
 
 #### Returns
 
@@ -381,14 +381,14 @@ ___
 
 | Name | Type |
 | :------ | :------ |
-| `EventName` | extends keyof [`LavaSharkEvents`](../types/LavaShark.types.md#lavasharkevents) |
+| `EventName` | extends keyof `LavaSharkEvents` |
 
 #### Parameters
 
 | Name | Type |
 | :------ | :------ |
 | `event` | `EventName` |
-| `listener` | [`LavaSharkEvents`](../types/LavaShark.types.md#lavasharkevents)[`EventName`] |
+| `listener` | `LavaSharkEvents`[`EventName`] |
 
 #### Returns
 
@@ -412,14 +412,14 @@ ___
 
 | Name | Type |
 | :------ | :------ |
-| `EventName` | extends keyof [`LavaSharkEvents`](../types/LavaShark.types.md#lavasharkevents) |
+| `EventName` | extends keyof `LavaSharkEvents` |
 
 #### Parameters
 
 | Name | Type |
 | :------ | :------ |
 | `event` | `EventName` |
-| `listener` | [`LavaSharkEvents`](../types/LavaShark.types.md#lavasharkevents)[`EventName`] |
+| `listener` | `LavaSharkEvents`[`EventName`] |
 
 #### Returns
 
