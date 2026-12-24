@@ -7,6 +7,8 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const versionList = JSON.parse(fs.readFileSync('./versions.json', 'utf-8'));
 const lastVersion = versionList[0];
+// The docs of the next version are only shown by `npm start`, to preview them before they are released
+const includedVersions = process.env.NODE_ENV === 'development' ? ['current', ...versionList] : versionList;
 
 // The footer is written here for both languages, so that its year needs no upkeep. Docusaurus sets the
 // variable to the language it builds.
@@ -74,7 +76,7 @@ const config: Config = {
                     // Remove this to remove the "edit this page" links.
                     editUrl: 'https://github.com/hmes98318/LavaShark/blob/main/apps/website/',
                     lastVersion: lastVersion,
-                    onlyIncludeVersions: versionList,
+                    onlyIncludeVersions: includedVersions,
                     versions: versionListConversion(versionList),
                 },
                 blog: {
