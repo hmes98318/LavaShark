@@ -4,6 +4,7 @@ import { request } from 'undici';
 import { AbstractExternalSource } from './AbstractExternalSource';
 import LavaShark from '../LavaShark';
 import UnresolvedTrack from '../queue/UnresolvedTrack';
+import { REQUEST_TIMEOUT } from '../utils/requestTimeout';
 
 import type { PlaylistInfo, SearchResult } from '../../@types';
 
@@ -510,6 +511,7 @@ export default class Spotify extends AbstractExternalSource {
             const response = await request(
                 'https://api-partner.spotify.com/pathfinder/v1/query',
                 {
+                    signal: AbortSignal.timeout(REQUEST_TIMEOUT),
                     method: 'POST',
                     headers: {
                         Authorization: this.token as string,
@@ -560,6 +562,7 @@ export default class Spotify extends AbstractExternalSource {
         if (cachedHash && this.partnerAppVersion) return cachedHash;
 
         const homepageResponse = await request('https://open.spotify.com/', {
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT),
             headers: {
                 'User-Agent': Spotify.USER_AGENT,
                 Accept: 'text/html'
@@ -588,6 +591,7 @@ export default class Spotify extends AbstractExternalSource {
             Buffer.from(configBase64, 'base64').toString('utf8')
         ) as IWebPlayerConfig;
         const bundleResponse = await request(webPlayerUrl, {
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT),
             headers: {'User-Agent': Spotify.USER_AGENT}
         });
         const bundle = await bundleResponse.body.text();
@@ -685,6 +689,7 @@ export default class Spotify extends AbstractExternalSource {
         if (!this.token || this.renewDate === 0 || Date.now() > this.renewDate) await this.renewToken();
 
         const res = await request(`https://api.spotify.com/v1/${endpoint}`, {
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT),
             headers: {
                 Authorization: this.token as string,
                 Referer: "https://open.spotify.com/",
@@ -716,6 +721,7 @@ export default class Spotify extends AbstractExternalSource {
     private async getTokenFallback() {
         try {
             const response = await fetch("https://open.spotify.com/", {
+                signal: AbortSignal.timeout(REQUEST_TIMEOUT),
                 headers: {
                     "User-Agent": Spotify.USER_AGENT,
                     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -782,6 +788,7 @@ export default class Spotify extends AbstractExternalSource {
     private async fetchSecretsFromRemote(): Promise<ISpotifySecret[]> {
         try {
             const response = await fetch(this.SECRETS_URL, {
+                signal: AbortSignal.timeout(REQUEST_TIMEOUT),
                 headers: {
                     'User-Agent': Spotify.USER_AGENT,
                     'Accept': 'application/json',
@@ -912,6 +919,7 @@ export default class Spotify extends AbstractExternalSource {
 
         const cTime = Date.now();
         const sTime = await fetch("https://open.spotify.com/api/server-time/", {
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT),
             headers: {
                 Referer: "https://open.spotify.com/",
                 Origin: "https://open.spotify.com",
@@ -969,6 +977,7 @@ export default class Spotify extends AbstractExternalSource {
                         accessToken,
                         accessTokenExpirationTimestampMs
                     } = await request(accessTokenUrl, {
+                        signal: AbortSignal.timeout(REQUEST_TIMEOUT),
                         headers: {
                             Referer: "https://open.spotify.com/",
                             Origin: "https://open.spotify.com",
@@ -1031,6 +1040,7 @@ export default class Spotify extends AbstractExternalSource {
             access_token,
             expires_in
         } = await request('https://accounts.spotify.com/api/token?grant_type=client_credentials', {
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT),
             method: 'POST',
             headers: {
                 Authorization: `Basic ${this.auth}`,

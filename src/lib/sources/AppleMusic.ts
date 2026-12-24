@@ -3,6 +3,7 @@ import { fetch, request } from 'undici';
 import { AbstractExternalSource } from './AbstractExternalSource';
 import LavaShark from '../LavaShark';
 import UnresolvedTrack from '../queue/UnresolvedTrack';
+import { REQUEST_TIMEOUT } from '../utils/requestTimeout';
 
 import type { PlaylistInfo, SearchResult } from '../../@types';
 
@@ -282,7 +283,7 @@ export default class AppleMusic extends AbstractExternalSource {
         try {
             const response = await fetch(
                 `https://music.apple.com/${storefront}/${type}/_/${id}`,
-                { headers: { 'User-Agent': AppleMusic.USER_AGENT } }
+                { signal: AbortSignal.timeout(REQUEST_TIMEOUT), headers: { 'User-Agent': AppleMusic.USER_AGENT } }
             );
 
             if (!response.ok) {
@@ -446,6 +447,7 @@ export default class AppleMusic extends AbstractExternalSource {
             url.searchParams.set('country', storefront);
 
             const response = await fetch(url, {
+                signal: AbortSignal.timeout(REQUEST_TIMEOUT),
                 headers: { 'User-Agent': AppleMusic.USER_AGENT }
             });
             if (!response.ok) continue;
@@ -549,6 +551,7 @@ export default class AppleMusic extends AbstractExternalSource {
         if (!this.token || this.renewDate === 0 || Date.now() > this.renewDate) await this.renewToken();
 
         const res = await request(`https://api.music.apple.com/v1/catalog/${storefront}/${endpoint}`, {
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT),
             headers: {
                 'User-Agent': AppleMusic.USER_AGENT,
                 Authorization: `Bearer ${this.token}`,
@@ -586,6 +589,7 @@ export default class AppleMusic extends AbstractExternalSource {
 
     private async renewToken() {
         const response = await fetch(AppleMusic.RENEW_URL + '/us/browse', {
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT),
             headers: {
                 'User-Agent': AppleMusic.USER_AGENT
             },
@@ -607,6 +611,7 @@ export default class AppleMusic extends AbstractExternalSource {
 
         for (const scriptMatch of scriptsMatch) {
             const script = await request(`${AppleMusic.RENEW_URL}${scriptMatch[1]}`, {
+                signal: AbortSignal.timeout(REQUEST_TIMEOUT),
                 headers: {
                     'User-Agent': AppleMusic.USER_AGENT
                 }

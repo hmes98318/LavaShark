@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { test } from 'node:test';
 
 import { WebSocketServer } from 'ws';
@@ -922,4 +923,19 @@ test('a player that cannot be moved does not keep the others on a dead node', as
 
     assert.deepEqual(moved, ['second']);
     assert.match((emitted(events, 'error')[0].args[1] as Error).message, /guild.*stub move failure/);
+});
+
+test('a request to a node that does not answer is given up', async (context) => {
+    const server = createServer(() => { });
+    context.after(() => {
+        server.closeAllConnections();
+        server.close();
+    });
+    server.listen(0);
+    await once(server, 'listening');
+
+    const lavashark = { emit: () => true } as unknown as LavaShark;
+    const node = new Node(lavashark, { hostname: '127.0.0.1', port: (server.address() as AddressInfo).port });
+
+    await assert.rejects(node.rest.stats(50), { name: 'TimeoutError' });
 });

@@ -3,6 +3,7 @@ import { request } from 'undici';
 import { AbstractExternalSource } from './AbstractExternalSource';
 import LavaShark from '../LavaShark';
 import UnresolvedTrack from '../queue/UnresolvedTrack';
+import { REQUEST_TIMEOUT } from '../utils/requestTimeout';
 
 import type { PlaylistInfo, SearchResult } from '../../@types';
 
@@ -122,6 +123,7 @@ export default class Deezer extends AbstractExternalSource {
 
     private async makeRequest<T>(endpoint: string): Promise<T | DeezerError> {
         const res = await request(`https://api.deezer.com/${endpoint}`, {
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT),
             headers: {
                 'User-Agent': Deezer.USER_AGENT
             }

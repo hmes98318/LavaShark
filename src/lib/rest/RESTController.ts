@@ -2,6 +2,7 @@ import { fetch } from 'undici';
 
 import RESTError from './RESTError';
 import Node from '../Node';
+import { REQUEST_TIMEOUT } from '../utils/requestTimeout';
 import {
     DECODE_TRACK,
     DECODE_TRACKS,
@@ -145,7 +146,7 @@ export class RESTController {
     }
 
     public async request<T = unknown>(options: RequestOptions): Promise<T> {
-        const { method, path, json, timeout } = options;
+        const { method, path, json, timeout = REQUEST_TIMEOUT } = options;
 
         const headers: Record<string, string> = {
             ...options.headers,
@@ -162,7 +163,7 @@ export class RESTController {
             method,
             headers,
             body,
-            signal: timeout === undefined ? undefined : AbortSignal.timeout(timeout)
+            signal: AbortSignal.timeout(timeout)
         });
 
         if (res.status >= 400) {
