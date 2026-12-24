@@ -19,6 +19,6 @@ export declare class RESTController {
     updatePlayer(guildId: string, options: UpdatePlayerOptions): Promise<void>;
     version(): Promise<Buffer>;
     info(): Promise<Info>;
-    stats(): Promise<NodeStats>;
+    stats(timeout?: number): Promise<NodeStats>;
     request<T = unknown>(options: RequestOptions): Promise<T>;
 }

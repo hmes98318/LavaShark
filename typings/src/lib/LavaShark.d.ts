@@ -10,7 +10,8 @@ export default class LavaShark extends EventEmitter {
     players: Map<string, Player>;
     private externalSources;
     private checkNodesStateTimer;
-    private lastNodeSorting;
+    /** The node `bestNode()` chose last, which it keeps for a while */
+    private chosenNode;
     private readonly defaultSearchSource;
     readonly unresolvedSearchSource: SEARCH_SOURCE;
     readonly useISRC: boolean;
@@ -58,8 +59,10 @@ export default class LavaShark extends EventEmitter {
     on<EventName extends keyof LavaSharkEvents>(event: EventName, listener: LavaSharkEvents[EventName]): this;
     once<EventName extends keyof LavaSharkEvents>(event: EventName, listener: LavaSharkEvents[EventName]): this;
     /**
-     * Get the best available node
+     * Get the best available node: the least loaded connected one that answers.
+     * The choice is kept for 30 seconds while that node stays connected.
      * @returns {Promise<Node>}
+     * @throws {Error} If no node is connected
      */
     bestNode(): Promise<Node>;
     /**

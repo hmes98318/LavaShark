@@ -38,6 +38,8 @@ export type RequestOptions = {
     method: Dispatcher.HttpMethod;
     json?: unknown;
     headers?: Record<string, string>;
+    /** How long the node may take to answer, in milliseconds */
+    timeout?: number;
 }
 
 

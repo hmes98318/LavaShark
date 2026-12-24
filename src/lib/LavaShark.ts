@@ -22,6 +22,9 @@ import type {
 } from '../@types';
 
 
+/** How long `bestNode()` keeps its choice, in milliseconds */
+const BEST_NODE_LIFETIME = 30 * 1000;
+
 export default class LavaShark extends EventEmitter {
     public clientId: string;
     public nodes: Node[];
@@ -29,7 +32,8 @@ export default class LavaShark extends EventEmitter {
 
     private externalSources: AbstractExternalSource[];
     private checkNodesStateTimer!: NodeJS.Timeout | undefined;
-    private lastNodeSorting: number;
+    /** The node `bestNode()` chose last, which it keeps for a while */
+    private chosenNode: { node: Node; expiresAt: number } | null;
 
     private readonly defaultSearchSource: SEARCH_SOURCE;
     public readonly unresolvedSearchSource: SEARCH_SOURCE;
@@ -138,7 +142,7 @@ export default class LavaShark extends EventEmitter {
             this.nodes.push(newNode);
         }
 
-        this.lastNodeSorting = 0;
+        this.chosenNode = null;
     }
 
     public emit<EventName extends keyof LavaSharkEvents>(event: EventName, ...args: Parameters<LavaSharkEvents[EventName]>): boolean {
@@ -155,38 +159,42 @@ export default class LavaShark extends EventEmitter {
 
 
     /**
-     * Get the best available node
+     * Get the best available node: the least loaded connected one that answers.
+     * The choice is kept for 30 seconds while that node stays connected.
      * @returns {Promise<Node>}
+     * @throws {Error} If no node is connected
      */
     public async bestNode(): Promise<Node> {
-        if (Date.now() < this.lastNodeSorting + 30000) {
-            if (this.nodes[0].state === NodeState.CONNECTED) {
-                return this.nodes[0];
-            }
-            else {
-                this.lastNodeSorting = 0;
-                return this.bestNode();
-            }
+        const chosen = this.chosenNode;
+
+        if (chosen && Date.now() < chosen.expiresAt && chosen.node.state === NodeState.CONNECTED && this.nodes.includes(chosen.node)) {
+            return chosen.node;
         }
 
+        // `nodes` keeps its order, callers match it against the results of `nodesPing()`
+        const candidates = this.nodes
+            .filter(node => node.state === NodeState.CONNECTED)
+            .sort((a, b) => a.totalPenalties - b.totalPenalties);
 
-        this.nodes = this.nodes.sort((a, b) => a.totalPenalties - b.totalPenalties);
-
-        const node = this.nodes[0];
-        this.lastNodeSorting = Date.now();
-
-        if (!node || node.state !== NodeState.CONNECTED) {
+        if (candidates.length === 0) {
             throw new Error('No connected nodes!');
         }
 
-        try {
-            await node.getPing();
-        } catch (_) {
-            this.lastNodeSorting = 0;
-            return this.bestNode();
+        let best = candidates[0];
+
+        // With a single node there is nothing to choose between
+        if (candidates.length > 1) {
+            for (const node of candidates) {
+                if (await node.getPing() >= 0) {
+                    best = node;
+                    break;
+                }
+            }
         }
 
-        return node;
+        this.chosenNode = { node: best, expiresAt: Date.now() + BEST_NODE_LIFETIME };
+
+        return best;
     }
 
     /**

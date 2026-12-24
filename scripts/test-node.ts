@@ -575,6 +575,40 @@ test('reconnecting asks for the previous session', async (context) => {
     assert.equal(await connect(), 'previous');
 });
 
+test('a connection that stops answering the heartbeat is dropped', async (context) => {
+    const server = new WebSocketServer({ port: 0, autoPong: false });
+    context.after(() => {
+        for (const socket of server.clients) socket.terminate();
+        server.close();
+    });
+    await once(server, 'listening');
+
+    const lavashark = {
+        clientId: 'client',
+        players: new Map(),
+        emit: () => true,
+        bestNode: async () => { throw new Error('No connected nodes!'); }
+    } as unknown as LavaShark;
+    const node = new Node(lavashark, { hostname: '127.0.0.1', port: (server.address() as AddressInfo).port });
+    context.mock.timers.enable({ apis: ['setInterval'] });
+
+    const connection = once(server, 'connection');
+    node.connect();
+    await connection;
+    while (node.state !== NodeState.CONNECTED) await flush();
+
+    // The node would otherwise schedule a reconnect that outlives the test
+    node.retryAttempts = Infinity;
+    context.mock.timers.tick(30 * 1000);
+    assert.equal(node.state, NodeState.CONNECTED);
+    context.mock.timers.tick(30 * 1000);
+
+    for (let i = 0; i < 100 && node.state !== NodeState.DISCONNECTED; i++) {
+        await new Promise(resolve => setTimeout(resolve, 5));
+    }
+    assert.equal(node.state, NodeState.DISCONNECTED);
+});
+
 test('skip passes over as many tracks as asked, the playing one included', async () => {
     const { player, updates } = await createFixture();
     startPlaying(player, createStubTrack('current'), [createStubTrack('a'), createStubTrack('b')]);

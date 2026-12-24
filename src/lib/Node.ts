@@ -25,6 +25,11 @@ import type {
 } from '../@types';
 
 
+/** How long a node may take to answer a ping, in milliseconds */
+const PING_TIMEOUT = 1500;
+/** How often the WebSocket is pinged to notice a connection that died, in milliseconds */
+const HEARTBEAT_INTERVAL = 30 * 1000;
+
 export enum NodeState {
     CONNECTING,
     CONNECTED,
@@ -51,7 +56,9 @@ export default class Node {
     private ws: WebSocket | null;
 
     private packetQueue: string[];
-    private keepAliveInterval: NodeJS.Timeout;
+    private heartbeatTimer: NodeJS.Timeout;
+    /** Whether the node answered the last heartbeat */
+    private isAlive: boolean;
 
     private readonly lavashark: LavaShark;
 
@@ -150,6 +157,7 @@ export default class Node {
         };
 
         this.packetQueue = [];
+        this.isAlive = false;
 
         this.rest = new RESTController(this);
         this.ws = null;
@@ -264,19 +272,23 @@ export default class Node {
         }
     }
 
-    private KeepingNodeAwake(milliseconds: number) {
-        this.keepAliveInterval = setInterval(async () => {
-            try {
-                this.ws?.ping();
-            } catch (error) {
-                this.lavashark.emit('error', this, new Error(`Keeping node awake failed, try to reconnect node "${this.options.id}"`));
-                await this.reconnect();
+    private startHeartbeat() {
+        this.isAlive = true;
+        this.heartbeatTimer = setInterval(() => {
+            // A connection that died without being closed never answers, and would stay "connected"
+            if (!this.isAlive) {
+                this.lavashark.emit('warn', this, `Node "${this.identifier}" did not answer the heartbeat`);
+                this.ws?.terminate();
+                return;
             }
-        }, milliseconds);
+
+            this.isAlive = false;
+            this.ws?.ping();
+        }, HEARTBEAT_INTERVAL);
     }
 
-    private stopKeepingNodeAwake() {
-        clearInterval(this.keepAliveInterval);
+    private stopHeartbeat() {
+        clearInterval(this.heartbeatTimer);
     }
 
     /**
@@ -300,40 +312,32 @@ export default class Node {
 
     /**
      * Get the Lavalink Node stats
+     * @param {number} [timeout] - Timeout value in milliseconds
      * @returns {Promise<NodeStats>}
      */
-    public async getStats(): Promise<NodeStats> {
-        const stats = await this.rest.stats();
+    public async getStats(timeout?: number): Promise<NodeStats> {
+        const stats = await this.rest.stats(timeout);
         this.stats = stats;
         return stats;
     }
 
     /**
-     * Get the ping for the node
+     * Get the ping for the node. A node that does not answer in time stays connected,
+     * it is the heartbeat of the WebSocket that drops a dead connection.
      * @param {number} timeout - Timeout value in milliseconds
-     * @returns {Promise<number>} - Node latency, in milliseconds
+     * @returns {Promise<number>} - Node latency in milliseconds, or -1 if it did not answer
      */
-    public async getPing(timeout: number = 1500): Promise<number> {
+    public async getPing(timeout: number = PING_TIMEOUT): Promise<number> {
+        const startTime = Date.now();
+
         try {
-            const startTime = Date.now();
-
-            await Promise.race([
-                this.getStats(),
-                new Promise<void>((_, reject) => {
-                    setTimeout(() => {
-                        reject(new Error('Update stats timed out'));
-                    }, timeout);
-                })
-            ]);
-
-            const endTime = Date.now();
-            const ping = endTime - startTime;
-            return ping;
-        } catch (_) {
-            this.disconnect();
-            this.lavashark.emit('error', this, new Error(`An error occurred while updating stats: Unable to connect to the node`));
+            await this.getStats(timeout);
+        } catch (error) {
+            this.lavashark.emit('warn', this, `Failed to ping node "${this.identifier}": ${error instanceof Error ? error.message : String(error)}`);
             return -1;
         }
+
+        return Date.now() - startTime;
     }
 
     /**
@@ -361,22 +365,10 @@ export default class Node {
 
     /**
      * Update node stats
+     * @param {number} timeout - Timeout value in milliseconds
      */
-    public async updateStats(timeout: number = 1500): Promise<void> {
-        try {
-            await Promise.race([
-                this.getStats(),
-                new Promise<void>((_, reject) => {
-                    setTimeout(() => {
-                        reject(new Error('Update stats timed out'));
-                    }, timeout);
-                })
-            ]);
-            this.calcPenalties();
-        } catch (_) {
-            this.disconnect();
-            this.lavashark.emit('error', this, new Error(`An error occurred while updating stats: Unable to connect to the node "${this.identifier}"`));
-        }
+    public async updateStats(timeout: number = PING_TIMEOUT): Promise<void> {
+        if (await this.getPing(timeout) >= 0) this.calcPenalties();
     }
 
     private handlePlayerEvent(e: PlayerEventPayload) {
@@ -454,7 +446,7 @@ export default class Node {
         this.lavashark.emit('nodeConnect', this);
 
         this.retryAttempts = 0;
-        this.KeepingNodeAwake(30 * 1000);
+        this.startHeartbeat();
 
         for (let i = 0; i < this.packetQueue.length; i++) {
             if (this.state !== NodeState.CONNECTED) break;
@@ -539,7 +531,7 @@ export default class Node {
     private async close({ code, reason, wasClean }: CloseEvent) {
         this.state = NodeState.DISCONNECTED;
 
-        this.stopKeepingNodeAwake();
+        this.stopHeartbeat();
 
         this.ws?.removeAllListeners();
         this.ws = null;
@@ -572,6 +564,7 @@ export default class Node {
     }
 
     private pong(data: Buffer) {
+        this.isAlive = true;
         this.lavashark.emit('pong', this, data);
     }
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import LavaShark from '../src/lib/LavaShark';
+import { NodeState } from '../src/lib/Node';
 import { AbstractExternalSource } from '../src/lib/sources/AbstractExternalSource';
 
 import type Node from '../src/lib/Node';
@@ -80,4 +81,48 @@ test('addExternalSource accepts an external source only', async () => {
     assert.throws(() => lavashark.addExternalSource({} as AbstractExternalSource), TypeError);
     lavashark.addExternalSource(new CustomSource(lavashark));
     assert.equal(await lavashark.search('query'), found);
+});
+
+/** Creates a client with connected nodes whose stats come from the given functions, in order of their load. */
+function createClientWithNodes(...stats: Array<() => Promise<unknown>>): { lavashark: LavaShark; nodes: Node[] } {
+    const lavashark = new LavaShark({
+        nodes: stats.map((_, index) => ({ id: `node-${index}`, hostname: 'localhost', port: 2333 })),
+        sendWS: () => { },
+        disabledSources: ['SPOTIFY', 'APPLE_MUSIC', 'DEEZER']
+    });
+    const nodes = [...lavashark.nodes];
+
+    nodes.forEach((node, index) => {
+        node.state = NodeState.CONNECTED;
+        node.rest = { stats: stats[index] } as unknown as Node['rest'];
+        Object.defineProperty(node, 'totalPenalties', { get: () => index });
+        node.disconnect = () => assert.fail('a slow node must stay connected');
+    });
+
+    return { lavashark, nodes };
+}
+
+const answers = async (): Promise<unknown> => ({});
+const fails = async (): Promise<unknown> => { throw new Error('timed out'); };
+
+test('a ping that fails reports -1 and leaves the node connected', async () => {
+    const { lavashark, nodes } = createClientWithNodes(fails);
+
+    assert.deepEqual(await lavashark.nodesPing(), [-1]);
+    assert.equal(await lavashark.bestNode(), nodes[0]);
+});
+
+test('bestNode passes over a node that does not answer, without reordering the nodes', async () => {
+    const { lavashark, nodes } = createClientWithNodes(fails, answers);
+    lavashark.nodes.reverse();
+
+    assert.equal(await lavashark.bestNode(), nodes[1]);
+    assert.equal(await lavashark.bestNode(), nodes[1]);
+    assert.deepEqual(lavashark.nodes, [nodes[1], nodes[0]]);
+});
+
+test('bestNode takes the least loaded node when none answers', async () => {
+    const { lavashark, nodes } = createClientWithNodes(fails, fails);
+
+    assert.equal(await lavashark.bestNode(), nodes[0]);
 });

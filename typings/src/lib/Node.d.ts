@@ -22,7 +22,9 @@ export default class Node {
     private penalties?;
     private ws;
     private packetQueue;
-    private keepAliveInterval;
+    private heartbeatTimer;
+    /** Whether the node answered the last heartbeat */
+    private isAlive;
     private readonly lavashark;
     static checkOptions(options: NodeOptions): void;
     /**
@@ -64,8 +66,8 @@ export default class Node {
      * @returns {Promise<boolean>} Whether Lavalink accepted it
      */
     updateNodeSession(): Promise<boolean>;
-    private KeepingNodeAwake;
-    private stopKeepingNodeAwake;
+    private startHeartbeat;
+    private stopHeartbeat;
     /**
      * Get the Lavalink Node version
      * @returns {Promise<version>}
@@ -78,13 +80,15 @@ export default class Node {
     getInfo(): Promise<Info>;
     /**
      * Get the Lavalink Node stats
+     * @param {number} [timeout] - Timeout value in milliseconds
      * @returns {Promise<NodeStats>}
      */
-    getStats(): Promise<NodeStats>;
+    getStats(timeout?: number): Promise<NodeStats>;
     /**
-     * Get the ping for the node
+     * Get the ping for the node. A node that does not answer in time stays connected,
+     * it is the heartbeat of the WebSocket that drops a dead connection.
      * @param {number} timeout - Timeout value in milliseconds
-     * @returns {Promise<number>} - Node latency, in milliseconds
+     * @returns {Promise<number>} - Node latency in milliseconds, or -1 if it did not answer
      */
     getPing(timeout?: number): Promise<number>;
     /**
@@ -103,6 +107,7 @@ export default class Node {
     unmarkAllFailedAddress(): Promise<void>;
     /**
      * Update node stats
+     * @param {number} timeout - Timeout value in milliseconds
      */
     updateStats(timeout?: number): Promise<void>;
     private handlePlayerEvent;

@@ -136,15 +136,16 @@ export class RESTController {
         });
     }
 
-    public async stats(): Promise<NodeStats> {
+    public async stats(timeout?: number): Promise<NodeStats> {
         return this.request({
             method: 'GET',
             path: STATS(),
+            timeout
         });
     }
 
     public async request<T = unknown>(options: RequestOptions): Promise<T> {
-        const { method, path, json } = options;
+        const { method, path, json, timeout } = options;
 
         const headers: Record<string, string> = {
             ...options.headers,
@@ -160,7 +161,8 @@ export class RESTController {
         const res = await fetch(`${this.restUrl}${path}`, {
             method,
             headers,
-            body
+            body,
+            signal: timeout === undefined ? undefined : AbortSignal.timeout(timeout)
         });
 
         if (res.status >= 400) {
