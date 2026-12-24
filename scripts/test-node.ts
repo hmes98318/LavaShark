@@ -644,3 +644,113 @@ for (const code of [4006, 4009]) {
         assert.deepEqual(player.voiceState, {});
     });
 }
+
+for (const mode of [RepeatMode.TRACK, RepeatMode.QUEUE]) {
+    test(`skip() moves past the playing track with ${RepeatMode[mode]} repeat`, async () => {
+        const { node, player, updates } = await createFixture();
+        startPlaying(player, createStubTrack('current'), [createStubTrack('queued')]);
+        player.setRepeatMode(mode);
+
+        await player.skip();
+        sendTrackEnd(node, 'stopped');
+        await flush();
+
+        assert.deepEqual(sent(updates), [null, 'queued']);
+        assert.equal(player.repeatMode, mode);
+        const expected = mode === RepeatMode.QUEUE ? ['current'] : [];
+        assert.deepEqual(player.queue.tracks.map(track => (track as Track).encoded), expected);
+    });
+
+    test(`stop() ends the playback with ${RepeatMode[mode]} repeat`, async () => {
+        const { node, player, events, updates } = await createFixture();
+        startPlaying(player, createStubTrack('current'), [createStubTrack('queued')]);
+        player.setRepeatMode(mode);
+
+        assert.equal(await player.stop(), true);
+        sendTrackEnd(node, 'stopped');
+        await flush();
+
+        assert.deepEqual(sent(updates), [null]);
+        assert.equal(player.current, null);
+        assert.equal(player.queue.size, 0);
+        assert.equal(player.repeatMode, mode);
+        assert.equal(emitted(events, 'queueEnd').length, 1);
+    });
+}
+
+test('a track that reaches its end time is still repeated', async () => {
+    const { node, player, updates } = await createFixture();
+    startPlaying(player, createStubTrack('current'), []);
+    player.setRepeatMode(RepeatMode.TRACK);
+
+    sendTrackEnd(node, 'stopped');
+    await flush();
+
+    assert.deepEqual(sent(updates), ['current']);
+});
+
+test('stop() ends a track that is still starting', async () => {
+    const { node, player, events, updates, respond } = await createFixture();
+    let answer: () => void = () => { };
+    respond.to = () => new Promise<void>(resolve => { answer = resolve; });
+    player.queue.add(createStubTrack('first'));
+    player.queue.add(createStubTrack('second'));
+
+    const playing = player.play();
+    await flush();
+    const stopping = player.stop();
+    respond.to = () => { };
+    answer();
+    await playing;
+
+    assert.equal(await stopping, true);
+    sendTrackEnd(node, 'stopped');
+    await flush();
+
+    assert.deepEqual(sent(updates), ['first', null]);
+    assert.equal(emitted(events, 'queueEnd').length, 1);
+});
+
+test('stop() called when a track ends keeps a repeating queue from going on', async () => {
+    const { node, player, events, updates } = await createFixture();
+    const client = (player as unknown as { lavashark: { emit: (name: string, ...args: unknown[]) => boolean } }).lavashark;
+    const emit = client.emit;
+    client.emit = (name, ...args) => {
+        if (name === 'trackEnd') void player.stop();
+        return emit(name, ...args);
+    };
+    startPlaying(player, createStubTrack('current'), [createStubTrack('queued')]);
+    player.setRepeatMode(RepeatMode.QUEUE);
+
+    sendTrackEnd(node, 'finished');
+    await flush();
+
+    assert.deepEqual(sent(updates), []);
+    assert.equal(player.current, null);
+    assert.equal(emitted(events, 'queueEnd').length, 1);
+});
+
+test('stop() on an idle player drops the track that was kept', async () => {
+    const { player, updates } = await createFixture();
+    player.current = createStubTrack('kept');
+
+    assert.equal(await player.stop(), false);
+    assert.equal(player.current, null);
+    assert.deepEqual(updates, []);
+});
+
+for (const mode of [RepeatMode.OFF, RepeatMode.TRACK, RepeatMode.QUEUE]) {
+    test(`prioritizePlay() keeps the interrupted track once with ${RepeatMode[mode]} repeat`, async () => {
+        const { node, player, updates } = await createFixture();
+        startPlaying(player, createStubTrack('current'), []);
+        player.setRepeatMode(mode);
+        const urgent = Object.assign(createStubTrack('urgent'), { setRequester: () => { } });
+
+        await player.prioritizePlay(urgent, {} as never);
+        sendTrackEnd(node, 'stopped');
+        await flush();
+
+        assert.deepEqual(sent(updates), [null, 'urgent']);
+        assert.deepEqual(player.queue.tracks.map(track => (track as Track).encoded), ['current']);
+    });
+}

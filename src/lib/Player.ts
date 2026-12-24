@@ -82,8 +82,10 @@ export default class Player {
 
     /** The track whose playback ended last: Lavalink can report its exception after its end */
     private endedTrack: Track | null;
-    /** The track Lavalink raised an exception for, which is therefore not repeated */
-    private failedTrack: Track | null;
+    /** The track that is not played again: Lavalink raised an exception for it, or the player was stopped */
+    private discardedTrack: Track | null;
+    /** The track `skip()` moves past, which a repeating queue still takes back */
+    private skippedTrack: Track | null;
     /** The move to a track that is in progress */
     private advancing: Promise<void> | null;
     private destroyed: boolean;
@@ -140,7 +142,8 @@ export default class Player {
         this.moving = false;
 
         this.endedTrack = null;
-        this.failedTrack = null;
+        this.discardedTrack = null;
+        this.skippedTrack = null;
         this.advancing = null;
         this.destroyed = false;
 
@@ -407,7 +410,8 @@ export default class Player {
 
 
         if (this.playing && this.current) {
-            this.queue.add(this.current);
+            // A repeating queue takes the interrupted track back by itself
+            if (this.repeatMode !== RepeatMode.QUEUE) this.queue.add(this.current);
             return await this.skip();
         }
         else {
@@ -449,7 +453,7 @@ export default class Player {
     }
 
     /**
-     * Skips the current playing track
+     * Skips the current playing track, also when it is being repeated. A repeating queue takes it back.
      * @param {Number} [amount=1] - The amount of tracks to skip, the playing one included
      * @returns {Promise<boolean>} `false` if nothing is playing or the node did not accept it
      * @throws {TypeError} If the amount is not an integer
@@ -469,15 +473,43 @@ export default class Player {
             this.queue.skipNTracks(amount - 1);
         }
 
-        try {
-            await this.node?.rest.updatePlayer(this.guildId, {
-                track: { encoded: null }
-            });
+        this.skippedTrack = this.current;
 
-            return true;
-        } catch (_) {
+        const isSkipped = await this.endTrack();
+
+        if (!isSkipped) this.skippedTrack = null;
+
+        return isSkipped;
+    }
+
+    /**
+     * Stops the playback: clears the queue and ends the current track, which is not repeated.
+     * `queueEnd` follows, and the repeat mode is kept.
+     * @returns {Promise<boolean>} `false` if nothing is playing or the node did not accept it
+     */
+    public async stop(): Promise<boolean> {
+        this.queue.clear();
+        // Also for a track that ends right now, so that it is not repeated
+        this.discardedTrack = this.current;
+
+        // A move that is in progress decides which track has to be ended
+        while (this.advancing) {
+            await this.advancing.catch(() => { });
+        }
+
+        if (!this.playing) {
+            // A track kept because the node could not be reached is not brought back by `play()`
+            this.current = null;
             return false;
         }
+
+        this.discardedTrack = this.current;
+
+        const isStopped = await this.endTrack();
+
+        if (!isStopped) this.discardedTrack = null;
+
+        return isStopped;
     }
 
     /**
@@ -490,8 +522,9 @@ export default class Player {
             throw new TypeError('Position must be a number');
         }
 
+        // Past the end the track is over, the same as if it had played to there
         if (position > this.current.duration.value) {
-            await this.skip();
+            await this.endTrack();
             return;
         }
 
@@ -553,21 +586,24 @@ export default class Player {
 
         this.playing = false;
 
-        // A track that failed is not repeated
-        const isRepeatable = reason !== 'loadFailed' && reason !== 'cleanup' && this.current !== this.failedTrack;
-
         this.endedTrack = this.current;
 
         if (this.current) {
             this.lavashark.emit('trackEnd', this, this.current, reason);
         }
 
+        // Read after the event, so that a listener can still stop the player
+        const isRepeatable = reason !== 'loadFailed' && reason !== 'cleanup' && this.current !== this.discardedTrack;
+
         let repeated: Track | null = null;
 
         if (isRepeatable && this.current) {
-            if (this.repeatMode === RepeatMode.TRACK) repeated = this.current;
-            else if (this.repeatMode === RepeatMode.QUEUE) this.queue.add(this.current);
+            if (this.repeatMode === RepeatMode.QUEUE) this.queue.add(this.current);
+            // Lavalink reports a skip and a reached end time alike, so the skip is remembered
+            else if (this.repeatMode === RepeatMode.TRACK && this.current !== this.skippedTrack) repeated = this.current;
         }
+
+        this.skippedTrack = null;
 
         this.moveOn(repeated).catch((error) => this.reportError(error));
     }
@@ -584,7 +620,7 @@ export default class Player {
         const hasEnded = track !== this.current || (track === this.endedTrack && !this.playing);
 
         if (!hasEnded) {
-            this.failedTrack = track;
+            this.discardedTrack = track;
         }
         else if (this.repeatMode === RepeatMode.QUEUE) {
             // Its end was taken for a normal one, which put it back into the queue
@@ -702,13 +738,30 @@ export default class Player {
         if (options?.paused !== undefined) update.paused = options.paused;
         if (options?.noReplace) update.noReplace = true;
 
-        this.failedTrack = null;
+        this.discardedTrack = null;
+        this.skippedTrack = null;
         await this.node?.rest.updatePlayer(this.guildId, update);
 
         this.playing = true;
 
         // Lavalink starts a new track unpaused unless told otherwise
         if (!options?.noReplace) this.paused = options?.paused ?? false;
+    }
+
+    /**
+     * Asks the node to end its track, which it then reports with a track end event
+     * @returns {Promise<boolean>} Whether the node accepted it
+     */
+    private async endTrack(): Promise<boolean> {
+        try {
+            await this.node?.rest.updatePlayer(this.guildId, {
+                track: { encoded: null }
+            });
+
+            return true;
+        } catch (_) {
+            return false;
+        }
     }
 
     private reportError(error: unknown): void {

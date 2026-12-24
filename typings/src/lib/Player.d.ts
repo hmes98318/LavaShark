@@ -53,8 +53,10 @@ export default class Player {
     private readonly lavashark;
     /** The track whose playback ended last: Lavalink can report its exception after its end */
     private endedTrack;
-    /** The track Lavalink raised an exception for, which is therefore not repeated */
-    private failedTrack;
+    /** The track that is not played again: Lavalink raised an exception for it, or the player was stopped */
+    private discardedTrack;
+    /** The track `skip()` moves past, which a repeating queue still takes back */
+    private skippedTrack;
     /** The move to a track that is in progress */
     private advancing;
     private destroyed;
@@ -155,13 +157,19 @@ export default class Player {
      */
     resume(): Promise<boolean>;
     /**
-     * Skips the current playing track
+     * Skips the current playing track, also when it is being repeated. A repeating queue takes it back.
      * @param {Number} [amount=1] - The amount of tracks to skip, the playing one included
      * @returns {Promise<boolean>} `false` if nothing is playing or the node did not accept it
      * @throws {TypeError} If the amount is not an integer
      * @throws {RangeError} If the amount is less than 1
      */
     skip(amount?: number): Promise<boolean>;
+    /**
+     * Stops the playback: clears the queue and ends the current track, which is not repeated.
+     * `queueEnd` follows, and the repeat mode is kept.
+     * @returns {Promise<boolean>} `false` if nothing is playing or the node did not accept it
+     */
+    stop(): Promise<boolean>;
     /**
      * Seek to a specific position in the track
      * @param {Number} position - The position to seek, in milliseconds
@@ -203,6 +211,11 @@ export default class Player {
     private startNext;
     /** Asks the node to play a track, replacing the one it plays */
     private send;
+    /**
+     * Asks the node to end its track, which it then reports with a track end event
+     * @returns {Promise<boolean>} Whether the node accepted it
+     */
+    private endTrack;
     private reportError;
     /**
      * Sends a voice state update payload to the discord gateway
