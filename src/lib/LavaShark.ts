@@ -119,7 +119,7 @@ export default class LavaShark extends EventEmitter {
      * @param {object} [options.spotify] - The spotify credential options
      * @param {string} [options.spotify.clientId] - The spotify client id
      * @param {string} [options.spotify.clientSecret] - The spotify client secret
-     * @param {string} [options.spotify.market] - The spotify market
+     * @param {string} [options.spotify.market] - The country whose catalog is read with the credentials, `US` by default
      * 
      * @param {string[]} [options.disabledSources] - Disables, apple music, deezer or spotify
      * @param {boolean} [options.useISRC] - Whether to use ISRC to resolve tracks or not

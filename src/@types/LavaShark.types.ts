@@ -86,7 +86,7 @@ export type UNRESOLVED_SOURCES = 'APPLE_MUSIC' | 'DEEZER' | 'SPOTIFY';
 export type SpotifyConfig = {
     clientId: string;
     clientSecret: string;
-    /** The country whose top tracks of an artist are returned, `US` by default */
+    /** The country whose catalog is read with the credentials, as an ISO 3166-1 alpha-2 code, `US` by default */
     market?: string;
 }
 

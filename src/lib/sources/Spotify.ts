@@ -45,16 +45,20 @@ interface ISpotifyAlbum {
     tracks: ISpotifyAlbumTracks;
 }
 
-interface ISpotifyPlaylistTracks {
+/** What a playlist can hold besides `null`, which stands for something no longer available */
+type SpotifyPlaylistEntry = (ISpotifyTrack & { type: 'track'; is_local: boolean }) | { type: 'episode' };
+
+interface ISpotifyPlaylistItems {
     items: Array<{
-        track: ISpotifyTrack | null;
+        item: SpotifyPlaylistEntry | null;
     }>;
     next: null | string;
 }
 
 interface ISpotifyPlaylist {
     name: string;
-    tracks: ISpotifyPlaylistTracks;
+    /** Left out when the items are not accessible to the app, as with the playlists Spotify owns */
+    items?: ISpotifyPlaylistItems;
 }
 
 interface ISpotifyError {
@@ -183,7 +187,7 @@ export default class Spotify extends AbstractExternalSource {
 
     private async getApiTrack(id: string): Promise<SearchResult> {
 
-        const res = await this.makeRequest<ISpotifyTrack>(`tracks/${id}`);
+        const res = await this.makeRequest<ISpotifyTrack>(`tracks/${id}?market=${this.market}`);
 
         if (res instanceof SpotifyError) {
             return this.handleErrorResult(res);
@@ -204,7 +208,7 @@ export default class Spotify extends AbstractExternalSource {
 
         const unresolvedTracks: UnresolvedTrack[] = [];
 
-        let res: ISpotifyAlbum | ISpotifyAlbumTracks | SpotifyError = await this.makeRequest<ISpotifyAlbum>(`albums/${id}`);
+        let res: ISpotifyAlbum | ISpotifyAlbumTracks | SpotifyError = await this.makeRequest<ISpotifyAlbum>(`albums/${id}?market=${this.market}`);
 
         if (res instanceof SpotifyError) {
             return this.handleErrorResult(res);
@@ -223,7 +227,7 @@ export default class Spotify extends AbstractExternalSource {
         let offset = res.tracks.items.length;
 
         while (next && unresolvedTracks.length < 400) {
-            res = await this.makeRequest<ISpotifyAlbumTracks>(`albums/${id}/tracks?offset=${offset}&limit=50`);
+            res = await this.makeRequest<ISpotifyAlbumTracks>(`albums/${id}/tracks?offset=${offset}&limit=50&market=${this.market}`);
 
             if (res instanceof SpotifyError) {
                 return this.handleErrorResult(res);
@@ -256,45 +260,45 @@ export default class Spotify extends AbstractExternalSource {
 
         const unresolvedTracks: UnresolvedTrack[] = [];
 
-        let res: ISpotifyPlaylist | ISpotifyPlaylistTracks | SpotifyError = await this.makeRequest<ISpotifyPlaylist>(`playlists/${id}`);
+        const playlist = await this.makeRequest<ISpotifyPlaylist>(`playlists/${id}?market=${this.market}`);
 
-        if (res instanceof SpotifyError) {
-            return this.handleErrorResult(res);
+        if (playlist instanceof SpotifyError) {
+            return this.handleErrorResult(playlist);
         }
 
-        const title = res.name;
-
-        for (const it of res.tracks.items) {
-            if (it.track === null) continue;
-
-            unresolvedTracks.push(this.buildTrack(it.track));
+        if (!playlist.items) {
+            return this.handleErrorResult(new SpotifyError('The items of this playlist are not accessible to the app'));
         }
 
-        let next = res.tracks.next !== null;
-        // What Spotify has listed so far, removed tracks included, which are not in `unresolvedTracks`
-        let offset = res.tracks.items.length;
+        let page: ISpotifyPlaylistItems = playlist.items;
+        // What Spotify has listed so far, skipped entries included, which are not in `unresolvedTracks`
+        let offset = 0;
 
-        while (next && unresolvedTracks.length < 400) {
-            res = await this.makeRequest<ISpotifyPlaylistTracks>(`playlists/${id}/tracks?offset=${offset}`);
+        while (true) {
+            for (const { item } of page.items) {
+                // Podcast episodes and local files have no track on Spotify to look up
+                if (item?.type !== 'track' || item.is_local) continue;
+
+                unresolvedTracks.push(this.buildTrack(item));
+            }
+
+            offset += page.items.length;
+
+            if (page.next === null || page.items.length === 0 || unresolvedTracks.length >= 400) break;
+
+            const res = await this.makeRequest<ISpotifyPlaylistItems>(`playlists/${id}/items?offset=${offset}&market=${this.market}`);
 
             if (res instanceof SpotifyError) {
                 return this.handleErrorResult(res);
             }
 
-            offset += res.items.length;
-            next = res.next !== null && res.items.length > 0;
-
-            for (const it of res.items) {
-                if (it.track === null) continue;
-
-                unresolvedTracks.push(this.buildTrack(it.track));
-            }
+            page = res;
         }
 
         return {
             loadType: 'playlist',
             playlistInfo: {
-                name: title,
+                name: playlist.name,
                 duration: unresolvedTracks.reduce((acc, curr) => acc + curr.duration.value, 0),
                 selectedTrack: 0
             },
@@ -308,6 +312,8 @@ export default class Spotify extends AbstractExternalSource {
 
     private async getApiArtistTopTracks(id: string): Promise<SearchResult> {
 
+        // Only the Business tier of the Web API has this endpoint. The Personal tier refuses it, and the
+        // lookup is then made without the credentials.
         const res = await this.makeRequest<{ tracks: ISpotifyTrack[] }>(`artists/${id}/top-tracks?market=${this.market}`);
 
         if (res instanceof SpotifyError) {
@@ -1069,13 +1075,14 @@ export default class Spotify extends AbstractExternalSource {
     }
 
     private async getToken() {
-        const response = await request('https://accounts.spotify.com/api/token?grant_type=client_credentials', {
+        const response = await request('https://accounts.spotify.com/api/token', {
             signal: AbortSignal.timeout(REQUEST_TIMEOUT),
             method: 'POST',
             headers: {
                 Authorization: `Basic ${this.auth}`,
                 'Content-Type': 'application/x-www-form-urlencoded'
-            }
+            },
+            body: 'grant_type=client_credentials'
         });
         const {
             token_type,

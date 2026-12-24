@@ -10,36 +10,84 @@ import type LavaShark from '../src/lib/LavaShark';
 
 const lavashark = { emit: () => true, useISRC: false } as unknown as LavaShark;
 
-/** A playlist entry; `null` stands for a track that Spotify has removed. */
-function entry(name: string | null): unknown {
-    return {
-        track: name && { name, artists: [{ name: 'artist' }], external_urls: { spotify: name }, duration_ms: 1000 }
-    };
+/** A track as the Web API describes it. */
+function apiTrack(name: string): object {
+    return { type: 'track', is_local: false, name, artists: [{ name: 'artist' }], external_urls: { spotify: name }, duration_ms: 1000 };
 }
 
-/** Creates a source with credentials that serves the entries in pages of `size`. */
-function createPlaylistSource(entries: unknown[], size: number): Spotify {
-    const source = new Spotify(lavashark, 'client', 'secret');
-    let requests = 0;
+/** A playlist entry; `null` stands for a track that Spotify has removed. */
+function entry(name: string | null): unknown {
+    return { item: name && apiTrack(name) };
+}
+
+/** Creates a source with credentials that serves the entries in pages of `size`, and notes what it was asked. */
+function createPlaylistSource(entries: unknown[], size: number): { source: Spotify, asked: string[] } {
+    const source = new Spotify(lavashark, 'client', 'secret', 'TW');
+    const asked: string[] = [];
 
     (source as unknown as { makeRequest: (endpoint: string) => Promise<unknown> }).makeRequest = async (endpoint) => {
-        assert.ok(++requests <= entries.length, 'the paging does not end');
+        assert.ok(asked.push(endpoint) <= entries.length, 'the paging does not end');
 
         const offset = Number(/offset=(\d+)/.exec(endpoint)?.[1] ?? 0);
         const page = { items: entries.slice(offset, offset + size), next: offset + size < entries.length ? 'more' : null };
 
-        return endpoint.includes('offset=') ? page : { name: 'playlist', tracks: page };
+        return endpoint.includes('offset=') ? page : { name: 'playlist', items: page };
     };
 
-    return source;
+    return { source, asked };
 }
 
 test('removed tracks do not move the pages of a playlist', async () => {
-    const source = createPlaylistSource(['a', null, 'c', 'd', null, null, 'g'].map(entry), 2);
+    const { source, asked } = createPlaylistSource(['a', null, 'c', 'd', null, null, 'g'].map(entry), 2);
 
     const result = await source.getPlaylist('id');
 
     assert.deepEqual(result.tracks.map(track => track.title), ['a', 'c', 'd', 'g']);
+    assert.deepEqual(asked, [
+        'playlists/id?market=TW',
+        'playlists/id/items?offset=2&market=TW',
+        'playlists/id/items?offset=4&market=TW',
+        'playlists/id/items?offset=6&market=TW'
+    ]);
+});
+
+test('podcast episodes and local files of a playlist are left out', async () => {
+    const episode = { item: { type: 'episode', name: 'episode' } };
+    const localFile = { item: { ...apiTrack('local'), is_local: true, external_urls: {}, duration_ms: null } };
+    const { source } = createPlaylistSource([entry('a'), episode, localFile, entry('b')], 4);
+
+    const result = await source.getPlaylist('id');
+
+    assert.deepEqual(result.tracks.map(track => track.title), ['a', 'b']);
+});
+
+test('a playlist whose items the app cannot access is looked up without the credentials', async () => {
+    const { source, messages } = createFallbackSource();
+    Object.assign(source, {
+        makeRequest: async () => ({ name: 'playlist' }),
+        getPartnerPlaylist: async () => ({ loadType: 'playlist', tracks: ['anonymous'] })
+    });
+
+    assert.deepEqual((await source.getPlaylist('id')).tracks, ['anonymous']);
+    assert.match(messages.join('\n'), /not accessible to the app/);
+});
+
+test('the pages of an album are asked for in the configured market', async () => {
+    const source = new Spotify(lavashark, 'client', 'secret', 'TW');
+    const asked: string[] = [];
+    Object.assign(source, {
+        makeRequest: async (endpoint: string) => {
+            asked.push(endpoint);
+            const page = { items: [apiTrack(`track ${asked.length}`)], next: asked.length < 2 ? 'more' : null };
+
+            return endpoint.includes('offset=') ? page : { name: 'album', tracks: page };
+        }
+    });
+
+    const result = await source.getAlbum('id');
+
+    assert.deepEqual(result.tracks.map(track => track.title), ['track 1', 'track 2']);
+    assert.deepEqual(asked, ['albums/id?market=TW', 'albums/id/tracks?offset=1&limit=50&market=TW']);
 });
 
 test('an artist without top tracks gives an empty playlist', async () => {
@@ -61,13 +109,13 @@ function mockCredentialApi(tokenReplies: Array<{ statusCode: number; data: objec
 
     for (const reply of tokenReplies) {
         agent.get('https://accounts.spotify.com')
-            .intercept({ path: '/api/token?grant_type=client_credentials', method: 'POST' })
+            .intercept({ path: '/api/token', method: 'POST', body: 'grant_type=client_credentials' })
             .reply(reply.statusCode, reply.data);
     }
-    agent.get('https://api.spotify.com').intercept({ path: '/v1/tracks/id' }).reply((options) => {
+    agent.get('https://api.spotify.com').intercept({ path: '/v1/tracks/id?market=US' }).reply((options) => {
         sent.push((options.headers as Record<string, string>).Authorization);
 
-        return { statusCode: 200, data: (entry('title') as { track: object }).track };
+        return { statusCode: 200, data: apiTrack('title') };
     });
 
     return { sent };
@@ -102,7 +150,7 @@ test('a lookup that the official API refuses is made without the credentials', a
     const agent = new MockAgent();
     agent.disableNetConnect();
     setGlobalDispatcher(agent);
-    agent.get('https://api.spotify.com').intercept({ path: '/v1/tracks/id' })
+    agent.get('https://api.spotify.com').intercept({ path: '/v1/tracks/id?market=US' })
         .reply(403, 'Active premium subscription required');
     let partnerToken = '';
     agent.get('https://api-partner.spotify.com').intercept({ path: '/pathfinder/v1/query', method: 'POST' }).reply((options) => {
