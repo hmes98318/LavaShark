@@ -18,6 +18,7 @@ sidebar_position: 1
 :::note
 **LavaShark v2** 只支援 **Lavalink v4** 節點。  
 Discord 語音頻道要求 DAVE 端對端加密，請使用 **Lavalink v4.2.0** 或更高版本。  
+支援 **Lavalink v4.3.0**。bot 獨自在語音頻道時它不會送出聲音，曲目約 70 秒後以 `cleanup` 結束。  
 :::
 
 ## 安裝

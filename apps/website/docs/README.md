@@ -18,6 +18,7 @@ A lightweight Lavalink client built with Node.js.
 :::note
 **LavaShark v2** only supports **Lavalink v4** nodes.  
 Discord voice channels require DAVE end-to-end encryption, so use **Lavalink v4.2.0** or higher.  
+**Lavalink v4.3.0** is supported. It sends no audio while the bot is alone in the voice channel, so a track ends with `cleanup` after about 70 seconds.  
 :::
 
 ## Installation

@@ -13,6 +13,7 @@ A lightweight Lavalink client built with Node.js.
 
 
 > **LavaShark v2** only supports **Lavalink v4** nodes.  
+> **Lavalink v4.3.0** is supported. It sends no audio while the bot is alone in the voice channel, so a track ends with `cleanup` after about 70 seconds.  
 
 
 ## Installation

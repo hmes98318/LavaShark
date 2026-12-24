@@ -8,6 +8,13 @@ import type * as Preset from '@docusaurus/preset-classic';
 const versionList = JSON.parse(fs.readFileSync('./versions.json', 'utf-8'));
 const lastVersion = versionList[0];
 
+// The footer is written here for both languages, so that its year needs no upkeep. Docusaurus sets the
+// variable to the language it builds.
+const years = `2023-${new Date().getFullYear()}`;
+const copyright = process.env.DOCUSAURUS_CURRENT_LOCALE === 'zh-TW'
+    ? `版權所有 © ${years} hmes98318。文檔由 typedoc 生成。`
+    : `Copyright © ${years} hmes98318. Documentation generated with typedoc.`;
+
 
 const versionListConversion = (list: string[]) => {
     const versions: Record<string, { label: string }> = {};
@@ -141,7 +148,7 @@ const config: Config = {
             //     ],
             //   },
             // ],
-            copyright: `Copyright © 2023-${new Date().getFullYear()} hmes98318. Documentation generated with typedoc.`,
+            copyright,
         },
         prism: {
             theme: prismThemes.github,

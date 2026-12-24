@@ -109,7 +109,7 @@ client.on('messageCreate', async message => {
          */
 
         if (res.loadType === "error") {
-            console.log(`Search Error: ${res.exception?.message ?? res.data?.message}`);
+            console.log(`Search Error: ${res.exception.message}`);
             return message.reply('❌ | Not found music.');
         }
         else if (res.loadType === "empty") {
