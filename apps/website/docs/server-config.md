@@ -91,6 +91,7 @@ plugins:
     # Clients are queried in the order they are given (so the first client is queried first and so on...)
     clients:
       - MUSIC
+      - ANDROID_VR
       - WEB
       - WEBEMBEDDED
       - TV          # used for playback with OAuth
@@ -119,14 +120,15 @@ plugins:
 lavalink:
   plugins:
     # https://github.com/lavalink-devs/youtube-source
-    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"
-      repository: "https://maven.lavalink.dev/releases"
+    # A snapshot with fixes that release 1.18.2 lacks. Check that videos still play before moving to a newer build.
+    - dependency: "dev.lavalink.youtube:youtube-plugin:f45bbb7aebfcbc1c553769e04af6cd43afa8b7c3"
+      snapshot: true
   server:
     password: "youshallnotpass"
     sources:
       youtube: false
       bandcamp: true
-      soundcloud: true
+      soundcloud: true  # SoundCloud tracks fail to load at the moment
       twitch: true
       vimeo: true
       nico: true

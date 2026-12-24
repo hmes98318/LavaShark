@@ -92,6 +92,7 @@ plugins:
     # Clients are queried in the order they are given (so the first client is queried first and so on...)
     clients:
       - MUSIC
+      - ANDROID_VR
       - WEB
       - WEBEMBEDDED
       - TV          # used for playback with OAuth
@@ -120,14 +121,15 @@ plugins:
 lavalink:
   plugins:
     # https://github.com/lavalink-devs/youtube-source
-    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"
-      repository: "https://maven.lavalink.dev/releases"
+    # 使用 snapshot 版本，包含正式版 1.18.2 沒有的修正。換成更新的版本前，請先確認影片仍可播放。
+    - dependency: "dev.lavalink.youtube:youtube-plugin:f45bbb7aebfcbc1c553769e04af6cd43afa8b7c3"
+      snapshot: true
   server:
     password: "youshallnotpass"
     sources:
       youtube: false
       bandcamp: true
-      soundcloud: true
+      soundcloud: true  # SoundCloud 曲目目前無法載入
       twitch: true
       vimeo: true
       nico: true
