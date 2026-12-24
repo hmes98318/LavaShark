@@ -60,6 +60,11 @@ export type LavaSharkEvents = {
     'playerCreate': (player: Player) => void;
     'playerDestroy': (player: Player) => void;
     'playerDisconnect': (player: Player, code: number, reason: string) => void;
+    /**
+     * The bot was removed from the voice channel without `disconnect()` asking for it, for example by a member.
+     * The player is kept: `destroy()` it, or `connect()` to join again.
+     */
+    'playerVoiceLeave': (player: Player, channelId: string) => void;
     'queueEnd': (player: Player) => void;
     'pong': (node: Node, buffer: Buffer) => void;
 }

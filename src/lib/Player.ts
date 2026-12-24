@@ -264,6 +264,20 @@ export default class Player {
     }
 
     /**
+     * Takes note that Discord removed the player from its voice channel
+     * @inner
+     */
+    public handleVoiceLeave(): void {
+        // `disconnect()` forgets the voice session first, so a leave that was asked for ends here
+        if (!this.voiceState.sessionId) return;
+
+        this.voiceState = {};
+        this.state = ConnectionState.DISCONNECTED;
+
+        this.lavashark.emit('playerVoiceLeave', this, this.voiceChannelId);
+    }
+
+    /**
      * Leaves the voice channel and joins it again. For a voice session that Discord ended:
      * joining the channel the bot is still in does not hand out new voice details.
      * @inner

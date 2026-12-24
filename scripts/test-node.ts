@@ -4,13 +4,13 @@ import { test } from 'node:test';
 
 import { WebSocketServer } from 'ws';
 
+import LavaShark from '../src/lib/LavaShark';
 import Node, { NodeState } from '../src/lib/Node';
-import Player, { RepeatMode } from '../src/lib/Player';
+import Player, { ConnectionState, RepeatMode } from '../src/lib/Player';
 import RESTError from '../src/lib/rest/RESTError';
 import UnresolvedTrack from '../src/lib/queue/UnresolvedTrack';
 
 import type { AddressInfo } from 'node:net';
-import type LavaShark from '../src/lib/LavaShark';
 import type Track from '../src/lib/queue/Track';
 import type { RESTController } from '../src/lib/rest/RESTController';
 import type { TrackEndReason, UpdatePlayerOptions } from '../src/@types';
@@ -819,4 +819,57 @@ test('the timescale filter speeds up the time since the last report only', async
     context.mock.timers.tick(2000);
 
     assert.equal(player.exactPosition, 62_500);
+});
+
+/** Delivers the voice state of the bot the way the Discord gateway does. */
+function createVoiceGateway(player: Player): (channelId: string | null) => void {
+    const lavashark = (player as unknown as { lavashark: LavaShark }).lavashark;
+    lavashark.clientId = 'bot';
+
+    return (channelId) => LavaShark.prototype.handleVoiceUpdate.call(lavashark, {
+        op: 0,
+        t: 'VOICE_STATE_UPDATE',
+        d: { guild_id: GUILD, user_id: 'bot', channel_id: channelId, session_id: 'voice-session' }
+    });
+}
+
+test('being removed from the voice channel is reported once', async () => {
+    const { player, events } = await createFixture();
+    const discord = createVoiceGateway(player);
+    await player.connect();
+    discord('voice');
+
+    discord(null);
+    discord(null);
+
+    assert.deepEqual(emitted(events, 'playerVoiceLeave').map(event => event.args), [[player, 'voice']]);
+    assert.equal(player.state, ConnectionState.DISCONNECTED);
+    assert.deepEqual(player.voiceState, {});
+});
+
+for (const [label, leave] of [
+    ['disconnect()', async (player: Player) => player.disconnect()],
+    ['rejoin()', (player: Player) => player.rejoin()]
+] as const) {
+    test(`the leave that ${label} asks for is not reported`, async () => {
+        const { player, events } = await createFixture();
+        const discord = createVoiceGateway(player);
+        await player.connect();
+        discord('voice');
+
+        await leave(player);
+        discord(null);
+
+        assert.equal(emitted(events, 'playerVoiceLeave').length, 0);
+    });
+}
+
+test('a leave of an earlier player of the guild is not reported', async () => {
+    const { player, events } = await createFixture();
+    const discord = createVoiceGateway(player);
+    await player.connect();
+
+    discord(null);
+
+    assert.equal(emitted(events, 'playerVoiceLeave').length, 0);
 });

@@ -106,6 +106,11 @@ export default class Player {
      */
     disconnect(): void;
     /**
+     * Takes note that Discord removed the player from its voice channel
+     * @inner
+     */
+    handleVoiceLeave(): void;
+    /**
      * Leaves the voice channel and joins it again. For a voice session that Discord ended:
      * joining the channel the bot is still in does not hand out new voice details.
      * @inner
