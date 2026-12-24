@@ -239,11 +239,17 @@ export default class Player {
      */
     setSelfMute(state: boolean): void;
     /**
-     * Sets the player voice channel
+     * Sets the player voice channel and joins it
      * @param {String} channelId - The voice channel id
+     * @throws {Error} If no node is connected
      */
-    setVoiceChannel(channelId: string): void;
+    setVoiceChannel(channelId: string): Promise<void>;
     sendVoiceUpdate(): Promise<void>;
+    /**
+     * Sends the voice details to the node again, for the events that no caller waits on
+     * @inner
+     */
+    refreshVoice(): void;
     /**
      * Update player state
      * @inner

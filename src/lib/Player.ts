@@ -294,9 +294,11 @@ export default class Player {
         this.destroyed = true;
         this.disconnect();
 
-        this.node?.rest.destroyPlayer(this.guildId)
-            .catch((_error) => {
-                this.lavashark.emit('error', this.node!, new Error(`Failed to send destroyPlayer signal to node "${this.node?.identifier}"`));
+        const node = this.node;
+
+        node?.rest.destroyPlayer(this.guildId)
+            .catch((error) => {
+                this.lavashark.emit('error', node, new Error(`Failed to destroy player ${this.guildId} on node "${node.identifier}": ${error instanceof Error ? error.message : String(error)}`));
             });
 
         this.node = null;
@@ -848,16 +850,17 @@ export default class Player {
     }
 
     /**
-     * Sets the player voice channel
+     * Sets the player voice channel and joins it
      * @param {String} channelId - The voice channel id
+     * @throws {Error} If no node is connected
      */
-    public setVoiceChannel(channelId: string) {
+    public async setVoiceChannel(channelId: string): Promise<void> {
         if (!channelId || typeof channelId !== 'string') throw new TypeError('Voice channel id must be a string.');
         if (this.voiceChannelId === channelId) return;
 
         this.voiceChannelId = channelId;
         this.state = ConnectionState.DISCONNECTED;
-        this.connect();
+        await this.connect();
     }
 
     public async sendVoiceUpdate() {
@@ -877,6 +880,14 @@ export default class Player {
         });
 
         this.lavashark.emit('debug', `Sent voiceUpdate to lavalink node for player ${this.guildId}.`);
+    }
+
+    /**
+     * Sends the voice details to the node again, for the events that no caller waits on
+     * @inner
+     */
+    public refreshVoice(): void {
+        this.sendVoiceUpdate().catch((error) => this.reportError(error));
     }
 
     /**

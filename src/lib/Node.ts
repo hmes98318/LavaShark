@@ -430,7 +430,7 @@ export default class Node {
             case 1001:
             case 1006:
             case 4015:
-                player.sendVoiceUpdate();
+                player.refreshVoice();
                 break;
             case 4006:
             case 4009:
@@ -546,8 +546,12 @@ export default class Node {
 
             if (newNode) {
                 for (const player of this.lavashark.players.values()) {
-                    if (player.node === this) {
+                    if (player.node !== this) continue;
+
+                    try {
                         await player.moveNode(newNode);
+                    } catch (error) {
+                        this.lavashark.emit('error', this, new Error(`Failed to move player ${player.guildId}: ${error instanceof Error ? error.message : String(error)}`));
                     }
                 }
             }

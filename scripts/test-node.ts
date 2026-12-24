@@ -873,3 +873,53 @@ test('a leave of an earlier player of the guild is not reported', async () => {
 
     assert.equal(emitted(events, 'playerVoiceLeave').length, 0);
 });
+
+/** Makes every REST request for the voice connection fail. */
+function failUpdates(respond: Fixture['respond']): void {
+    respond.to = () => { throw new TypeError('fetch failed'); };
+}
+
+test('a voice update that cannot be sent is reported as an error', async () => {
+    const { node, player, events, respond } = await createFixture();
+    player.voiceState = { sessionId: 'voice-session', event: { token: 'token', endpoint: 'endpoint', guild_id: GUILD } };
+    failUpdates(respond);
+
+    sendEvent(node, { type: 'WebSocketClosedEvent', code: 4015, reason: 'crashed', byRemote: true });
+    await flush();
+
+    assert.equal(emitted(events, 'error').length, 1);
+});
+
+test('setVoiceChannel rejects when the channel cannot be joined', async () => {
+    const { player } = await createFixture();
+    (player as unknown as { lavashark: { sendWS: () => void } }).lavashark.sendWS = () => { throw new Error('gateway closed'); };
+
+    await assert.rejects(player.setVoiceChannel('other'), /gateway closed/);
+});
+
+test('a player that cannot be destroyed on its node is reported with that node', async () => {
+    const { node, player, events } = await createFixture();
+    node.rest.destroyPlayer = async () => { throw new TypeError('fetch failed'); };
+
+    player.destroy();
+    await flush();
+
+    const [error] = emitted(events, 'error');
+    assert.equal(error.args[0], node);
+    assert.match((error.args[1] as Error).message, /"stub".*fetch failed/);
+});
+
+test('a player that cannot be moved does not keep the others on a dead node', async () => {
+    const { node, player, events } = await createFixture();
+    const moved: string[] = [];
+    const client = (player as unknown as { lavashark: LavaShark }).lavashark;
+    player.moveNode = async () => { throw new Error('stub move failure'); };
+    client.players.set('second', { node, guildId: 'second', moveNode: async () => { moved.push('second'); } } as unknown as Player);
+    node.retryAttempts = Infinity;
+
+    await (node as unknown as { close: (event: { code: number; reason: string; wasClean: boolean }) => Promise<void> })
+        .close({ code: 1006, reason: '', wasClean: false });
+
+    assert.deepEqual(moved, ['second']);
+    assert.match((emitted(events, 'error')[0].args[1] as Error).message, /guild.*stub move failure/);
+});

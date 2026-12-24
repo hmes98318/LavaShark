@@ -425,7 +425,7 @@ export default class LavaShark extends EventEmitter {
             this.emit('debug', `Received voiceStateUpdate from discord gateway for player ${player.guildId}. Voice channel id: ${player.voiceChannelId}. SessionID: ${player.voiceState.sessionId}`);
 
             if (player.voiceState.event) {
-                player.sendVoiceUpdate();
+                player.refreshVoice();
             }
         }
         else if (payload.t === 'VOICE_SERVER_UPDATE') {
@@ -450,7 +450,7 @@ export default class LavaShark extends EventEmitter {
             this.emit('debug', `Received voiceServerUpdate from discord gateway for player ${player.guildId}. Endpoint: ${player.voiceState.event.endpoint}. Token: ${player.voiceState.event.token}`);
 
             if (player.voiceState.sessionId) {
-                player.sendVoiceUpdate();
+                player.refreshVoice();
             }
         }
     }
