@@ -37,8 +37,6 @@ services:
       - API_TOKEN=yt-cipher-token
     networks:
       - lavalink
-    ports:
-      - "8001:8001"
 
   lavalink:
     image: fredboat/lavalink:4.3.0  # pin the image version to Lavalink v4
