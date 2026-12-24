@@ -628,7 +628,7 @@ export default class Player {
 
         if (isRepeatable && this.current) {
             if (this.repeatMode === RepeatMode.QUEUE) this.queue.add(this.current);
-            // Lavalink reports a skip and a reached end time alike, so the skip is remembered
+            // `stopped` is also how a seek past the end finishes a track, so a skip is remembered instead
             else if (this.repeatMode === RepeatMode.TRACK && this.current !== this.skippedTrack) repeated = this.current;
         }
 
@@ -871,13 +871,18 @@ export default class Player {
             await this.assignNode();
         }
 
+        const { sessionId, event } = this.voiceState;
+
+        // The player left its channel, or Discord has not sent all the details yet
+        if (!sessionId || !event) return;
+
         this.state = ConnectionState.CONNECTED;
 
         await this.node?.rest.updatePlayer(this.guildId, {
             voice: {
-                sessionId: this.voiceState.sessionId!,
-                token: this.voiceState.event!.token!,
-                endpoint: this.voiceState.event!.endpoint!,
+                sessionId,
+                token: event.token,
+                endpoint: event.endpoint,
                 channelId: this.voiceChannelId
             }
         });

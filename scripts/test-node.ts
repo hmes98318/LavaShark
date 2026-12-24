@@ -1010,3 +1010,20 @@ test('shutdown() destroys the players, gives up the sessions and disconnects', a
     assert.equal(connections, 1);
     assert.deepEqual(errors, []);
 });
+
+for (const code of [4006, 4015]) {
+    test(`a voice connection closed with ${code} after the player left is not brought back`, async () => {
+        const { node, player, events, updates } = await createFixture();
+        const discord = createVoiceGateway(player);
+        await player.connect();
+        discord('voice');
+        discord(null);
+
+        sendEvent(node, { type: 'WebSocketClosedEvent', code, reason: 'left', byRemote: true });
+        await flush();
+
+        assert.equal(player.state, ConnectionState.DISCONNECTED);
+        assert.deepEqual(updates, []);
+        assert.equal(emitted(events, 'error').length, 0);
+    });
+}

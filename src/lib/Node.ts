@@ -443,7 +443,10 @@ export default class Node {
                 break;
             case 4006:
             case 4009:
-                player.rejoin().catch((error) => this.lavashark.emit('error', this, error));
+                // Not for a player that has left its channel: it is not to be brought back
+                if (player.voiceState.sessionId) {
+                    player.rejoin().catch((error) => this.lavashark.emit('error', this, error));
+                }
                 break;
         }
     }
