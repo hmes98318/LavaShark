@@ -111,7 +111,7 @@ export default class LavaShark extends EventEmitter {
     getPlayer(guildId: string): Player | null;
     /**
      * Search by song name or use music URL
-     * @param {string} query - Words to search for, a URL, or an identifier with a search prefix such as `spsearch:`
+     * @param {string} query - Words to search for, a URL, or an identifier that starts with `ytsearch:` or `ytmsearch:`
      * @param {('youtube' | 'youtubemusic')} [source=youtube] - Where words are searched
      * @returns {Promise<SearchResult>}
      */

@@ -66,11 +66,9 @@ test('a playlist carries its name and the sum of the durations', async () => {
 for (const [query, identifier] of [
     ['never gonna', 'ytsearch:never gonna'],
     ['https://example.com/track', 'https://example.com/track'],
-    ['spsearch:never gonna', 'spsearch:never gonna'],
+    ['ytsearch:never gonna', 'ytsearch:never gonna'],
     ['ytmsearch:never gonna', 'ytmsearch:never gonna'],
-    ['dzisrc:GBARL9300135', 'dzisrc:GBARL9300135'],
-    ['sprec:mix:track:id', 'sprec:mix:track:id'],
-    ['ftts://hello', 'ftts://hello'],
+    ['spsearch:never gonna', 'ytsearch:spsearch:never gonna'],
     ['research: a song', 'ytsearch:research: a song'],
 ] as const) {
     test(`search() asks the node for ${identifier} when given ${query}`, async () => {

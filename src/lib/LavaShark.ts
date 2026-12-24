@@ -32,11 +32,8 @@ const SEARCH_PREFIXES: Record<SEARCH_SOURCE, string> = {
     youtubemusic: 'ytmsearch:'
 };
 
-/**
- * What a query starts with when it is not words to search for: a URL, or a lookup of a source that the
- * node or one of its plugins (LavaSrc, for one) provides. Listed one by one, so `research: …` stays words.
- */
-const NODE_IDENTIFIER = /^(?:https?:\/\/|ftts:\/\/|(?:yt|ytm|sc|sp|am|dz|ym|vk|td|qb|js)(?:search|isrc|rec):)/;
+/** What a query starts with when it is not words to search for: a URL, or a YouTube search */
+const NODE_IDENTIFIER = /^(?:https?:\/\/|ytm?search:)/;
 
 export default class LavaShark extends EventEmitter {
     public clientId: string;
@@ -320,7 +317,7 @@ export default class LavaShark extends EventEmitter {
 
     /**
      * Search by song name or use music URL
-     * @param {string} query - Words to search for, a URL, or an identifier with a search prefix such as `spsearch:`
+     * @param {string} query - Words to search for, a URL, or an identifier that starts with `ytsearch:` or `ytmsearch:`
      * @param {('youtube' | 'youtubemusic')} [source=youtube] - Where words are searched
      * @returns {Promise<SearchResult>}
      */
