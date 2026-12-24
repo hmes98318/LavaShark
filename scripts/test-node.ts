@@ -38,7 +38,7 @@ type Fixture = {
 
 /** Creates a track that only has the members which the node and the player read. */
 function createStubTrack(name: string): Track {
-    return { encoded: name, isStream: false } as unknown as Track;
+    return { encoded: name, isStream: false, duration: { value: 1000 } } as unknown as Track;
 }
 
 /** Waits until the player has finished the work that a track end event starts. */
@@ -868,6 +868,24 @@ test('the time a player is paused does not count as playback', async (context) =
     assert.equal(player.exactPosition, 4000);
 });
 
+test('the position stands still while the node cannot be heard from', async (context) => {
+    const { node, player } = await createFixture();
+    context.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+    startPlaying(player, createLongTrack('current'), []);
+    player.update({ position: 60_000, time: Date.now(), connected: true });
+    context.mock.timers.tick(3000);
+
+    await (node as unknown as { close: (event: object) => Promise<void> }).close({ code: 1000, reason: '', wasClean: true });
+    context.mock.timers.tick(50_000);
+
+    assert.equal(player.exactPosition, 63_000);
+
+    // The session was resumed and the track went on all the while
+    player.update({ position: 113_000, time: Date.now(), connected: true });
+    context.mock.timers.tick(1000);
+    assert.equal(player.exactPosition, 114_000);
+});
+
 test('the position is not moved by the clock of the node', async (context) => {
     const { player } = await createFixture();
     context.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
@@ -1154,7 +1172,7 @@ test('a player that cannot be moved does not keep the others on a dead node', as
     const moved: string[] = [];
     const client = (player as unknown as { lavashark: LavaShark }).lavashark;
     player.moveNode = async () => { throw new Error('stub move failure'); };
-    client.players.set('second', { node, guildId: 'second', moveNode: async () => { moved.push('second'); } } as unknown as Player);
+    client.players.set('second', { node, guildId: 'second', holdPosition: () => { }, moveNode: async () => { moved.push('second'); } } as unknown as Player);
     node.retryAttempts = Infinity;
 
     await (node as unknown as { close: (event: { code: number; reason: string; wasClean: boolean }) => Promise<void> })

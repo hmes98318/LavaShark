@@ -78,7 +78,7 @@ async function createPlayer(stub: StubNode): Promise<Player> {
 }
 
 function createStubTrack(): Track {
-    return { encoded: 'encoded-track', isStream: false } as unknown as Track;
+    return { encoded: 'encoded-track', isStream: false, duration: { value: 180_000 } } as unknown as Track;
 }
 
 
@@ -144,7 +144,8 @@ test('moveNode restores the volume on an idle player', async () => {
     assert.deepEqual(to.calls, [{ guildId: 'guild', options: { volume: 30 } }]);
 });
 
-test('moveNode restores the volume together with the playing track', async () => {
+test('moveNode restores the volume together with the playing track', async (context) => {
+    context.mock.timers.enable({ apis: ['Date'] });
     const from = createStubNode('from');
     const to = createStubNode('to');
     const player = await createPlayer(from);
@@ -152,7 +153,7 @@ test('moveNode restores the volume together with the playing track', async () =>
     await player.setVolume(30);
     player.playing = true;
     player.current = createStubTrack();
-    player.position = 1234;
+    player.update({ position: 1234 } as PlayerState);
 
     await player.moveNode(to.node);
 
@@ -291,4 +292,24 @@ test('moveNode gives the new node the position in the track and counts from it',
     assert.equal(to.calls[0].options.position, 20_000);
     player.update({ position: 21_000 } as PlayerState);
     assert.equal(player.position, 22_000);
+});
+
+test('the position is a whole number, which is all the node takes', async (context) => {
+    const { player } = await createPlayingPlayer(context);
+    await player.filters.setTimescale({ rate: 1.15 }).apply();
+    context.mock.timers.tick(1001);
+
+    assert.equal(player.exactPosition, 1151);
+    player.update({ position: 2001 } as PlayerState);
+    assert.equal(player.position, 2301);
+});
+
+test('a restored player returns to where it was, whatever the age of the last report', async (context) => {
+    const { player } = await createPlayingPlayer(context);
+    const to = createStubNode('to');
+    context.mock.timers.tick(3000);
+
+    await player.moveNode(to.node);
+
+    assert.equal(to.calls[0].options.position, 3000);
 });

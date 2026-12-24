@@ -49,6 +49,8 @@ export default class Player {
     /** Whether a track that already started is being given to a node again */
     moving: boolean;
     private positionTimestamp;
+    /** Whether the position stands still until the node reports it again */
+    private positionHeld;
     /** How fast the node goes through the track, which a timescale filter changes */
     private playbackRate;
     /** A place in the track and the position the node counts there; it counts the time it has played */
@@ -225,6 +227,12 @@ export default class Player {
     private setPosition;
     /** The node starts to play at `position` of the track, and counts from there */
     private startPosition;
+    /**
+     * Stops counting the position, for a node that can no longer be heard from: what it played last is
+     * not known, and the time until the player is restored must not be skipped
+     * @inner
+     */
+    holdPosition(): void;
     /**
      * Takes note of the speed that the filters the node was just given play the track at
      * @inner

@@ -557,6 +557,10 @@ export default class Node {
         this.ws?.removeAllListeners();
         this.ws = null;
 
+        for (const player of this.lavashark.players.values()) {
+            if (player.node === this) player.holdPosition();
+        }
+
         if (wasClean || this.isDisconnecting) {
             this.lavashark.emit('nodeDisconnect', this, code, reason);
             return;

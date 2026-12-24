@@ -77,6 +77,8 @@ export default class Player {
     public moving: boolean;
 
     private positionTimestamp: number;
+    /** Whether the position stands still until the node reports it again */
+    private positionHeld: boolean;
     /** How fast the node goes through the track, which a timescale filter changes */
     private playbackRate: number;
     /** A place in the track and the position the node counts there; it counts the time it has played */
@@ -142,6 +144,7 @@ export default class Player {
 
         this.position = 0;
         this.positionTimestamp = 0;
+        this.positionHeld = false;
         this.playbackRate = 1;
         this.anchor = { track: 0, node: 0 };
         this.currentVolume = DEFAULT_VOLUME;
@@ -174,9 +177,9 @@ export default class Player {
      * Gets the position in the track now, counting the time since `position` was taken
      */
     get exactPosition(): number {
-        if (this.paused || !this.playing) return this.position;
+        if (this.paused || !this.playing || this.positionHeld) return this.position;
 
-        const position = this.position + (Date.now() - this.positionTimestamp) * this.playbackRate;
+        const position = Math.round(this.position + (Date.now() - this.positionTimestamp) * this.playbackRate);
 
         // A live stream has no end to stop at
         return this.current?.isStream ? position : Math.min(this.current?.duration.value ?? 0, position);
@@ -377,7 +380,7 @@ export default class Player {
                 update.track = { encoded: track.encoded };
                 if (this.endTime !== undefined) update.endTime = this.endTime;
                 // A track that never started has no position, and a live stream none to return to
-                update.position = this.playing && !track.isStream ? this.position : 0;
+                update.position = this.playing && !track.isStream ? this.exactPosition : 0;
 
                 if (this.paused) update.paused = true;
 
@@ -804,14 +807,26 @@ export default class Player {
     }
 
     private setPosition(position: number): void {
-        this.position = position;
+        // The node takes whole milliseconds only
+        this.position = Math.round(position);
         this.positionTimestamp = Date.now();
+        this.positionHeld = false;
     }
 
     /** The node starts to play at `position` of the track, and counts from there */
     private startPosition(position: number): void {
         this.anchor = { track: position, node: position };
         this.setPosition(position);
+    }
+
+    /**
+     * Stops counting the position, for a node that can no longer be heard from: what it played last is
+     * not known, and the time until the player is restored must not be skipped
+     * @inner
+     */
+    public holdPosition(): void {
+        this.setPosition(this.exactPosition);
+        this.positionHeld = true;
     }
 
     /**
