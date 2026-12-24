@@ -64,7 +64,7 @@ export type OutgoingDiscordPayload = {
     op: number;
     d: Record<string, unknown>;
 };
-export type SEARCH_SOURCE = 'youtube' | 'youtubemusic' | 'soundcloud';
+export type SEARCH_SOURCE = 'youtube' | 'youtubemusic';
 export type UNRESOLVED_SOURCES = 'APPLE_MUSIC' | 'DEEZER' | 'SPOTIFY';
 /**
  * Credentials for the official Spotify Web API. Spotify links work without them: leave the `spotify` option

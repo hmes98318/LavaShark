@@ -29,8 +29,7 @@ const NODE_CHECK_INTERVAL = 5 * 60 * 1000;
 /** The Lavalink search prefix of each search source */
 const SEARCH_PREFIXES: Record<SEARCH_SOURCE, string> = {
     youtube: 'ytsearch:',
-    youtubemusic: 'ytmsearch:',
-    soundcloud: 'scsearch:'
+    youtubemusic: 'ytmsearch:'
 };
 
 /**
@@ -322,7 +321,7 @@ export default class LavaShark extends EventEmitter {
     /**
      * Search by song name or use music URL
      * @param {string} query - Words to search for, a URL, or an identifier with a search prefix such as `spsearch:`
-     * @param {('youtube' | 'youtubemusic' | 'soundcloud')} [source=youtube] - Where words are searched
+     * @param {('youtube' | 'youtubemusic')} [source=youtube] - Where words are searched
      * @returns {Promise<SearchResult>}
      */
     public async search(query: string, source: SEARCH_SOURCE = this.defaultSearchSource): Promise<SearchResult> {

@@ -123,7 +123,7 @@ ___
 
 ### SEARCH_SOURCE
 
-Ƭ **SEARCH_SOURCE**: ``"youtube"`` \| ``"youtubemusic"`` \| ``"soundcloud"``
+Ƭ **SEARCH_SOURCE**: ``"youtube"`` \| ``"youtubemusic"``
 
 #### Defined in
 

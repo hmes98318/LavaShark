@@ -74,7 +74,7 @@ export type OutgoingDiscordPayload = {
     d: Record<string, unknown>;
 };
 
-export type SEARCH_SOURCE = 'youtube' | 'youtubemusic' | 'soundcloud';
+export type SEARCH_SOURCE = 'youtube' | 'youtubemusic';
 
 export type UNRESOLVED_SOURCES = 'APPLE_MUSIC' | 'DEEZER' | 'SPOTIFY';
 
