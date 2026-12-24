@@ -690,29 +690,32 @@ export default class Spotify extends AbstractExternalSource {
     private async makeRequest<T>(endpoint: string): Promise<T | SpotifyError> {
         if (!this.token || this.renewDate === 0 || Date.now() > this.renewDate) await this.renewToken();
 
-        const res = await request(`https://api.spotify.com/v1/${endpoint}`, {
+        const response = await request(`https://api.spotify.com/v1/${endpoint}`, {
             signal: AbortSignal.timeout(REQUEST_TIMEOUT),
             headers: {
                 Authorization: this.token as string,
                 Referer: "https://open.spotify.com/",
                 Origin: "https://open.spotify.com",
             }
-        }).then(r => r.body.json()) as any;
+        });
+        const body = await response.body.text();
 
-        if (res.error) {
-            return new SpotifyError(res.error.message);
+        if (response.statusCode >= 400) {
+            // Not every refusal is JSON: an app whose owner has no Premium gets a plain sentence
+            const reason = body.startsWith('{') ? (JSON.parse(body) as { error?: { message?: string } }).error?.message : body;
+
+            return new SpotifyError(`HTTP ${response.statusCode}: ${reason ?? ''}`);
         }
 
-        return res as T;
+        return JSON.parse(body) as T;
     }
 
     private async renewToken() {
+        // The official API refuses an anonymous token, so credentials have nothing to fall back to
+        if (this.auth) return this.getToken();
+
         try {
-            if (this.auth) {
-                await this.getToken();
-            } else {
-                await this.getAnonymousToken();
-            }
+            await this.getAnonymousToken();
         } catch (error) {
             // Try fallback method
             this.lavashark.emit('debug', `[Spotify] Error getting Spotify anonymous token: ${error}`);
@@ -1037,18 +1040,25 @@ export default class Spotify extends AbstractExternalSource {
     }
 
     private async getToken() {
-        const {
-            token_type,
-            access_token,
-            expires_in
-        } = await request('https://accounts.spotify.com/api/token?grant_type=client_credentials', {
+        const response = await request('https://accounts.spotify.com/api/token?grant_type=client_credentials', {
             signal: AbortSignal.timeout(REQUEST_TIMEOUT),
             method: 'POST',
             headers: {
                 Authorization: `Basic ${this.auth}`,
                 'Content-Type': 'application/x-www-form-urlencoded'
             }
-        }).then(r => r.body.json() as Promise<IRenewResponse>);
+        });
+        const {
+            token_type,
+            access_token,
+            expires_in,
+            error
+        } = await response.body.json() as IRenewResponse & { error?: string };
+
+        // Nothing is kept of a refused request, so the next lookup asks again
+        if (!access_token) {
+            throw new Error(`Spotify gave no token for the client credentials: HTTP ${response.statusCode} ${error ?? ''}`);
+        }
 
         this.token = `${token_type} ${access_token}`;
         this.renewDate = Date.now() + expires_in * 1000 - 5000;

@@ -52,6 +52,56 @@ test('an artist without top tracks gives an empty playlist', async () => {
     assert.deepEqual(result.tracks, []);
 });
 
+/** Lets a mock answer the token and the Web API requests of a source with credentials. */
+function mockCredentialApi(tokenReplies: Array<{ statusCode: number; data: object }>): { sent: string[] } {
+    const agent = new MockAgent();
+    agent.disableNetConnect();
+    setGlobalDispatcher(agent);
+    const sent: string[] = [];
+
+    for (const reply of tokenReplies) {
+        agent.get('https://accounts.spotify.com')
+            .intercept({ path: '/api/token?grant_type=client_credentials', method: 'POST' })
+            .reply(reply.statusCode, reply.data);
+    }
+    agent.get('https://api.spotify.com').intercept({ path: '/v1/tracks/id' }).reply((options) => {
+        sent.push((options.headers as Record<string, string>).Authorization);
+
+        return { statusCode: 200, data: (entry('title') as { track: object }).track };
+    });
+
+    return { sent };
+}
+
+test('a token request that failed is made again', async () => {
+    const { sent } = mockCredentialApi([
+        { statusCode: 503, data: { error: 'server_error' } },
+        { statusCode: 200, data: { token_type: 'Bearer', access_token: 'good', expires_in: 3600 } }
+    ]);
+    const source = new Spotify(lavashark, 'client', 'secret');
+
+    await assert.rejects(source.getTrack('id'), /HTTP 503 server_error/);
+    const result = await source.getTrack('id');
+
+    assert.equal(result.loadType, 'track');
+    assert.deepEqual(sent, ['Bearer good']);
+});
+
+test('a refusal that is not JSON is told as it is', async () => {
+    const agent = new MockAgent();
+    agent.disableNetConnect();
+    setGlobalDispatcher(agent);
+    agent.get('https://api.spotify.com').intercept({ path: '/v1/tracks/id' })
+        .reply(403, 'Active premium subscription required');
+    const source = new Spotify(lavashark, 'client', 'secret');
+    Object.assign(source, { token: 'Bearer token', renewDate: Date.now() + 60_000 });
+
+    const result = await source.getTrack('id');
+
+    assert.equal(result.loadType, 'error');
+    assert.equal(result.exception?.message, 'SpotifyError: HTTP 403: Active premium subscription required');
+});
+
 const OLD_HASH = 'a'.repeat(64);
 const NEW_HASH = 'b'.repeat(64);
 const TRACK = { name: 'title', uri: 'spotify:track:id', duration: { totalMilliseconds: 1000 } };
