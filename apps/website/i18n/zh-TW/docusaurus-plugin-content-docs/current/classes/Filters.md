@@ -2,10 +2,7 @@
 
 管理 Player 的音訊 filters。
 
-Lavalink 每次更新都會取代先前套用的所有 filters，因此這個類別保存完整的 filter 狀態。
-設定單一 filter 的 `set*` 方法只會變更本地狀態，並且可以鏈式呼叫。
-呼叫 [`Filters.apply`](Filters.md#apply) 將狀態傳送到節點。[`Filters.set`](Filters.md#set) 與 [`Filters.clear`](Filters.md#clear) 會取代
-整個狀態並立即傳送。
+Lavalink 每次更新都會取代先前套用的所有 filters，因此這個類別保存完整的 filter 狀態。設定單一 filter 的 `set*` 方法只會變更本地狀態，並且可以鏈式呼叫。呼叫 [`Filters.apply`](Filters.md#apply) 將狀態傳送到節點。[`Filters.set`](Filters.md#set) 與 [`Filters.clear`](Filters.md#clear) 會取代整個狀態並立即傳送。
 
 **`Example`**
 
@@ -27,6 +24,7 @@ await player.filters
 - [active](Filters.md#active)
 - [enabled](Filters.md#enabled)
 - [payload](Filters.md#payload)
+- [playbackRate](Filters.md#playbackrate)
 
 ### Methods
 
@@ -65,7 +63,7 @@ await player.filters
 
 #### Defined in
 
-[lib/Filters.ts:68](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L68)
+[lib/Filters.ts:68](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L68)
 
 ## Accessors
 
@@ -81,7 +79,7 @@ await player.filters
 
 #### Defined in
 
-[lib/Filters.ts:80](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L80)
+[lib/Filters.ts:80](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L80)
 
 ___
 
@@ -97,7 +95,7 @@ ___
 
 #### Defined in
 
-[lib/Filters.ts:75](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L75)
+[lib/Filters.ts:75](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L75)
 
 ___
 
@@ -113,7 +111,23 @@ ___
 
 #### Defined in
 
-[lib/Filters.ts:92](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L92)
+[lib/Filters.ts:92](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L92)
+
+___
+
+### playbackRate
+
+• `get` **playbackRate**(): `number`
+
+這組 filters 播放歌曲的速度倍率：沒有 timescale filter 時為 `1`
+
+#### Returns
+
+`number`
+
+#### Defined in
+
+[lib/Filters.ts:315](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L315)
 
 ## Methods
 
@@ -121,8 +135,7 @@ ___
 
 ▸ **apply**(): `Promise`\<`void`\>
 
-將 filters 傳送到節點。節點會以此取代先前套用的所有 filters。
-當 Player 沒有節點時不執行任何操作。
+將 filters 傳送到節點。節點會以此取代先前套用的所有 filters。當 Player 沒有節點時不執行任何操作。
 
 #### Returns
 
@@ -134,7 +147,7 @@ ___
 
 #### Defined in
 
-[lib/Filters.ts:362](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L362)
+[lib/Filters.ts:369](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L369)
 
 ___
 
@@ -150,7 +163,7 @@ ___
 
 #### Defined in
 
-[lib/Filters.ts:350](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L350)
+[lib/Filters.ts:357](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L357)
 
 ___
 
@@ -176,7 +189,7 @@ ___
 
 #### Defined in
 
-[lib/Filters.ts:319](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L319)
+[lib/Filters.ts:326](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L326)
 
 ___
 
@@ -200,7 +213,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:109](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L109)
+[lib/Filters.ts:109](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L109)
 
 ___
 
@@ -224,7 +237,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:126](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L126)
+[lib/Filters.ts:126](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L126)
 
 ___
 
@@ -248,7 +261,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:135](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L135)
+[lib/Filters.ts:135](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L135)
 
 ___
 
@@ -272,7 +285,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:162](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L162)
+[lib/Filters.ts:162](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L162)
 
 ___
 
@@ -296,7 +309,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:287](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L287)
+[lib/Filters.ts:287](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L287)
 
 ___
 
@@ -320,7 +333,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:298](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L298)
+[lib/Filters.ts:298](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L298)
 
 ___
 
@@ -328,8 +341,7 @@ ___
 
 ▸ **setLavaDSPXLowPass**(`options`): `this`
 
-設置 LavaDSPX-Plugin 的 low-pass filter。
-它與內建的 [`Filters.setLowPass`](Filters.md#setlowpass) 是不同的 filter。
+設置 LavaDSPX-Plugin 的 low-pass filter。它與內建的 [`Filters.setLowPass`](Filters.md#setlowpass) 是不同的 filter。
 
 #### Parameters
 
@@ -345,7 +357,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:310](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L310)
+[lib/Filters.ts:310](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L310)
 
 ___
 
@@ -369,7 +381,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:276](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L276)
+[lib/Filters.ts:276](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L276)
 
 ___
 
@@ -393,7 +405,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:172](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L172)
+[lib/Filters.ts:172](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L172)
 
 ___
 
@@ -401,8 +413,7 @@ ___
 
 ▸ **setPluginFilter**(`name`, `options`): `this`
 
-設置由 Lavalink 插件提供的 filter。
-選項的結構由插件定義，沒有任何已安裝插件註冊的名稱會被節點忽略。
+設置由 Lavalink 插件提供的 filter。選項的結構由插件定義，沒有任何已安裝插件註冊的名稱會被節點忽略。
 
 #### Parameters
 
@@ -423,7 +434,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:228](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L228)
+[lib/Filters.ts:228](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L228)
 
 ___
 
@@ -451,7 +462,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:249](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L249)
+[lib/Filters.ts:249](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L249)
 
 ___
 
@@ -475,7 +486,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:182](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L182)
+[lib/Filters.ts:182](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L182)
 
 ___
 
@@ -499,7 +510,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:194](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L194)
+[lib/Filters.ts:194](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L194)
 
 ___
 
@@ -523,7 +534,7 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:205](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L205)
+[lib/Filters.ts:205](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L205)
 
 ___
 
@@ -547,4 +558,4 @@ Filters 實例，用於鏈式呼叫
 
 #### Defined in
 
-[lib/Filters.ts:216](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L216)
+[lib/Filters.ts:216](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L216)

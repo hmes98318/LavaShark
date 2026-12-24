@@ -1,5 +1,7 @@
 # Track
 
+A track that Lavalink can play
+
 ## Table of contents
 
 ### Constructors
@@ -39,11 +41,11 @@
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `data` | [`ITrack`](../types/interfaces/Track.types.ITrack.md) | - |
+| `data` | [`ITrack`](../types/interfaces/Track.types.ITrack.md) | A track as Lavalink returns it |
 
 #### Defined in
 
-[lib/queue/Track.ts:24](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L24)
+[lib/queue/Track.ts:36](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L36)
 
 ## Properties
 
@@ -53,7 +55,7 @@
 
 #### Defined in
 
-[lib/queue/Track.ts:11](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L11)
+[lib/queue/Track.ts:13](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L13)
 
 ___
 
@@ -61,9 +63,11 @@ ___
 
 • `Readonly` **duration**: [`Timestamp`](../types/interfaces/Track.types.Timestamp.md)
 
+The length of the track; `0`, labelled `LIVE`, for a live stream
+
 #### Defined in
 
-[lib/queue/Track.ts:12](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L12)
+[lib/queue/Track.ts:15](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L15)
 
 ___
 
@@ -71,9 +75,11 @@ ___
 
 • **encoded**: `string`
 
+The base64 data that Lavalink plays the track from
+
 #### Defined in
 
-[lib/queue/Track.ts:19](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L19)
+[lib/queue/Track.ts:27](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L27)
 
 ___
 
@@ -81,9 +87,11 @@ ___
 
 • `Readonly` **identifier**: `string`
 
+The identifier of the track at its source
+
 #### Defined in
 
-[lib/queue/Track.ts:8](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L8)
+[lib/queue/Track.ts:10](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L10)
 
 ___
 
@@ -93,7 +101,7 @@ ___
 
 #### Defined in
 
-[lib/queue/Track.ts:14](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L14)
+[lib/queue/Track.ts:18](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L18)
 
 ___
 
@@ -101,9 +109,11 @@ ___
 
 • `Readonly` **isStream**: `boolean`
 
+Whether the track is a live stream
+
 #### Defined in
 
-[lib/queue/Track.ts:15](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L15)
+[lib/queue/Track.ts:20](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L20)
 
 ___
 
@@ -111,9 +121,11 @@ ___
 
 • `Optional` **metadata**: [`Metadata`](../types/LavaShark.types.md#metadata)
 
+The details of the `UnresolvedTrack` this track was resolved from
+
 #### Defined in
 
-[lib/queue/Track.ts:20](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L20)
+[lib/queue/Track.ts:29](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L29)
 
 ___
 
@@ -121,9 +133,11 @@ ___
 
 • `Optional` **position**: `number`
 
+The position the track was loaded with, in milliseconds
+
 #### Defined in
 
-[lib/queue/Track.ts:18](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L18)
+[lib/queue/Track.ts:25](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L25)
 
 ___
 
@@ -131,9 +145,11 @@ ___
 
 • **requester**: `User` \| ``null``
 
+Who asked for the track, set by `Player.addTracks`
+
 #### Defined in
 
-[lib/queue/Track.ts:17](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L17)
+[lib/queue/Track.ts:23](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L23)
 
 ___
 
@@ -141,9 +157,11 @@ ___
 
 • `Readonly` **source**: `string`
 
+The source manager of Lavalink that loaded the track
+
 #### Defined in
 
-[lib/queue/Track.ts:13](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L13)
+[lib/queue/Track.ts:17](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L17)
 
 ___
 
@@ -153,7 +171,7 @@ ___
 
 #### Defined in
 
-[lib/queue/Track.ts:10](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L10)
+[lib/queue/Track.ts:12](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L12)
 
 ___
 
@@ -163,7 +181,7 @@ ___
 
 #### Defined in
 
-[lib/queue/Track.ts:9](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L9)
+[lib/queue/Track.ts:11](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L11)
 
 ## Accessors
 
@@ -171,19 +189,23 @@ ___
 
 • `get` **thumbnail**(): `string` \| ``null``
 
+The artwork of the track, or `null` when its source has none
+
 #### Returns
 
 `string` \| ``null``
 
 #### Defined in
 
-[lib/queue/Track.ts:42](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L42)
+[lib/queue/Track.ts:55](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L55)
 
 ## Methods
 
 ### setRequester
 
 ▸ **setRequester**(`requester`): `void`
+
+Sets who asked for the track
 
 #### Parameters
 
@@ -197,4 +219,4 @@ ___
 
 #### Defined in
 
-[lib/queue/Track.ts:52](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Track.ts#L52)
+[lib/queue/Track.ts:66](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Track.ts#L66)

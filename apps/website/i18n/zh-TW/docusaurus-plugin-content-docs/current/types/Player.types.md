@@ -27,7 +27,7 @@
 
 #### Defined in
 
-[@types/Player.types.ts:6](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Player.types.ts#L6)
+[@types/Player.types.ts:6](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Player.types.ts#L6)
 
 ___
 
@@ -41,12 +41,12 @@ ___
 | :------ | :------ |
 | `endTime?` | `number` |
 | `noReplace?` | `boolean` |
-| `pause?` | `boolean` |
+| `paused?` | `boolean` |
 | `startTime?` | `number` |
 
 #### Defined in
 
-[@types/Player.types.ts:26](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Player.types.ts#L26)
+[@types/Player.types.ts:26](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Player.types.ts#L26)
 
 ___
 
@@ -63,4 +63,4 @@ ___
 
 #### Defined in
 
-[@types/Player.types.ts:21](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Player.types.ts#L21)
+[@types/Player.types.ts:21](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Player.types.ts#L21)

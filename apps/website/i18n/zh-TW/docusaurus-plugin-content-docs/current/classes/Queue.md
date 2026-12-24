@@ -25,6 +25,7 @@
 - [remove](Queue.md#remove)
 - [shuffle](Queue.md#shuffle)
 - [skipNTracks](Queue.md#skipntracks)
+- [swap](Queue.md#swap)
 
 ## Constructors
 
@@ -34,7 +35,7 @@
 
 #### Defined in
 
-[lib/queue/Queue.ts:8](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L8)
+[lib/queue/Queue.ts:8](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L8)
 
 ## Properties
 
@@ -44,7 +45,7 @@
 
 #### Defined in
 
-[lib/queue/Queue.ts:6](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L6)
+[lib/queue/Queue.ts:6](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L6)
 
 ## Accessors
 
@@ -60,7 +61,7 @@
 
 #### Defined in
 
-[lib/queue/Queue.ts:22](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L22)
+[lib/queue/Queue.ts:22](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L22)
 
 ___
 
@@ -76,7 +77,7 @@ ___
 
 #### Defined in
 
-[lib/queue/Queue.ts:15](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L15)
+[lib/queue/Queue.ts:15](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L15)
 
 ## Methods
 
@@ -98,7 +99,7 @@ ___
 
 #### Defined in
 
-[lib/queue/Queue.ts:30](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L30)
+[lib/queue/Queue.ts:30](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L30)
 
 ___
 
@@ -114,7 +115,7 @@ ___
 
 #### Defined in
 
-[lib/queue/Queue.ts:81](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L81)
+[lib/queue/Queue.ts:80](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L80)
 
 ___
 
@@ -135,38 +136,36 @@ ___
 
 `boolean`
 
-**`Throws`**
-
-如果索引超出範圍，則拋出錯誤。
+索引超出範圍時回傳 false。
 
 #### Defined in
 
-[lib/queue/Queue.ts:40](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L40)
+[lib/queue/Queue.ts:40](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L40)
 
 ___
 
 ### move
 
-▸ **move**(`index1`, `index2`): `boolean`
+▸ **move**(`from`, `to`): `boolean`
 
-在隊列中將歌曲從一個索引移動到另一個索引。
+把歌曲移到另一個位置，中間的歌曲依序遞補。
 
 #### Parameters
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `index1` | `number` | 歌曲當前的索引位置 |
-| `index2` | `number` | 歌曲應移動到的新索引位置 |
+| `from` | `number` | 歌曲目前的索引位置 |
+| `to` | `number` | 移動後歌曲所在的索引位置 |
 
 #### Returns
 
 `boolean`
 
-如果歌曲已成功移動，則傳回 true，否則傳回 false。
+索引超出範圍時回傳 false。
 
 #### Defined in
 
-[lib/queue/Queue.ts:137](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L137)
+[lib/queue/Queue.ts:120](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L120)
 
 ___
 
@@ -184,7 +183,7 @@ ___
 
 #### Defined in
 
-[lib/queue/Queue.ts:53](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L53)
+[lib/queue/Queue.ts:53](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L53)
 
 ___
 
@@ -202,7 +201,7 @@ ___
 
 #### Defined in
 
-[lib/queue/Queue.ts:89](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L89)
+[lib/queue/Queue.ts:88](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L88)
 
 ▸ **remove**(`index`): `boolean`
 
@@ -222,7 +221,7 @@ ___
 
 #### Defined in
 
-[lib/queue/Queue.ts:95](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L95)
+[lib/queue/Queue.ts:94](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L94)
 
 ▸ **remove**(`start`, `end`): `boolean`
 
@@ -233,7 +232,7 @@ ___
 | Name | Type | Description |
 | :------ | :------ | :------ |
 | `start` | `number` | 範圍的開始索引 |
-| `end` | `number` | 範圍的結束索引 |
+| `end` | `number` | 範圍的結束索引，該首也會移除 |
 
 #### Returns
 
@@ -243,7 +242,7 @@ ___
 
 #### Defined in
 
-[lib/queue/Queue.ts:102](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L102)
+[lib/queue/Queue.ts:101](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L101)
 
 ___
 
@@ -259,7 +258,7 @@ ___
 
 #### Defined in
 
-[lib/queue/Queue.ts:68](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L68)
+[lib/queue/Queue.ts:68](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L68)
 
 ___
 
@@ -281,4 +280,29 @@ ___
 
 #### Defined in
 
-[lib/queue/Queue.ts:61](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/queue/Queue.ts#L61)
+[lib/queue/Queue.ts:61](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L61)
+
+___
+
+### swap
+
+▸ **swap**(`index1`, `index2`): `boolean`
+
+交換兩首歌曲的位置。
+
+#### Parameters
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `index1` | `number` | 其中一首歌曲的索引 |
+| `index2` | `number` | 另一首歌曲的索引 |
+
+#### Returns
+
+`boolean`
+
+索引超出範圍時回傳 false。
+
+#### Defined in
+
+[lib/queue/Queue.ts:134](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/queue/Queue.ts#L134)

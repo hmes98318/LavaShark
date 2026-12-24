@@ -1,0 +1,242 @@
+# @types/Filter
+
+## Table of contents
+
+### Type Aliases
+
+- [ChannelMixOptions](Filter.types.md#channelmixoptions)
+- [DistortionOptions](Filter.types.md#distortionoptions)
+- [EqualizerBand](Filter.types.md#equalizerband)
+- [FilterOptions](Filter.types.md#filteroptions)
+- [FilterPayload](Filter.types.md#filterpayload)
+- [KaraokeOptions](Filter.types.md#karaokeoptions)
+- [LowPassOptions](Filter.types.md#lowpassoptions)
+- [PluginFilterOptions](Filter.types.md#pluginfilteroptions)
+- [PluginFiltersOptions](Filter.types.md#pluginfiltersoptions)
+- [RotationOptions](Filter.types.md#rotationoptions)
+- [TimescaleOptions](Filter.types.md#timescaleoptions)
+- [TremoloOptions](Filter.types.md#tremolooptions)
+- [VibratoOptions](Filter.types.md#vibratooptions)
+
+## Type Aliases
+
+### ChannelMixOptions
+
+Ƭ **ChannelMixOptions**: `Object`
+
+#### Type declaration
+
+| Name | Type |
+| :------ | :------ |
+| `leftToLeft?` | `number` |
+| `leftToRight?` | `number` |
+| `rightToLeft?` | `number` |
+| `rightToRight?` | `number` |
+
+#### Defined in
+
+[@types/Filter.types.ts:1](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L1)
+
+___
+
+### DistortionOptions
+
+Ƭ **DistortionOptions**: `Object`
+
+#### Type declaration
+
+| Name | Type |
+| :------ | :------ |
+| `cosOffset?` | `number` |
+| `cosScale?` | `number` |
+| `offset?` | `number` |
+| `scale?` | `number` |
+| `sinOffset?` | `number` |
+| `sinScale?` | `number` |
+| `tanOffset?` | `number` |
+| `tanScale?` | `number` |
+
+#### Defined in
+
+[@types/Filter.types.ts:8](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L8)
+
+___
+
+### EqualizerBand
+
+Ƭ **EqualizerBand**: `Object`
+
+#### Type declaration
+
+| Name | Type |
+| :------ | :------ |
+| `band` | `number` |
+| `gain` | `number` |
+
+#### Defined in
+
+[@types/Filter.types.ts:75](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L75)
+
+___
+
+### FilterOptions
+
+Ƭ **FilterOptions**: `Object`
+
+#### Type declaration
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `channelMix?` | [`ChannelMixOptions`](Filter.types.md#channelmixoptions) | - |
+| `distortion?` | [`DistortionOptions`](Filter.types.md#distortionoptions) | - |
+| `equalizer?` | `number`[] | 15 個頻段 [0-14] 25 Hz、40 Hz、63 Hz、100 Hz、160 Hz、250 Hz、400 Hz、630 Hz、1 kHz、1.6 kHz、2.5 kHz、4 kHz、6.3 kHz、10 kHz、16 kHz |
+| `karaoke?` | [`KaraokeOptions`](Filter.types.md#karaokeoptions) | - |
+| `lowPass?` | [`LowPassOptions`](Filter.types.md#lowpassoptions) | - |
+| `pluginFilters?` | [`PluginFiltersOptions`](Filter.types.md#pluginfiltersoptions) | - |
+| `rotation?` | [`RotationOptions`](Filter.types.md#rotationoptions) | - |
+| `timescale?` | [`TimescaleOptions`](Filter.types.md#timescaleoptions) | - |
+| `tremolo?` | [`TremoloOptions`](Filter.types.md#tremolooptions) | - |
+| `vibrato?` | [`VibratoOptions`](Filter.types.md#vibratooptions) | - |
+
+#### Defined in
+
+[@types/Filter.types.ts:56](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L56)
+
+___
+
+### FilterPayload
+
+Ƭ **FilterPayload**: `Omit`\<[`FilterOptions`](Filter.types.md#filteroptions), ``"equalizer"``\> & \{ `equalizer?`: [`EqualizerBand`](Filter.types.md#equalizerband)[] \}
+
+在播放器更新中傳送到 Lavalink 的 filters 物件。
+
+#### Defined in
+
+[@types/Filter.types.ts:81](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L81)
+
+___
+
+### KaraokeOptions
+
+Ƭ **KaraokeOptions**: `Object`
+
+#### Type declaration
+
+| Name | Type |
+| :------ | :------ |
+| `filterBand?` | `number` |
+| `filterWidth?` | `number` |
+| `level?` | `number` |
+| `monoLevel?` | `number` |
+
+#### Defined in
+
+[@types/Filter.types.ts:19](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L19)
+
+___
+
+### LowPassOptions
+
+Ƭ **LowPassOptions**: `Object`
+
+#### Type declaration
+
+| Name | Type |
+| :------ | :------ |
+| `smoothing?` | `number` |
+
+#### Defined in
+
+[@types/Filter.types.ts:26](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L26)
+
+___
+
+### PluginFilterOptions
+
+Ƭ **PluginFilterOptions**: `Record`\<`string`, `unknown`\>
+
+由 Lavalink 插件提供的單一 filter 設定。其結構由插件定義。
+
+#### Defined in
+
+[@types/Filter.types.ts:51](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L51)
+
+___
+
+### PluginFiltersOptions
+
+Ƭ **PluginFiltersOptions**: `Record`\<`string`, [`PluginFilterOptions`](Filter.types.md#pluginfilteroptions)\>
+
+由 Lavalink 插件提供的 filters，以各插件註冊的名稱為鍵。
+
+#### Defined in
+
+[@types/Filter.types.ts:54](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L54)
+
+___
+
+### RotationOptions
+
+Ƭ **RotationOptions**: `Object`
+
+#### Type declaration
+
+| Name | Type |
+| :------ | :------ |
+| `rotationHz?` | `number` |
+
+#### Defined in
+
+[@types/Filter.types.ts:30](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L30)
+
+___
+
+### TimescaleOptions
+
+Ƭ **TimescaleOptions**: `Object`
+
+#### Type declaration
+
+| Name | Type |
+| :------ | :------ |
+| `pitch?` | `number` |
+| `rate?` | `number` |
+| `speed?` | `number` |
+
+#### Defined in
+
+[@types/Filter.types.ts:34](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L34)
+
+___
+
+### TremoloOptions
+
+Ƭ **TremoloOptions**: `Object`
+
+#### Type declaration
+
+| Name | Type |
+| :------ | :------ |
+| `depth?` | `number` |
+| `frequency?` | `number` |
+
+#### Defined in
+
+[@types/Filter.types.ts:40](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L40)
+
+___
+
+### VibratoOptions
+
+Ƭ **VibratoOptions**: `Object`
+
+#### Type declaration
+
+| Name | Type |
+| :------ | :------ |
+| `depth?` | `number` |
+| `frequency?` | `number` |
+
+#### Defined in
+
+[@types/Filter.types.ts:45](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Filter.types.ts#L45)

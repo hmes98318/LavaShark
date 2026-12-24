@@ -32,8 +32,8 @@
 - [reconnect](Node.md#reconnect)
 - [unmarkAllFailedAddress](Node.md#unmarkallfailedaddress)
 - [unmarkFailedAddress](Node.md#unmarkfailedaddress)
+- [updateNodeSession](Node.md#updatenodesession)
 - [updateStats](Node.md#updatestats)
-- [updatseNodeSession](Node.md#updatsenodesession)
 - [checkOptions](Node.md#checkoptions)
 
 ## Constructors
@@ -53,7 +53,7 @@
 
 #### Defined in
 
-[lib/Node.ts:117](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L117)
+[lib/Node.ts:130](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L130)
 
 ## Properties
 
@@ -61,9 +61,11 @@
 
 • `Readonly` **options**: [`NodeOptions`](../types/Node.types.md#nodeoptions)
 
+建立節點時使用的選項，預設值已填入
+
 #### Defined in
 
-[lib/Node.ts:38](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L38)
+[lib/Node.ts:45](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L45)
 
 ___
 
@@ -71,9 +73,11 @@ ___
 
 • **rest**: `RESTController`
 
+節點的 REST API
+
 #### Defined in
 
-[lib/Node.ts:40](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L40)
+[lib/Node.ts:48](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L48)
 
 ___
 
@@ -81,9 +85,11 @@ ___
 
 • **retryAttempts**: `number`
 
+自節點上次連線成功後嘗試連線的次數
+
 #### Defined in
 
-[lib/Node.ts:41](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L41)
+[lib/Node.ts:50](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L50)
 
 ___
 
@@ -91,9 +97,11 @@ ___
 
 • **state**: [`NodeState`](../types/enums/enums.NodeState.md)
 
+WebSocket 連線的狀態
+
 #### Defined in
 
-[lib/Node.ts:43](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L43)
+[lib/Node.ts:53](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L53)
 
 ___
 
@@ -101,9 +109,11 @@ ___
 
 • **stats**: [`NodeStats`](../types/Node.types.md#nodestats)
 
+節點最近一次傳來的統計訊息
+
 #### Defined in
 
-[lib/Node.ts:44](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L44)
+[lib/Node.ts:55](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L55)
 
 ___
 
@@ -111,9 +121,11 @@ ___
 
 • `Optional` **version**: `string`
 
+Lavalink 版本，由 `getVersion()` 設定
+
 #### Defined in
 
-[lib/Node.ts:37](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L37)
+[lib/Node.ts:43](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L43)
 
 ## Accessors
 
@@ -121,13 +133,15 @@ ___
 
 • `get` **identifier**(): `string`
 
+節點的 `id`，沒有設定時為 hostname
+
 #### Returns
 
 `string`
 
 #### Defined in
 
-[lib/Node.ts:157](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L157)
+[lib/Node.ts:172](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L172)
 
 ___
 
@@ -135,13 +149,15 @@ ___
 
 • `get` **totalPenalties**(): `number`
 
+節點的負載，越低越好；未連線時為 `Infinity`
+
 #### Returns
 
 `number`
 
 #### Defined in
 
-[lib/Node.ts:161](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L161)
+[lib/Node.ts:177](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L177)
 
 ## Methods
 
@@ -157,7 +173,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:199](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L199)
+[lib/Node.ts:216](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L216)
 
 ___
 
@@ -165,7 +181,7 @@ ___
 
 ▸ **disconnect**(`full?`): `void`
 
-與節點斷開連接
+與節點斷開連接，且不再自動重連
 
 #### Parameters
 
@@ -179,7 +195,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:231](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L231)
+[lib/Node.ts:254](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L254)
 
 ___
 
@@ -195,7 +211,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:288](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L288)
+[lib/Node.ts:322](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L322)
 
 ___
 
@@ -203,23 +219,23 @@ ___
 
 ▸ **getPing**(`timeout?`): `Promise`\<`number`\>
 
-獲取節點的 ping 值
+獲取節點的 ping 值。沒有及時回應的節點仍維持連線，失效的連線由 WebSocket 的 heartbeat 中斷。
 
 #### Parameters
 
 | Name | Type | Default value | Description |
 | :------ | :------ | :------ | :------ |
-| `timeout?` | `number` | `1500` | 超時值，以毫秒為單位 |
+| `timeout?` | `number` | `PING_TIMEOUT` | 超時值，以毫秒為單位 |
 
 #### Returns
 
 `Promise`\<`number`\>
 
-- 節點的延遲，以毫秒為單位
+- 節點的延遲，以毫秒為單位；沒有回應時為 -1
 
 #### Defined in
 
-[lib/Node.ts:308](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L308)
+[lib/Node.ts:343](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L343)
 
 ___
 
@@ -235,15 +251,21 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:335](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L335)
+[lib/Node.ts:360](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L360)
 
 ___
 
 ### getStats
 
-▸ **getStats**(): `Promise`\<[`NodeStats`](../types/Node.types.md#nodestats)\>
+▸ **getStats**(`timeout?`): `Promise`\<[`NodeStats`](../types/Node.types.md#nodestats)\>
 
 獲取 Lavalink 節點統計訊息
+
+#### Parameters
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `timeout?` | `number` | 超時值，以毫秒為單位 |
 
 #### Returns
 
@@ -251,7 +273,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:297](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L297)
+[lib/Node.ts:331](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L331)
 
 ___
 
@@ -267,23 +289,25 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:278](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L278)
+[lib/Node.ts:312](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L312)
 
 ___
 
 ### reconnect
 
-▸ **reconnect**(): `Promise`\<`void`\>
+▸ **reconnect**(): `Promise`\<`boolean`\>
 
 重新連接節點
 
 #### Returns
 
-`Promise`\<`void`\>
+`Promise`\<`boolean`\>
+
+之後節點是否已連線
 
 #### Defined in
 
-[lib/Node.ts:239](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L239)
+[lib/Node.ts:266](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L266)
 
 ___
 
@@ -299,7 +323,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:350](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L350)
+[lib/Node.ts:375](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L375)
 
 ___
 
@@ -321,7 +345,25 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:343](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L343)
+[lib/Node.ts:368](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L368)
+
+___
+
+### updateNodeSession
+
+▸ **updateNodeSession**(): `Promise`\<`boolean`\>
+
+讓 Lavalink 在斷線後保留 session 和其中的 Player `resumeTimeout` 秒
+
+#### Returns
+
+`Promise`\<`boolean`\>
+
+Lavalink 是否接受
+
+#### Defined in
+
+[lib/Node.ts:279](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L279)
 
 ___
 
@@ -335,7 +377,7 @@ ___
 
 | Name | Type | Default value | Description |
 | :------ | :------ | :------ | :------ |
-| `timeout?` | `number` | `1500` | - |
+| `timeout?` | `number` | `PING_TIMEOUT` | 超時值，以毫秒為單位 |
 
 #### Returns
 
@@ -343,23 +385,7 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:357](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L357)
-
-___
-
-### updatseNodeSession
-
-▸ **updatseNodeSession**(): `Promise`\<`boolean`\>
-
-更新節點 session
-
-#### Returns
-
-`Promise`\<`boolean`\>
-
-#### Defined in
-
-[lib/Node.ts:249](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L249)
+[lib/Node.ts:383](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L383)
 
 ___
 
@@ -379,4 +405,4 @@ ___
 
 #### Defined in
 
-[lib/Node.ts:55](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Node.ts#L55)
+[lib/Node.ts:69](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Node.ts#L69)

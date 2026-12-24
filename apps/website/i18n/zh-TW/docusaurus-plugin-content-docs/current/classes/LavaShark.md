@@ -29,7 +29,9 @@
 - [nodesPing](LavaShark.md#nodesping)
 - [on](LavaShark.md#on)
 - [once](LavaShark.md#once)
+- [reportFailure](LavaShark.md#reportfailure)
 - [search](LavaShark.md#search)
+- [shutdown](LavaShark.md#shutdown)
 - [start](LavaShark.md#start)
 - [stopCheckNodeState](LavaShark.md#stopchecknodestate)
 - [checkOptions](LavaShark.md#checkoptions)
@@ -54,7 +56,7 @@
 
 #### Defined in
 
-[lib/LavaShark.ts:109](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L109)
+[lib/LavaShark.ts:128](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L128)
 
 ## Properties
 
@@ -64,7 +66,7 @@
 
 #### Defined in
 
-[lib/LavaShark.ts:28](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L28)
+[lib/LavaShark.ts:39](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L39)
 
 ___
 
@@ -74,7 +76,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:29](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L29)
+[lib/LavaShark.ts:40](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L40)
 
 ___
 
@@ -84,7 +86,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:30](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L30)
+[lib/LavaShark.ts:41](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L41)
 
 ___
 
@@ -102,7 +104,7 @@ sendWS: (guildId, payload) => {
 
 #### Defined in
 
-[lib/LavaShark.ts:51](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L51)
+[lib/LavaShark.ts:63](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L63)
 
 ___
 
@@ -112,7 +114,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:37](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L37)
+[lib/LavaShark.ts:49](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L49)
 
 ___
 
@@ -122,7 +124,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:38](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L38)
+[lib/LavaShark.ts:50](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L50)
 
 ## Methods
 
@@ -136,7 +138,7 @@ ___
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `extSource` | `AbstractExternalSource` | 外部來源 |
+| `extSource` | [`AbstractExternalSource`](AbstractExternalSource.md) | 外部來源 |
 
 #### Returns
 
@@ -144,7 +146,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:198](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L198)
+[lib/LavaShark.ts:213](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L213)
 
 ___
 
@@ -152,15 +154,19 @@ ___
 
 ▸ **bestNode**(): `Promise`\<[`Node`](Node.md)\>
 
-取得最佳可用節點
+取得最佳可用節點：已連線、有回應且負載最低的節點。只要該節點維持連線，這個選擇會保留 30 秒。
 
 #### Returns
 
 `Promise`\<[`Node`](Node.md)\>
 
+**`Throws`**
+
+沒有已連線的節點時
+
 #### Defined in
 
-[lib/LavaShark.ts:163](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L163)
+[lib/LavaShark.ts:176](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L176)
 
 ___
 
@@ -182,7 +188,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:283](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L283)
+[lib/LavaShark.ts:292](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L292)
 
 ___
 
@@ -204,7 +210,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:211](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L211)
+[lib/LavaShark.ts:226](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L226)
 
 ___
 
@@ -226,7 +232,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:223](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L223)
+[lib/LavaShark.ts:237](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L237)
 
 ___
 
@@ -257,7 +263,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:146](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L146)
+[lib/LavaShark.ts:157](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L157)
 
 ___
 
@@ -279,7 +285,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:301](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L301)
+[lib/LavaShark.ts:310](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L310)
 
 ___
 
@@ -301,7 +307,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:404](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L404)
+[lib/LavaShark.ts:440](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L440)
 
 ___
 
@@ -313,10 +319,10 @@ ___
 
 #### Parameters
 
-| Name | Type | Default value | Description |
-| :------ | :------ | :------ | :------ |
-| `node` | [`Node`](Node.md) | - | 要 ping 的節點 |
-| `timeout?` | `number` | `1500` | 超時值，以毫秒為單位 |
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `node` | [`Node`](Node.md) | 要 ping 的節點 |
+| `timeout?` | `number` | 超時值，以毫秒為單位 |
 
 #### Returns
 
@@ -326,7 +332,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:460](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L460)
+[lib/LavaShark.ts:499](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L499)
 
 ___
 
@@ -338,9 +344,9 @@ ___
 
 #### Parameters
 
-| Name | Type | Default value | Description |
-| :------ | :------ | :------ | :------ |
-| `timeout?` | `number` | `1500` | 超時值，以毫秒為單位 |
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `timeout?` | `number` | 超時值，以毫秒為單位 |
 
 #### Returns
 
@@ -350,7 +356,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:473](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L473)
+[lib/LavaShark.ts:512](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L512)
 
 ___
 
@@ -381,7 +387,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:150](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L150)
+[lib/LavaShark.ts:161](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L161)
 
 ___
 
@@ -412,7 +418,31 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:154](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L154)
+[lib/LavaShark.ts:165](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L165)
+
+___
+
+### reportFailure
+
+▸ **reportFailure**(`node`, `message`, `error`): `void`
+
+回報保證不會 reject 的呼叫所發生的失敗
+
+#### Parameters
+
+| Name | Type | Description |
+| :------ | :------ | :------ |
+| `node` | [`Node`](Node.md) | - |
+| `message` | `string` | - |
+| `error` | `unknown` | - |
+
+#### Returns
+
+`void`
+
+#### Defined in
+
+[lib/LavaShark.ts:428](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L428)
 
 ___
 
@@ -426,8 +456,8 @@ ___
 
 | Name | Type | Description |
 | :------ | :------ | :------ |
-| `query` | `string` | 要搜索的內容 |
-| `source?` | [`SEARCH_SOURCE`](../types/LavaShark.types.md#search_source) | 搜尋來源 |
+| `query` | `string` | 要搜尋的關鍵字、網址，或以 `ytsearch:`、`ytmsearch:` 開頭的識別字串 |
+| `source?` | [`SEARCH_SOURCE`](../types/LavaShark.types.md#search_source) | 關鍵字的搜尋來源 |
 
 #### Returns
 
@@ -435,7 +465,25 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:322](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L322)
+[lib/LavaShark.ts:324](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L324)
+
+___
+
+### shutdown
+
+▸ **shutdown**(): `Promise`\<`void`\>
+
+結束這個 client 執行中的一切：摧毀 Player、放棄節點的 session、中斷節點連線並停止定期檢查。請在 Discord gateway 仍連線時呼叫，Player 才能離開語音頻道。`start()` 可以重新連線。
+
+#### Returns
+
+`Promise`\<`void`\>
+
+不會 reject，失敗的部分以 `error` 事件回報
+
+#### Defined in
+
+[lib/LavaShark.ts:405](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L405)
 
 ___
 
@@ -457,7 +505,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:385](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L385)
+[lib/LavaShark.ts:384](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L384)
 
 ___
 
@@ -479,7 +527,7 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:262](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L262)
+[lib/LavaShark.ts:271](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L271)
 
 ___
 
@@ -499,4 +547,4 @@ ___
 
 #### Defined in
 
-[lib/LavaShark.ts:53](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/LavaShark.ts#L53)
+[lib/LavaShark.ts:65](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/LavaShark.ts#L65)

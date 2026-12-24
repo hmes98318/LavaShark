@@ -2,10 +2,7 @@
 
 Manages the audio filters of a player.
 
-Lavalink replaces all previously applied filters with every update, so this class keeps the complete filter state.
-The `set*` methods that configure a single filter only change that local state and can be chained.
-Call [`Filters.apply`](Filters.md#apply) to send the state to the node. [`Filters.set`](Filters.md#set) and [`Filters.clear`](Filters.md#clear) replace the
-whole state and send it immediately.
+Lavalink replaces all previously applied filters with every update, so this class keeps the complete filter state. The `set*` methods that configure a single filter only change that local state and can be chained. Call [`Filters.apply`](Filters.md#apply) to send the state to the node. [`Filters.set`](Filters.md#set) and [`Filters.clear`](Filters.md#clear) replace the whole state and send it immediately.
 
 **`Example`**
 
@@ -27,6 +24,7 @@ await player.filters
 - [active](Filters.md#active)
 - [enabled](Filters.md#enabled)
 - [payload](Filters.md#payload)
+- [playbackRate](Filters.md#playbackrate)
 
 ### Methods
 
@@ -65,7 +63,7 @@ Creates an instance of filters
 
 #### Defined in
 
-[lib/Filters.ts:68](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L68)
+[lib/Filters.ts:68](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L68)
 
 ## Accessors
 
@@ -81,7 +79,7 @@ Gets a deep copy of the active filters
 
 #### Defined in
 
-[lib/Filters.ts:80](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L80)
+[lib/Filters.ts:80](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L80)
 
 ___
 
@@ -97,7 +95,7 @@ Checks if some filter is enabled
 
 #### Defined in
 
-[lib/Filters.ts:75](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L75)
+[lib/Filters.ts:75](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L75)
 
 ___
 
@@ -113,7 +111,23 @@ Gets the filters object that is sent to Lavalink
 
 #### Defined in
 
-[lib/Filters.ts:92](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L92)
+[lib/Filters.ts:92](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L92)
+
+___
+
+### playbackRate
+
+• `get` **playbackRate**(): `number`
+
+How fast these filters play through a track: `1` without a timescale filter
+
+#### Returns
+
+`number`
+
+#### Defined in
+
+[lib/Filters.ts:315](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L315)
 
 ## Methods
 
@@ -121,8 +135,7 @@ Gets the filters object that is sent to Lavalink
 
 ▸ **apply**(): `Promise`\<`void`\>
 
-Sends the filters to the node. The node replaces all previously applied filters with them.
-Does nothing while the player has no node.
+Sends the filters to the node. The node replaces all previously applied filters with them. Does nothing while the player has no node.
 
 #### Returns
 
@@ -134,7 +147,7 @@ If the node rejects the update
 
 #### Defined in
 
-[lib/Filters.ts:362](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L362)
+[lib/Filters.ts:369](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L369)
 
 ___
 
@@ -150,7 +163,7 @@ Clears all active filters and sends the change to the node
 
 #### Defined in
 
-[lib/Filters.ts:350](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L350)
+[lib/Filters.ts:357](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L357)
 
 ___
 
@@ -176,7 +189,7 @@ If a filter is unknown or invalid. Nothing is changed or sent
 
 #### Defined in
 
-[lib/Filters.ts:319](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L319)
+[lib/Filters.ts:326](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L326)
 
 ___
 
@@ -200,7 +213,7 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:109](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L109)
+[lib/Filters.ts:109](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L109)
 
 ___
 
@@ -224,7 +237,7 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:126](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L126)
+[lib/Filters.ts:126](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L126)
 
 ___
 
@@ -248,7 +261,7 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:135](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L135)
+[lib/Filters.ts:135](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L135)
 
 ___
 
@@ -272,7 +285,7 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:162](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L162)
+[lib/Filters.ts:162](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L162)
 
 ___
 
@@ -296,7 +309,7 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:287](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L287)
+[lib/Filters.ts:287](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L287)
 
 ___
 
@@ -320,7 +333,7 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:298](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L298)
+[lib/Filters.ts:298](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L298)
 
 ___
 
@@ -328,8 +341,7 @@ ___
 
 ▸ **setLavaDSPXLowPass**(`options`): `this`
 
-Sets the low-pass filter of LavaDSPX-Plugin.
-It is a different filter than the built-in [`Filters.setLowPass`](Filters.md#setlowpass).
+Sets the low-pass filter of LavaDSPX-Plugin. It is a different filter than the built-in [`Filters.setLowPass`](Filters.md#setlowpass).
 
 #### Parameters
 
@@ -345,7 +357,7 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:310](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L310)
+[lib/Filters.ts:310](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L310)
 
 ___
 
@@ -369,7 +381,7 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:276](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L276)
+[lib/Filters.ts:276](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L276)
 
 ___
 
@@ -393,7 +405,7 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:172](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L172)
+[lib/Filters.ts:172](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L172)
 
 ___
 
@@ -401,8 +413,7 @@ ___
 
 ▸ **setPluginFilter**(`name`, `options`): `this`
 
-Sets a filter that is provided by a Lavalink plugin.
-The schema of the options is defined by the plugin, and the node ignores names that no installed plugin registers.
+Sets a filter that is provided by a Lavalink plugin. The schema of the options is defined by the plugin, and the node ignores names that no installed plugin registers.
 
 #### Parameters
 
@@ -423,7 +434,7 @@ If the name is empty or the options are not an object
 
 #### Defined in
 
-[lib/Filters.ts:228](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L228)
+[lib/Filters.ts:228](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L228)
 
 ___
 
@@ -451,7 +462,7 @@ If the options or one of the filters are not an object. The previous filters are
 
 #### Defined in
 
-[lib/Filters.ts:249](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L249)
+[lib/Filters.ts:249](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L249)
 
 ___
 
@@ -475,7 +486,7 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:182](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L182)
+[lib/Filters.ts:182](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L182)
 
 ___
 
@@ -499,7 +510,7 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:194](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L194)
+[lib/Filters.ts:194](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L194)
 
 ___
 
@@ -523,7 +534,7 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:205](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L205)
+[lib/Filters.ts:205](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L205)
 
 ___
 
@@ -547,4 +558,4 @@ The filters instance, for chaining calls
 
 #### Defined in
 
-[lib/Filters.ts:216](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/lib/Filters.ts#L216)
+[lib/Filters.ts:216](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/lib/Filters.ts#L216)

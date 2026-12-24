@@ -26,7 +26,7 @@
 
 #### Defined in
 
-[@types/LavaDSPX.types.ts:27](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaDSPX.types.ts#L27)
+[@types/LavaDSPX.types.ts:27](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/LavaDSPX.types.ts#L27)
 
 ___
 
@@ -47,7 +47,7 @@ LavaDSPX-Plugin 提供的 filters，以插件註冊的名稱為鍵。
 
 #### Defined in
 
-[@types/LavaDSPX.types.ts:36](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaDSPX.types.ts#L36)
+[@types/LavaDSPX.types.ts:36](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/LavaDSPX.types.ts#L36)
 
 ___
 
@@ -66,7 +66,7 @@ ___
 
 #### Defined in
 
-[@types/LavaDSPX.types.ts:18](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaDSPX.types.ts#L18)
+[@types/LavaDSPX.types.ts:18](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/LavaDSPX.types.ts#L18)
 
 ___
 
@@ -85,4 +85,4 @@ ___
 
 #### Defined in
 
-[@types/LavaDSPX.types.ts:9](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/LavaDSPX.types.ts#L9)
+[@types/LavaDSPX.types.ts:9](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/LavaDSPX.types.ts#L9)

@@ -5,6 +5,7 @@
 ### Interfaces
 
 - [PlayerEventPayload](./interfaces/Node.types.PlayerEventPayload.md)
+- [ReadyPayload](./interfaces/Node.types.ReadyPayload.md)
 - [TrackEndEvent](./interfaces/Node.types.TrackEndEvent.md)
 - [TrackExceptionEvent](./interfaces/Node.types.TrackExceptionEvent.md)
 - [TrackStartEvent](./interfaces/Node.types.TrackStartEvent.md)
@@ -53,7 +54,7 @@ Lavalink 資訊
 
 #### Defined in
 
-[@types/Node.types.ts:82](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L82)
+[@types/Node.types.ts:82](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Node.types.ts#L82)
 
 ___
 
@@ -80,7 +81,7 @@ Lavalink 節點選項
 
 #### Defined in
 
-[@types/Node.types.ts:6](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L6)
+[@types/Node.types.ts:6](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Node.types.ts#L6)
 
 ___
 
@@ -113,7 +114,7 @@ Lavalink 節點統計資訊
 
 #### Defined in
 
-[@types/Node.types.ts:30](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L30)
+[@types/Node.types.ts:30](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Node.types.ts#L30)
 
 ___
 
@@ -131,7 +132,7 @@ ___
 
 #### Defined in
 
-[@types/Node.types.ts:147](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L147)
+[@types/Node.types.ts:153](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Node.types.ts#L153)
 
 ___
 
@@ -152,7 +153,7 @@ ___
 
 #### Defined in
 
-[@types/Node.types.ts:64](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L64)
+[@types/Node.types.ts:64](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Node.types.ts#L64)
 
 ___
 
@@ -171,7 +172,7 @@ ___
 
 #### Defined in
 
-[@types/Node.types.ts:59](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L59)
+[@types/Node.types.ts:59](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Node.types.ts#L59)
 
 ___
 
@@ -183,7 +184,7 @@ Lavalink v4 在 `TrackEndEvent` 中傳送的歌曲結束原因。
 
 #### Defined in
 
-[@types/Node.types.ts:119](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L119)
+[@types/Node.types.ts:127](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Node.types.ts#L127)
 
 ___
 
@@ -195,4 +196,4 @@ Lavalink 版本
 
 #### Defined in
 
-[@types/Node.types.ts:79](https://github.com/hmes98318/LavaShark/blob/ee3fee71828ee0b2b55c816fc0e598e404c31364/src/@types/Node.types.ts#L79)
+[@types/Node.types.ts:79](https://github.com/hmes98318/LavaShark/blob/70a969e3525d8c76edf1190b19e5457ed279060c/src/@types/Node.types.ts#L79)
