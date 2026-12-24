@@ -21,7 +21,6 @@ export default class Node {
     stats: NodeStats;
     private penalties?;
     private ws;
-    private packetQueue;
     private heartbeatTimer?;
     /** Whether the node answered the last heartbeat */
     private isAlive;

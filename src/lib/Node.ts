@@ -57,7 +57,6 @@ export default class Node {
     private penalties?: number;
     private ws: WebSocket | null;
 
-    private packetQueue: string[];
     private heartbeatTimer?: NodeJS.Timeout;
     /** Whether the node answered the last heartbeat */
     private isAlive: boolean;
@@ -162,7 +161,6 @@ export default class Node {
             }
         };
 
-        this.packetQueue = [];
         this.isAlive = false;
         this.isDisconnecting = false;
 
@@ -465,13 +463,6 @@ export default class Node {
 
         this.retryAttempts = 0;
         this.startHeartbeat();
-
-        for (let i = 0; i < this.packetQueue.length; i++) {
-            if (this.state !== NodeState.CONNECTED) break;
-            const packet = this.packetQueue.shift();
-
-            if (packet) this.ws?.send(packet);
-        }
     }
 
     private message({ data }: MessageEvent) {
