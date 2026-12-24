@@ -68,6 +68,8 @@ async function createFixture(): Promise<Fixture> {
         },
         bestNode: async () => node,
         sendWS: () => { },
+        listenerCount: () => 1,
+        reportFailure: LavaShark.prototype.reportFailure,
     } as unknown as LavaShark;
 
     const node = new Node(lavashark, { id: 'stub', hostname: 'localhost', port: 2333, password: 'password' });
@@ -810,16 +812,28 @@ test('the time a player is paused does not count as playback', async (context) =
     assert.equal(player.exactPosition, 4000);
 });
 
-test('the timescale filter speeds up the time since the last report only', async (context) => {
+test('a timescale filter does not change how fast the position moves', async (context) => {
     const { player } = await createFixture();
     context.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
     startPlaying(player, createLongTrack('current'), []);
-    Object.defineProperty(player.filters, 'active', { get: () => ({ timescale: { speed: 1.25 } }) });
     player.update({ position: 60_000, time: Date.now(), connected: true });
+    await player.filters.setTimescale({ speed: 2 }).apply();
 
     context.mock.timers.tick(2000);
 
-    assert.equal(player.exactPosition, 62_500);
+    assert.equal(player.exactPosition, 62_000);
+});
+
+test('the position is not moved by the clock of the node', async (context) => {
+    const { player } = await createFixture();
+    context.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+    startPlaying(player, createLongTrack('current'), []);
+
+    // The node is an hour behind
+    player.update({ position: 60_000, time: Date.now() - 3_600_000, connected: true });
+    context.mock.timers.tick(2000);
+
+    assert.equal(player.exactPosition, 62_000);
 });
 
 /** Delivers the voice state of the bot the way the Discord gateway does. */
@@ -1009,6 +1023,67 @@ test('self mute and self deaf set before connecting are sent when it connects', 
     await player.connect();
 
     assert.deepEqual(sent.map(payload => payload.d), [{ guild_id: GUILD, channel_id: 'voice', self_mute: true, self_deaf: true }]);
+});
+
+test('seek rejects a position that is not a number', async () => {
+    const { player, updates } = await createFixture();
+    startPlaying(player, createLongTrack('current'), []);
+
+    await assert.rejects(player.seek(NaN), TypeError);
+    assert.deepEqual(updates, []);
+});
+
+test('a voice server update that arrives before a node is assigned is sent once one is', async () => {
+    const { player, updates } = await createFixture();
+    const discord = createVoiceGateway(player);
+    const lavashark = (player as unknown as { lavashark: LavaShark }).lavashark;
+    await player.connect();
+    discord('voice');
+    player.node = null;
+
+    LavaShark.prototype.handleVoiceUpdate.call(lavashark, {
+        op: 0, t: 'VOICE_SERVER_UPDATE', d: { guild_id: GUILD, token: 'token', endpoint: 'endpoint' }
+    });
+    await flush();
+
+    assert.equal(updates.length, 1);
+    assert.equal(updates[0].voice?.endpoint, 'endpoint');
+});
+
+test('a restored track keeps the time it ends at', async () => {
+    const { player, updates } = await createFixture();
+    player.queue.add(createStubTrack('current'));
+    await player.play({ endTime: 5000 });
+    updates.length = 0;
+
+    await player.restore();
+
+    assert.equal(updates[0].endTime, 5000);
+});
+
+test('skipping in a repeating queue keeps the tracks passed over', async () => {
+    const { node, player } = await createFixture();
+    const [a, b, c, d] = ['a', 'b', 'c', 'd'].map(createStubTrack);
+    startPlaying(player, a, [b, c, d]);
+    player.setRepeatMode(RepeatMode.QUEUE);
+
+    await player.skip(3);
+    sendTrackEnd(node, 'stopped');
+    await flush();
+
+    assert.equal(player.current, d);
+    assert.deepEqual(player.queue.tracks, [a, b, c]);
+});
+
+test('only a refused password stops the reconnecting', async () => {
+    const { node } = await createFixture();
+    const raise = (message: string): void => (node as unknown as { error: (event: object) => void }).error({ message, error: new Error(message) });
+
+    raise('connect ETIMEDOUT 10.0.0.1:4010');
+    assert.notEqual(node.retryAttempts, Infinity);
+
+    raise('Unexpected server response: 401');
+    assert.equal(node.retryAttempts, Infinity);
 });
 
 test('setVoiceChannel rejects when the channel cannot be joined', async () => {

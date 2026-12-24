@@ -20,7 +20,8 @@ const formatTime = (milliseconds: number): string => {
     if (days > 0) {
         timeString += `${days}d `;
     }
-    if (formattedHours > 0) {
+    // Hours of zero are still said after days, or `1d 05:00` would read as five hours
+    if (formattedHours > 0 || days > 0) {
         timeString += `${formattedHours.toString().padStart(2, '0')}:`;
     }
 

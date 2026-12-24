@@ -129,6 +129,11 @@ export default class LavaShark extends EventEmitter {
      */
     shutdown(): Promise<void>;
     /**
+     * Reports a failure of a call that promises never to reject
+     * @inner
+     */
+    reportFailure(node: Node, message: string, error: unknown): void;
+    /**
      * Handles voice state & voice server update packets
      * @param payload - The voice packet
      */

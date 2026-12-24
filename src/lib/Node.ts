@@ -95,8 +95,9 @@ export default class Node {
         if (options.resuming && typeof options.resuming !== 'boolean') {
             throw new TypeError('NodeOptions.resuming must be a boolean');
         }
-        if (options.resumeTimeout && typeof options.resumeTimeout !== 'number') {
-            throw new TypeError('NodeOptions.resumeTimeout must be a number');
+        // Lavalink 4.3.0 refuses anything else when the session is made resumable
+        if (options.resumeTimeout !== undefined && (!Number.isInteger(options.resumeTimeout) || options.resumeTimeout <= 0)) {
+            throw new TypeError('NodeOptions.resumeTimeout must be a positive integer');
         }
         if (options.secure && typeof options.secure !== 'boolean') {
             throw new TypeError('NodeOptions.secure must be a boolean');
@@ -262,12 +263,15 @@ export default class Node {
 
     /**
      * Reconnects the node
+     * @returns {Promise<boolean>} Whether the node is connected afterwards
      */
-    public async reconnect(): Promise<void> {
+    public async reconnect(): Promise<boolean> {
         this.disconnect();
         await promisesSetTimeout(50);
         this.connect();
         await promisesSetTimeout(2000);
+
+        return (this.state as NodeState) === NodeState.CONNECTED;
     }
 
     /**
@@ -537,7 +541,7 @@ export default class Node {
     private error({ error, message }: ErrorEvent) {
         // Closing a socket that is still connecting raises an error
         if (this.isDisconnecting || message.includes('connect ECONNREFUSED')) return;
-        if (message.includes('401')) {
+        if (message.includes('Unexpected server response: 401')) {
             this.retryAttempts = Infinity;
             this.lavashark.emit('error', this, new Error('Authentication failed!'));
             return;

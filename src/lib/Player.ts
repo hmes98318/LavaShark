@@ -77,6 +77,8 @@ export default class Player {
     public moving: boolean;
 
     private positionTimestamp: number;
+    /** When the track the node plays is to end, if `play()` was told */
+    private endTime?: number;
     private currentVolume: number;
     private readonly lavashark: LavaShark;
 
@@ -86,6 +88,8 @@ export default class Player {
     private discardedTrack: Track | null;
     /** The track `skip()` moves past, which a repeating queue still takes back */
     private skippedTrack: Track | null;
+    /** The queued tracks `skip()` passed over, which a repeating queue takes back at the end of the track */
+    private skippedOver: Array<Track | UnresolvedTrack>;
     /** The move to a track that is in progress */
     private advancing: Promise<void> | null;
     private destroyed: boolean;
@@ -144,6 +148,7 @@ export default class Player {
         this.endedTrack = null;
         this.discardedTrack = null;
         this.skippedTrack = null;
+        this.skippedOver = [];
         this.advancing = null;
         this.destroyed = false;
 
@@ -165,14 +170,8 @@ export default class Player {
     get exactPosition(): number {
         if (this.paused || !this.playing) return this.position;
 
-        const filterConfig = this.filters.active.timescale;
-
-        const rate = filterConfig?.rate ?? 1;
-        const speed = filterConfig?.speed ?? 1;
-
-        const elapsed = (Date.now() - this.positionTimestamp) * rate * speed;
-
-        const position = this.position + elapsed;
+        // The node counts how long it has played, which a timescale filter does not change
+        const position = this.position + (Date.now() - this.positionTimestamp);
 
         // A live stream has no end to stop at
         return this.current?.isStream ? position : Math.min(this.current?.duration.value ?? 0, position);
@@ -301,7 +300,7 @@ export default class Player {
 
         const dropped = node?.rest.destroyPlayer(this.guildId)
             .catch((error) => {
-                this.lavashark.emit('error', node, new Error(`Failed to destroy player ${this.guildId} on node "${node.identifier}": ${error instanceof Error ? error.message : String(error)}`));
+                this.lavashark.reportFailure(node, `Failed to destroy player ${this.guildId} on node "${node.identifier}"`, error);
             });
 
         this.node = null;
@@ -370,6 +369,7 @@ export default class Player {
 
             if (track) {
                 update.track = { encoded: track.encoded };
+                if (this.endTime !== undefined) update.endTime = this.endTime;
                 // A track that never started has no position, and a live stream none to return to
                 update.position = this.playing && !track.isStream ? this.position : 0;
 
@@ -502,6 +502,7 @@ export default class Player {
         // the request, because the node can report the end of the track before it answers.
         const skipped = this.queue.tracks.slice(0, amount - 1);
         this.queue.skipNTracks(amount - 1);
+        this.skippedOver.push(...skipped);
 
         this.skippedTrack = this.current;
 
@@ -509,7 +510,12 @@ export default class Player {
 
         if (!isSkipped) {
             this.skippedTrack = null;
-            this.queue.tracks.unshift(...skipped);
+
+            // Unless the end of the track was reported all the same, which has dealt with them
+            if (skipped.every(track => this.skippedOver.includes(track))) {
+                this.queue.tracks.unshift(...skipped);
+                this.skippedOver = this.skippedOver.filter(track => !skipped.includes(track));
+            }
         }
 
         return isSkipped;
@@ -522,6 +528,7 @@ export default class Player {
      */
     public async stop(): Promise<boolean> {
         this.queue.clear();
+        this.skippedOver = [];
         // Also for a track that ends right now, so that it is not repeated
         this.discardedTrack = this.current;
 
@@ -551,7 +558,7 @@ export default class Player {
      */
     public async seek(position: number) {
         if (!this.playing || !this.current || !this.current.isSeekable || this.current.isStream) return;
-        if (typeof position !== 'number') {
+        if (typeof position !== 'number' || Number.isNaN(position)) {
             throw new TypeError('Position must be a number');
         }
 
@@ -632,7 +639,13 @@ export default class Player {
             else if (this.repeatMode === RepeatMode.TRACK && this.current !== this.skippedTrack) repeated = this.current;
         }
 
+        // They follow the track that was playing, the order they would have been played in
+        if (this.repeatMode === RepeatMode.QUEUE) {
+            for (const track of this.skippedOver) this.queue.add(track);
+        }
+
         this.skippedTrack = null;
+        this.skippedOver = [];
 
         this.moveOn(repeated).catch((error) => this.reportError(error));
     }
@@ -771,7 +784,10 @@ export default class Player {
         this.discardedTrack = null;
         this.skippedTrack = null;
         // Before the request: the node may report on the new track before it answers
-        if (!options?.noReplace) this.setPosition(options?.startTime ?? 0);
+        if (!options?.noReplace) {
+            this.setPosition(options?.startTime ?? 0);
+            this.endTime = options?.endTime;
+        }
 
         await this.node?.rest.updatePlayer(this.guildId, update);
 
@@ -803,9 +819,15 @@ export default class Player {
     }
 
     private reportError(error: unknown): void {
-        if (!this.node) return;
+        const failure = error instanceof Error ? error : new Error(String(error));
 
-        this.lavashark.emit('error', this.node, error instanceof Error ? error : new Error(String(error)));
+        // The `error` event names a node
+        if (!this.node) {
+            this.lavashark.emit('debug', `Player ${this.guildId} has no node: ${failure.message}`);
+            return;
+        }
+
+        this.lavashark.emit('error', this.node, failure);
     }
 
     /**
@@ -906,12 +928,9 @@ export default class Player {
      * @param state - playerUpdate event
      */
     public update(state: PlayerState): void {
+        // Timed by this machine: the `time` of the node is by its clock, which may be off
         if ('position' in state) {
-            this.position = state.position ?? 0;
-        }
-
-        if ('time' in state) {
-            this.positionTimestamp = state.time;
+            this.setPosition(state.position ?? 0);
         }
 
         if ('connected' in state) {

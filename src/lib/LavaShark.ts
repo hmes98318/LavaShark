@@ -1,7 +1,7 @@
 import { EventEmitter } from 'events';
 
 import Node, { NodeState } from './Node';
-import Player, { ConnectionState } from './Player';
+import Player from './Player';
 import Track from './queue/Track';
 
 import { AbstractExternalSource } from './sources/AbstractExternalSource';
@@ -249,10 +249,9 @@ export default class LavaShark extends EventEmitter {
 
                 this.emit('warn', node, `Try to reconnect to the disconnected node "${node.identifier}"`);
 
-                try {
-                    await node.reconnect();
+                if (await node.reconnect().catch(() => false)) {
                     this.emit('debug', `Successfully reconnected the disconnected node "${node.identifier}"`);
-                } catch {
+                } else {
                     this.emit('warn', node, `Failed to reconnect the disconnected node "${node.identifier}"`);
                 }
             });
@@ -411,13 +410,25 @@ export default class LavaShark extends EventEmitter {
             // Lavalink would otherwise keep the session for `resumeTimeout`
             if (node.state === NodeState.CONNECTED && node.options.resuming) {
                 await node.rest.updateSession(false).catch((error) => {
-                    this.emit('error', node, new Error(`Failed to end the session on node "${node.identifier}": ${error instanceof Error ? error.message : String(error)}`));
+                    this.reportFailure(node, `Failed to end the session on node "${node.identifier}"`, error);
                 });
             }
 
             node.disconnect();
             node.rest.sessionId = null;
         }));
+    }
+
+    /**
+     * Reports a failure of a call that promises never to reject
+     * @inner
+     */
+    public reportFailure(node: Node, message: string, error: unknown): void {
+        const failure = new Error(`${message}: ${error instanceof Error ? error.message : String(error)}`);
+
+        // `emit` throws an `error` that nothing listens for
+        if (this.listenerCount('error') > 0) this.emit('error', node, failure);
+        else this.emit('debug', failure.message);
     }
 
     /**
@@ -468,12 +479,6 @@ export default class LavaShark extends EventEmitter {
             player.voiceState.event = {
                 ...packet.d
             };
-
-            // A node should be assigned to the player on Player.connect()
-            if (player.node === null) {
-                player.state = ConnectionState.DISCONNECTED;
-                throw new Error('Assertion failed. The Player does not have a node.');
-            }
 
             this.emit('debug', `Received voiceServerUpdate from discord gateway for player ${player.guildId}. Endpoint: ${player.voiceState.event.endpoint}`);
 

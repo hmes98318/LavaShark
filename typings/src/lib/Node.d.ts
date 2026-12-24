@@ -62,8 +62,9 @@ export default class Node {
     disconnect(full?: boolean): void;
     /**
      * Reconnects the node
+     * @returns {Promise<boolean>} Whether the node is connected afterwards
      */
-    reconnect(): Promise<void>;
+    reconnect(): Promise<boolean>;
     /**
      * Tells Lavalink to keep the session, and its players, for `resumeTimeout` seconds after a disconnect
      * @returns {Promise<boolean>} Whether Lavalink accepted it

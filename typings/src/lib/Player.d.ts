@@ -49,6 +49,8 @@ export default class Player {
     /** Whether a track that already started is being given to a node again */
     moving: boolean;
     private positionTimestamp;
+    /** When the track the node plays is to end, if `play()` was told */
+    private endTime?;
     private currentVolume;
     private readonly lavashark;
     /** The track whose playback ended last: Lavalink can report its exception after its end */
@@ -57,6 +59,8 @@ export default class Player {
     private discardedTrack;
     /** The track `skip()` moves past, which a repeating queue still takes back */
     private skippedTrack;
+    /** The queued tracks `skip()` passed over, which a repeating queue takes back at the end of the track */
+    private skippedOver;
     /** The move to a track that is in progress */
     private advancing;
     private destroyed;

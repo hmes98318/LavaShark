@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import LavaShark from '../src/lib/LavaShark';
 import { NodeState } from '../src/lib/Node';
 import Track from '../src/lib/queue/Track';
+import { formatTime } from '../src/lib/utils/formatTime';
 import AppleMusic from '../src/lib/sources/AppleMusic';
 import { AbstractExternalSource } from '../src/lib/sources/AbstractExternalSource';
 
@@ -90,6 +91,46 @@ test('nodes that would share an identifier are refused', () => {
     assert.throws(() => new LavaShark({ nodes: [node, { ...node, port: 2334 }], sendWS: () => { } }), /unique/);
     assert.throws(() => new LavaShark({ nodes: [{ ...node, id: 'a' }, { ...node, id: 'a' }], sendWS: () => { } }), /unique/);
     assert.equal(new LavaShark({ nodes: [{ ...node, id: 'a' }, { ...node, id: 'b' }], sendWS: () => { } }).nodes.length, 2);
+});
+
+test('a resume timeout has to be a positive number of seconds', () => {
+    for (const resumeTimeout of [0, -1, 1.5]) {
+        assert.throws(() => new LavaShark({ nodes: [{ hostname: 'localhost', port: 2333, resumeTimeout }], sendWS: () => { } }), /resumeTimeout/);
+    }
+});
+
+test('destroy() and shutdown() do not reject when nothing listens for errors', async () => {
+    const { lavashark, nodes } = createClientWithNodes(answers);
+    const fails = async (): Promise<never> => { throw new Error('down'); };
+    nodes[0].rest = { stats: answers, destroyPlayer: fails, updateSession: fails } as unknown as Node['rest'];
+    nodes[0].disconnect = () => { };
+    const player = lavashark.createPlayer({ guildId: 'guild', voiceChannelId: 'voice' });
+    await new Promise(resolve => setImmediate(resolve));
+
+    await player.destroy();
+    await lavashark.shutdown();
+});
+
+test('a reconnect that did not connect is not reported as done', async (context) => {
+    context.mock.timers.enable({ apis: ['setInterval'] });
+    const { lavashark, nodes } = createClientWithNodes(answers);
+    const messages: string[] = [];
+    lavashark.on('debug', (message) => messages.push(message));
+    lavashark.on('warn', (_node, message) => messages.push(message));
+    nodes[0].state = NodeState.DISCONNECTED;
+    nodes[0].reconnect = async () => false;
+
+    (lavashark as unknown as { keepCheckNodesState: () => void }).keepCheckNodesState();
+    context.mock.timers.tick(5 * 60 * 1000);
+    await new Promise(resolve => setImmediate(resolve));
+
+    assert.ok(!messages.some(message => message.includes('Successfully')));
+    assert.ok(messages.some(message => message.includes('Failed to reconnect')));
+});
+
+test('a time of more than a day keeps its hours', () => {
+    assert.equal(formatTime(86_400_000 + 300_000), '1d 00:05:00');
+    assert.equal(formatTime(300_000), '05:00');
 });
 
 test('the voice token is not part of a debug message', () => {
