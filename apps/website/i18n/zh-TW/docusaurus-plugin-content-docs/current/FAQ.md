@@ -32,3 +32,8 @@ client.lavashark = new LavaShark({
     sendWS: (guildId, payload) => { client.guilds.cache.get(guildId)?.shard.send(payload); }
 });
 ```
+
+
+### Spotify 連結失敗並顯示 `HTTP 403: Active premium subscription required`
+Spotify 連結不需要憑證就能使用，請不要設定 `spotify` 選項。  
+填了 `clientId` 和 `clientSecret` 後，LavaShark 會改用 Spotify 官方 Web API，而 Spotify 要求該應用程式的擁有者必須訂閱 Premium。

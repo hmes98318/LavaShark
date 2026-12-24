@@ -32,3 +32,8 @@ client.lavashark = new LavaShark({
     sendWS: (guildId, payload) => { client.guilds.cache.get(guildId)?.shard.send(payload); }
 });
 ```
+
+
+### Spotify links fail with `HTTP 403: Active premium subscription required`
+Spotify links work without credentials, so leave the `spotify` option out.  
+With `clientId` and `clientSecret` LavaShark uses the official Spotify Web API, and Spotify requires the owner of that app to have a Premium subscription.
