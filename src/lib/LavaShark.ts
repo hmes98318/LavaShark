@@ -24,6 +24,14 @@ import type {
 
 /** How long `bestNode()` keeps its choice, in milliseconds */
 const BEST_NODE_LIFETIME = 30 * 1000;
+/** How often disconnected nodes are connected again, in milliseconds */
+const NODE_CHECK_INTERVAL = 5 * 60 * 1000;
+/** The Lavalink search prefix of each search source */
+const SEARCH_PREFIXES: Record<SEARCH_SOURCE, string> = {
+    youtube: 'ytsearch:',
+    youtubemusic: 'ytmsearch:',
+    soundcloud: 'scsearch:'
+};
 
 export default class LavaShark extends EventEmitter {
     public clientId: string;
@@ -31,7 +39,7 @@ export default class LavaShark extends EventEmitter {
     public players: Map<string, Player>;    // <guildId, Player> 
 
     private externalSources: AbstractExternalSource[];
-    private checkNodesStateTimer!: NodeJS.Timeout | undefined;
+    private checkNodesStateTimer?: NodeJS.Timeout;
     /** The node `bestNode()` chose last, which it keeps for a while */
     private chosenNode: { node: Node; expiresAt: number } | null;
 
@@ -119,19 +127,11 @@ export default class LavaShark extends EventEmitter {
         this.useISRC = options.useISRC ?? true;
 
         this.externalSources = [];
+        const disabledSources = options.disabledSources ?? [];
 
-        if (options.disabledSources) {
-            if (!options.disabledSources.includes('SPOTIFY')) this.externalSources.push(new Spotify(this, options.spotify?.clientId, options.spotify?.clientSecret, options.spotify?.market));
-            if (!options.disabledSources.includes('APPLE_MUSIC')) this.externalSources.push(new AppleMusic(this));
-            if (!options.disabledSources.includes('DEEZER')) this.externalSources.push(new Deezer(this));
-        }
-        else {
-            this.externalSources = [
-                new Spotify(this, options.spotify?.clientId, options.spotify?.clientSecret, options.spotify?.market),
-                new AppleMusic(this),
-                new Deezer(this)
-            ];
-        }
+        if (!disabledSources.includes('SPOTIFY')) this.externalSources.push(new Spotify(this, options.spotify?.clientId, options.spotify?.clientSecret, options.spotify?.market));
+        if (!disabledSources.includes('APPLE_MUSIC')) this.externalSources.push(new AppleMusic(this));
+        if (!disabledSources.includes('DEEZER')) this.externalSources.push(new Deezer(this));
 
         this.sendWS = options.sendWS;
 
@@ -238,26 +238,22 @@ export default class LavaShark extends EventEmitter {
     private keepCheckNodesState() {
         this.checkNodesStateTimer = setInterval(() => {
             const reconnectPromises = this.nodes.map(async node => {
-                if (node.state === NodeState.DISCONNECTED) {
-                    this.emit('warn', node, `Try to reconnect to the disconnected node "${node.identifier}"`);
+                if (node.state !== NodeState.DISCONNECTED) return;
 
-                    try {
-                        await node.reconnect();
-                        this.emit('debug', `Successfully reconnected the disconnected node "${node.identifier}"`);
-                    } catch {
-                        this.emit('warn', node, `Failed to reconnect the disconnected node "${node.identifier}"`);
-                    }
-                }
-                else {
-                    // NodeState.CONNECTED
-                    return Promise.resolve();
+                this.emit('warn', node, `Try to reconnect to the disconnected node "${node.identifier}"`);
+
+                try {
+                    await node.reconnect();
+                    this.emit('debug', `Successfully reconnected the disconnected node "${node.identifier}"`);
+                } catch {
+                    this.emit('warn', node, `Failed to reconnect the disconnected node "${node.identifier}"`);
                 }
             });
 
             Promise.allSettled(reconnectPromises).then(() => {
                 this.emit('debug', 'Checked the connection status of all nodes');
             });
-        }, 5 * 60 * 1000);      // 5 minutes
+        }, NODE_CHECK_INTERVAL);
     }
 
     /**
@@ -308,14 +304,7 @@ export default class LavaShark extends EventEmitter {
             throw new TypeError('guildId must be a non-empty string');
         }
 
-        const player = this.players.get(guildId);
-
-        if (!player) {
-            return null;
-        }
-        else {
-            return player || null;
-        }
+        return this.players.get(guildId) ?? null;
     }
 
     /**
@@ -329,20 +318,14 @@ export default class LavaShark extends EventEmitter {
             throw new TypeError('Search query must be a non-empty string');
         }
 
-        for (const source of this.externalSources) {
-            const loadRes = await source.loadItem(query);
+        for (const externalSource of this.externalSources) {
+            const loadRes = await externalSource.loadItem(query);
 
             if (loadRes) return loadRes;
         }
 
-        const sourceMap = {
-            youtube: 'ytsearch:',
-            youtubemusic: 'ytmsearch:',
-            soundcloud: 'scsearch:'
-        };
-
         if (!query.startsWith('https://') && !query.startsWith('http://')) {
-            query = `${sourceMap[source] || 'ytsearch:'}${query}`;
+            query = `${SEARCH_PREFIXES[source] ?? SEARCH_PREFIXES.youtube}${query}`;
         }
 
         const node = await this.bestNode();
@@ -426,9 +409,13 @@ export default class LavaShark extends EventEmitter {
      * @param payload - The voice packet
      */
     public handleVoiceUpdate(payload: IncomingDiscordPayload) {
-        if (payload.op !== 0 || !(payload.d as Record<string, unknown>).guild_id) return;
+        if (payload.op !== 0) return;
 
-        const player = this.players.get((payload.d as Record<string, unknown>).guild_id as string);
+        const { guild_id: guildId } = payload.d as { guild_id?: string };
+
+        if (!guildId) return;
+
+        const player = this.players.get(guildId);
 
         if (!player) return;
 
@@ -483,34 +470,27 @@ export default class LavaShark extends EventEmitter {
     /**
      * Get the ping for a single node
      * @param {Node} node - The node to ping
-     * @param {number} timeout - Timeout value in milliseconds
+     * @param {number} [timeout] - Timeout value in milliseconds
      * @returns {Promise<number>} - Node latency, in milliseconds
      */
-    public async nodePing(node: Node, timeout: number = 1500): Promise<number> {
+    public async nodePing(node: Node, timeout?: number): Promise<number> {
         if (!node || !(node instanceof Node)) {
             throw new Error('Invalid node parameter. Expected Node instance.');
         }
 
-        return await node.getPing(timeout);
+        return node.getPing(timeout);
     }
 
     /**
      * Get the ping for all nodes
-     * @param {number} timeout - Timeout value in milliseconds
+     * @param {number} [timeout] - Timeout value in milliseconds
      * @returns {Promise<Number[]>} - All node latency, in milliseconds
      */
-    public async nodesPing(timeout: number = 1500): Promise<number[]> {
-        const nodes = this.nodes;
-
-        if (nodes.length === 0) {
+    public async nodesPing(timeout?: number): Promise<number[]> {
+        if (this.nodes.length === 0) {
             throw new Error('No nodes available for pinging.');
         }
 
-        const pingPromises = nodes.map(async (node) => {
-            return node.getPing(timeout);
-        });
-
-        const pingList = await Promise.all(pingPromises);
-        return pingList;
+        return Promise.all(this.nodes.map(node => node.getPing(timeout)));
     }
 }

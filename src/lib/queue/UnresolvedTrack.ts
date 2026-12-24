@@ -41,17 +41,12 @@ export default class UnresolvedTrack {
     }
 
     public async build(): Promise<Track> {
-        let res = await this.lavashark.search(this.query, this.lavashark.unresolvedSearchSource);
+        // The ISRC finds the exact recording, the name is what is left when it finds none
+        let track = await this.findTrack(this.query);
 
-        if (res.loadType !== 'search' || !res.tracks.length) {
-            if (!this.isrc) throw new ResolveError(this.uri);
+        if (!track && this.isrc) track = await this.findTrack(`${this.author} - ${this.title}`);
+        if (!track) throw new ResolveError(this.uri);
 
-            res = await this.lavashark.search(`${this.author} - ${this.title}`, this.lavashark.unresolvedSearchSource);
-
-            if (res.loadType !== 'search' || !res.tracks.length) throw new ResolveError(this.uri);
-        }
-
-        const track = res.tracks[0] as Track;
         track.setRequester(this.requester);
 
         track.metadata = {
@@ -68,5 +63,12 @@ export default class UnresolvedTrack {
 
     public setRequester(requester: User | null) {
         this.requester = requester;
+    }
+
+    /** The first search result for `query`, or `null` when there is none */
+    private async findTrack(query: string): Promise<Track | null> {
+        const res = await this.lavashark.search(query, this.lavashark.unresolvedSearchSource);
+
+        return res.loadType === 'search' && res.tracks.length ? res.tracks[0] as Track : null;
     }
 }

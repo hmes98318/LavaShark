@@ -66,12 +66,11 @@ export class Queue {
      * Shuffles the queue
      */
     public shuffle() {
-        if (this.tracks.length) {
-            const len = this.tracks.length;
-            for (let i = 0; i < len; i++) {
-                const rand = Math.floor(Math.random() * (len - i)) + i;
-                [this.tracks[i], this.tracks[rand]] = [this.tracks[rand], this.tracks[i]];
-            }
+        const len = this.tracks.length;
+
+        for (let i = 0; i < len; i++) {
+            const rand = Math.floor(Math.random() * (len - i)) + i;
+            [this.tracks[i], this.tracks[rand]] = [this.tracks[rand], this.tracks[i]];
         }
     }
 
@@ -100,30 +99,14 @@ export class Queue {
      * @returns {boolean} Returns true if the tracks were successfully removed, false otherwise
      */
     public remove(start: number, end: number): boolean;
-    public remove(arg1?: number, arg2?: number): boolean {
-        if (typeof arg1 === 'undefined') arg1 = 0;
+    public remove(start: number = 0, end: number = start): boolean {
+        if (typeof start !== 'number' || isNaN(start)) throw new TypeError('Start index must be a number');
+        if (typeof end !== 'number' || isNaN(end)) throw new TypeError('End index must be a number');
 
-        if (arg2 !== undefined) {
-            if (typeof arg1 !== 'number' || isNaN(arg1)) throw TypeError('Start value must be a number');
-            if (typeof arg2 !== 'number' || isNaN(arg2)) throw TypeError('End value must be a number');
+        // Index out of range
+        if (start < 0 || end < start || end >= this.tracks.length) return false;
 
-            if (arg1 < 0 || arg2 < arg1 || arg1 >= this.tracks.length || arg2 >= this.tracks.length) {
-                // Index out of range
-                return false;
-            }
-
-            this.tracks.splice(arg1, arg2 - arg1 + 1);
-        }
-        else {
-            if (typeof arg1 !== 'number' || isNaN(arg1)) throw TypeError('Index must be a number');
-
-            if (arg1 < 0 || arg1 >= this.tracks.length) {
-                // Index out of range
-                return false;
-            }
-
-            this.tracks.splice(arg1, 1);
-        }
+        this.tracks.splice(start, end - start + 1);
 
         return true;
     }

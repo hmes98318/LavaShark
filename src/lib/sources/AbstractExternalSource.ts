@@ -1,5 +1,6 @@
-import { SearchResult } from '../../@types';
 import LavaShark from '../LavaShark';
+
+import type { PlaylistInfo, SearchResult } from '../../@types';
 
 
 export abstract class AbstractExternalSource {
@@ -10,4 +11,18 @@ export abstract class AbstractExternalSource {
     }
 
     abstract loadItem(query: string): Promise<SearchResult | null>;
+
+    /** The search result of a failed lookup, whose message is the string form of `error` */
+    protected handleErrorResult(error: { toString(): string }): SearchResult {
+        return {
+            loadType: 'error',
+            playlistInfo: {} as PlaylistInfo,
+            tracks: [],
+            exception: {
+                message: error.toString(),
+                severity: 'suspicious',
+                cause: ''
+            }
+        };
+    }
 }

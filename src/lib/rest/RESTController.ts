@@ -109,17 +109,12 @@ export class RESTController {
     }
 
     public async updatePlayer(guildId: string, options: UpdatePlayerOptions) {
-        let path = PLAYER(this.session, guildId);
-
-        if (options.noReplace) {
-            path += '?noReplace=true';
-        }
-        delete options.noReplace;
+        const { noReplace, ...json } = options;
 
         await this.request({
             method: 'PATCH',
-            path,
-            json: options
+            path: PLAYER(this.session, guildId) + (noReplace ? '?noReplace=true' : ''),
+            json
         });
     }
 

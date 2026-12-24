@@ -15,4 +15,6 @@ export default class UnresolvedTrack {
     get query(): string;
     build(): Promise<Track>;
     setRequester(requester: User | null): void;
+    /** The first search result for `query`, or `null` when there is none */
+    private findTrack;
 }

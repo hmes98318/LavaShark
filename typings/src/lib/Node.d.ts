@@ -22,7 +22,7 @@ export default class Node {
     private penalties?;
     private ws;
     private packetQueue;
-    private heartbeatTimer;
+    private heartbeatTimer?;
     /** Whether the node answered the last heartbeat */
     private isAlive;
     private retryTimer?;

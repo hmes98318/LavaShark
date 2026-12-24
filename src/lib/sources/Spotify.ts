@@ -658,19 +658,6 @@ export default class Spotify extends AbstractExternalSource {
         return typeof value === 'object' && value !== null && !Array.isArray(value);
     }
 
-    private handleErrorResult(error: SpotifyError): SearchResult {
-        return {
-            loadType: 'error',
-            playlistInfo: {} as PlaylistInfo,
-            tracks: [],
-            exception: {
-                message: error.toString(),
-                severity: 'suspicious',
-                cause: ''
-            }
-        };
-    }
-
     private buildTrack({ name, artists, external_urls: { spotify }, external_ids, duration_ms }: ISpotifyTrack): UnresolvedTrack {
         const artistNames = artists.map(({ name }) => name).join(', ');
 

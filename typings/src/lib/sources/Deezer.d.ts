@@ -8,7 +8,6 @@ export default class Deezer extends AbstractExternalSource {
     loadItem(query: string): Promise<SearchResult | null>;
     getTrack(id: string): Promise<SearchResult>;
     getList(type: 'ALBUM' | 'PLAYLIST', id: string): Promise<SearchResult>;
-    private handleErrorResult;
     private buildTrack;
     private makeRequest;
 }

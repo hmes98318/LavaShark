@@ -1,5 +1,5 @@
-import type{ Queue } from "../lib/queue/Queue";
-import type{ VoiceServerUpdateData } from "./LavaShark.types";
+import type { Queue } from "../lib/queue/Queue";
+import type { VoiceServerUpdateData } from "./LavaShark.types";
 
 
 // Main constructor options

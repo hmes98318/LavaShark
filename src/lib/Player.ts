@@ -176,14 +176,6 @@ export default class Player {
     }
 
     /**
-     * Gets the queue duration in milliseconds
-     * @deprecated - Use `queue.duration` instead
-     */
-    get queueDuration(): number {
-        return this.queue.duration;
-    }
-
-    /**
      * Gets the volume of the player, in percentage
      */
     get volume(): number {
@@ -207,15 +199,9 @@ export default class Player {
      * @param requester - The requester of the track(s)
      */
     public addTracks(tracks: Track | UnresolvedTrack | Array<Track | UnresolvedTrack>, requester: User) {
-        if (Array.isArray(tracks)) {
-            for (const track of tracks) {
-                track.setRequester(requester);
-                this.queue.add(track);
-            }
-        }
-        else {
-            tracks.setRequester(requester);
-            this.queue.add(tracks);
+        for (const track of Array.isArray(tracks) ? tracks : [tracks]) {
+            track.setRequester(requester);
+            this.queue.add(track);
         }
 
         this.lavashark.emit('trackAdd', this, tracks);
@@ -390,10 +376,8 @@ export default class Player {
         try {
             const startTime = Date.now();
             await this.node.getVersion();
-            const endTime = Date.now();
 
-            const ping = endTime - startTime;
-            return ping;
+            return Date.now() - startTime;
         } catch (_) {
             return -1;
         }
@@ -493,12 +477,7 @@ export default class Player {
         if (!this.playing) return false;
 
         // The playing track is the first one skipped, the rest come from the queue
-        if (amount > this.queue.size) {
-            this.queue.clear();
-        }
-        else {
-            this.queue.skipNTracks(amount - 1);
-        }
+        this.queue.skipNTracks(amount - 1);
 
         this.skippedTrack = this.current;
 
@@ -585,16 +564,10 @@ export default class Player {
      */
     public setRepeatMode(mode: RepeatMode) {
         switch (mode) {
-            case RepeatMode.OFF: {
-                this.repeatMode = RepeatMode.OFF;
-                break;
-            }
-            case RepeatMode.TRACK: {
-                this.repeatMode = RepeatMode.TRACK;
-                break;
-            }
+            case RepeatMode.OFF:
+            case RepeatMode.TRACK:
             case RepeatMode.QUEUE: {
-                this.repeatMode = RepeatMode.QUEUE;
+                this.repeatMode = mode;
                 break;
             }
             default: {
@@ -913,12 +886,7 @@ export default class Player {
         }
 
         if ('connected' in state) {
-            if (state.connected) {
-                this.state = ConnectionState.CONNECTED;
-            }
-            else {
-                this.state = ConnectionState.DISCONNECTED;
-            }
+            this.state = state.connected ? ConnectionState.CONNECTED : ConnectionState.DISCONNECTED;
         }
     }
 }

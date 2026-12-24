@@ -250,19 +250,6 @@ export default class AppleMusic extends AbstractExternalSource {
         };
     }
 
-    private handleErrorResult(error: AppleMusicError): SearchResult {
-        return {
-            loadType: 'error',
-            playlistInfo: {} as PlaylistInfo,
-            tracks: [],
-            exception: {
-                message: error.toString(),
-                severity: 'suspicious',
-                cause: ''
-            }
-        };
-    }
-
     private buildTrack({ name, artistName, url, durationInMillis, isrc }: IAppleMusicTrack): UnresolvedTrack {
         return new UnresolvedTrack(
             this.lavashark,

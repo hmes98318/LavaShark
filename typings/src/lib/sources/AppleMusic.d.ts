@@ -15,7 +15,6 @@ export default class AppleMusic extends AbstractExternalSource {
     getTrack(id: string, storefront: string): Promise<SearchResult>;
     getList(type: 'ALBUM' | 'PLAYLIST', id: string, storefront: string): Promise<SearchResult>;
     getArtistTopTracks(id: string, storefront: string): Promise<SearchResult>;
-    private handleErrorResult;
     private buildTrack;
     private getPublicPageResult;
     private getPublicArtistTracks;

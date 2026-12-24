@@ -96,19 +96,6 @@ export default class Deezer extends AbstractExternalSource {
         };
     }
 
-    private handleErrorResult(error: DeezerError): SearchResult {
-        return {
-            loadType: 'error',
-            playlistInfo: {} as PlaylistInfo,
-            tracks: [],
-            exception: {
-                message: error.toString(),
-                severity: 'suspicious',
-                cause: ''
-            }
-        };
-    }
-
     private buildTrack({ title, artist: { name }, link, duration, isrc }: IDeezerTrack): UnresolvedTrack {
         return new UnresolvedTrack(
             this.lavashark,

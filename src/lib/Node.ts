@@ -7,7 +7,7 @@ import Player from './Player';
 import { RESTController } from './rest/RESTController';
 import { API_VERSION } from './rest/RESTPaths';
 import { generateRandomKey } from './utils/generateRandomKey';
-import { VERSION } from "../index";
+import { VERSION } from '../index';
 
 import type {
     Info,
@@ -18,7 +18,6 @@ import type {
     RoutePlannerStatus,
     TrackEndEvent,
     TrackExceptionEvent,
-    TrackStartEvent,
     TrackStuckEvent,
     version,
     WebSocketClosedEvent
@@ -59,7 +58,7 @@ export default class Node {
     private ws: WebSocket | null;
 
     private packetQueue: string[];
-    private heartbeatTimer: NodeJS.Timeout;
+    private heartbeatTimer?: NodeJS.Timeout;
     /** Whether the node answered the last heartbeat */
     private isAlive: boolean;
     private retryTimer?: NodeJS.Timeout;
@@ -133,8 +132,8 @@ export default class Node {
 
         this.lavashark = lavashark;
 
-        options.resuming = typeof (options.resuming) === 'undefined' ? true : options.resuming;
-        options.followRedirects = typeof (options.followRedirects) === 'undefined' ? true : options.followRedirects;
+        options.resuming ??= true;
+        options.followRedirects ??= true;
         this.options = options;
 
         this.retryAttempts = 0;
@@ -318,8 +317,7 @@ export default class Node {
      * @returns {Promise<Info>}
      */
     public async getInfo(): Promise<Info> {
-        const info = await this.rest.info();
-        return info;
+        return this.rest.info();
     }
 
     /**
@@ -390,7 +388,7 @@ export default class Node {
 
         switch (e.type) {
             case 'TrackStartEvent': {
-                this.handleTrackStart(e as TrackStartEvent, player);
+                this.handleTrackStart(player);
                 break;
             }
             case 'TrackEndEvent': {
@@ -416,7 +414,7 @@ export default class Node {
         }
     }
 
-    private handleTrackStart(_: TrackStartEvent, player: Player) {
+    private handleTrackStart(player: Player) {
         player.playing = true;
 
         if (player.moving) {

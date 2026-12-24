@@ -9,7 +9,7 @@ export default class LavaShark extends EventEmitter {
     nodes: Node[];
     players: Map<string, Player>;
     private externalSources;
-    private checkNodesStateTimer;
+    private checkNodesStateTimer?;
     /** The node `bestNode()` chose last, which it keeps for a while */
     private chosenNode;
     private readonly defaultSearchSource;
@@ -136,13 +136,13 @@ export default class LavaShark extends EventEmitter {
     /**
      * Get the ping for a single node
      * @param {Node} node - The node to ping
-     * @param {number} timeout - Timeout value in milliseconds
+     * @param {number} [timeout] - Timeout value in milliseconds
      * @returns {Promise<number>} - Node latency, in milliseconds
      */
     nodePing(node: Node, timeout?: number): Promise<number>;
     /**
      * Get the ping for all nodes
-     * @param {number} timeout - Timeout value in milliseconds
+     * @param {number} [timeout] - Timeout value in milliseconds
      * @returns {Promise<Number[]>} - All node latency, in milliseconds
      */
     nodesPing(timeout?: number): Promise<number[]>;

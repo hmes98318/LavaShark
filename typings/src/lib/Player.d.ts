@@ -78,11 +78,6 @@ export default class Player {
      */
     get exactPosition(): number;
     /**
-     * Gets the queue duration in milliseconds
-     * @deprecated - Use `queue.duration` instead
-     */
-    get queueDuration(): number;
-    /**
      * Gets the volume of the player, in percentage
      */
     get volume(): number;

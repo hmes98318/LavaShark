@@ -38,7 +38,6 @@ export default class Spotify extends AbstractExternalSource {
     private static getNumber;
     private static firstObject;
     private static isObject;
-    private handleErrorResult;
     private buildTrack;
     private makeRequest;
     private renewToken;
