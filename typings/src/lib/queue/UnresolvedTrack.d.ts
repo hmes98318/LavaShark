@@ -15,6 +15,12 @@ export default class UnresolvedTrack {
     get query(): string;
     build(): Promise<Track>;
     setRequester(requester: User | null): void;
-    /** The first search result for `query`, or `null` when there is none */
+    /** The search result for `query` that fits best, and why there is none when the node said so */
     private findTrack;
+    /**
+     * Picks from the first results, as the first one alone is often a remix, a cover or a live recording.
+     * Uploads of the artist that are about as long as this track come before the other results; of those,
+     * the best ranked one of the same length wins, else the nearest in length.
+     */
+    private bestMatch;
 }

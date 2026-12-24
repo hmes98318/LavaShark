@@ -319,6 +319,62 @@ test('a track that cannot be resolved is reported and the next one plays', async
     assert.deepEqual(sent(updates), ['next']);
 });
 
+/** Search results that differ only in how long they are, in milliseconds. */
+function results(...lengths: number[]): unknown {
+    return {
+        loadType: 'search',
+        tracks: lengths.map(value => ({ encoded: String(value), author: 'someone', duration: { value }, setRequester: () => { } }))
+    };
+}
+
+for (const [label, wanted, lengths, expected] of [
+    ['the one nearest to its length', 200_000, [260_000, 150_000, 203_000], '203000'],
+    ['the best ranked one of those of its length', 200_000, [199_000, 200_000], '199000'],
+    ['only among the first five', 200_000, [260_000, 270_000, 280_000, 290_000, 300_000, 200_000], '260000'],
+    ['the first one when its own length is unknown', 0, [260_000, 200_000], '260000'],
+] as const) {
+    test(`an unresolved track takes ${label}`, async () => {
+        const { player, search } = await createFixture();
+        const lavashark = (player as unknown as { lavashark: LavaShark }).lavashark;
+        search.run = async () => results(...lengths);
+
+        const track = await new UnresolvedTrack(lavashark, 'title', 'author', wanted).build();
+
+        assert.equal(track.encoded, expected);
+    });
+}
+
+for (const [label, uploadLength, expected] of [
+    ['is taken before a cover of the exact length', 270_000, 'upload'],
+    ['of another length is passed over', 400_000, 'cover'],
+] as const) {
+    test(`the artist's own upload ${label}`, async () => {
+        const { player, search } = await createFixture();
+        const lavashark = (player as unknown as { lavashark: LavaShark }).lavashark;
+        const result = (encoded: string, author: string, value: number) => ({ encoded, author, duration: { value }, setRequester: () => { } });
+        search.run = async () => ({
+            loadType: 'search',
+            tracks: [result('cover', 'someone', 290_000), result('upload', 'Aimer Official', uploadLength)]
+        });
+
+        const track = await new UnresolvedTrack(lavashark, 'title', 'Aimer, Guest', 290_000).build();
+
+        assert.equal(track.encoded, expected);
+    });
+}
+
+test('a track that cannot be resolved is reported with what the node said', async () => {
+    const { player, events, search } = await createFixture();
+    const lavashark = (player as unknown as { lavashark: LavaShark }).lavashark;
+    player.queue.add(new UnresolvedTrack(lavashark, 'title', 'author', 1000, 'uri'));
+    search.run = async () => ({ loadType: 'error', tracks: [], exception: { message: 'Sign in to confirm', severity: 'suspicious', cause: '' } });
+
+    await player.play().catch(() => { });
+
+    const exception = emitted(events, 'trackException')[0]?.args[2] as { message: string };
+    assert.equal(exception.message, 'Failed to resolve track uri: Sign in to confirm');
+});
+
 test('a track stays queued when its search fails', async () => {
     const { player, events, search } = await createFixture();
     const lavashark = (player as unknown as { lavashark: LavaShark }).lavashark;
