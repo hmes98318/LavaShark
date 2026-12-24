@@ -1,4 +1,4 @@
-import { fetch } from 'undici';
+import { fetch, parseMIMEType } from 'undici';
 
 import RESTError from './RESTError';
 import Node from '../Node';
@@ -27,6 +27,7 @@ import type {
     RoutePlannerStatus,
     UpdatePlayerOptions,
 } from '../../@types';
+import type { Response } from 'undici';
 
 
 export class RESTController {
@@ -162,7 +163,7 @@ export class RESTController {
         });
 
         if (res.status >= 400) {
-            if (res.headers.get('content-type') === 'application/json') {
+            if (this.isJson(res)) {
                 const error = await res.json() as LavalinkRESTError;
 
                 throw new RESTError(res.status, error.path, `${error.error}: ${error.message}`);
@@ -176,7 +177,7 @@ export class RESTController {
         if (res.status === 204) {
             resBody = null;
         }
-        else if (res.headers.get('content-type') === 'application/json') {
+        else if (this.isJson(res)) {
             resBody = await res.json();
         }
         else {
@@ -184,5 +185,12 @@ export class RESTController {
         }
 
         return resBody as T;
+    }
+
+    /** A proxy in front of the node may add parameters such as `charset` to the content type. */
+    private isJson(res: Response): boolean {
+        const mimeType = parseMIMEType(res.headers.get('content-type') ?? '');
+
+        return mimeType !== 'failure' && mimeType.essence === 'application/json';
     }
 }

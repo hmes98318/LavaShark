@@ -1135,6 +1135,27 @@ test('a request to a node that does not answer is given up', async (context) => 
     await assert.rejects(node.rest.stats(50), { name: 'TimeoutError' });
 });
 
+test('a JSON reply is read whatever its content type parameters are', async (context) => {
+    const server = createServer((request, response) => {
+        const failed = request.url?.includes('/stats');
+
+        response.writeHead(failed ? 404 : 200, { 'content-type': 'Application/JSON; charset=utf-8' });
+        response.end(JSON.stringify(failed ? { path: '/v4/stats', error: 'Not Found', message: 'no stats' } : { version: 'x' }));
+    });
+    context.after(() => {
+        server.closeAllConnections();
+        server.close();
+    });
+    server.listen(0);
+    await once(server, 'listening');
+
+    const lavashark = { emit: () => true } as unknown as LavaShark;
+    const node = new Node(lavashark, { hostname: '127.0.0.1', port: (server.address() as AddressInfo).port });
+
+    assert.deepEqual(await node.rest.info(), { version: 'x' });
+    await assert.rejects(node.rest.stats(), /Not Found: no stats/);
+});
+
 /** Creates a client with one node at the given port that gives up retrying after a few quick attempts. */
 function createOfflineClient(port: number): { lavashark: LavaShark; node: Node; errors: Error[] } {
     const lavashark = new LavaShark({

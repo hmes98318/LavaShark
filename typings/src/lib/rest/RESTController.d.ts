@@ -21,4 +21,6 @@ export declare class RESTController {
     info(): Promise<Info>;
     stats(timeout?: number): Promise<NodeStats>;
     request<T = unknown>(options: RequestOptions): Promise<T>;
+    /** A proxy in front of the node may add parameters such as `charset` to the content type. */
+    private isJson;
 }
