@@ -868,18 +868,6 @@ test('the time a player is paused does not count as playback', async (context) =
     assert.equal(player.exactPosition, 4000);
 });
 
-test('a timescale filter does not change how fast the position moves', async (context) => {
-    const { player } = await createFixture();
-    context.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
-    startPlaying(player, createLongTrack('current'), []);
-    player.update({ position: 60_000, time: Date.now(), connected: true });
-    await player.filters.setTimescale({ speed: 2 }).apply();
-
-    context.mock.timers.tick(2000);
-
-    assert.equal(player.exactPosition, 62_000);
-});
-
 test('the position is not moved by the clock of the node', async (context) => {
     const { player } = await createFixture();
     context.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });

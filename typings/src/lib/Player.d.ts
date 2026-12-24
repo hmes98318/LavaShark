@@ -37,7 +37,7 @@ export default class Player {
     /** The tracks that play after the current one */
     queue: Queue;
     repeatMode: RepeatMode;
-    /** The position of the current track when the node last reported it or the player changed it, in milliseconds */
+    /** The position in the current track when the node last reported it or the player changed it, in milliseconds */
     position: number;
     /** Whether the node is playing a track, a paused one included */
     playing: boolean;
@@ -49,6 +49,10 @@ export default class Player {
     /** Whether a track that already started is being given to a node again */
     moving: boolean;
     private positionTimestamp;
+    /** How fast the node goes through the track, which a timescale filter changes */
+    private playbackRate;
+    /** A place in the track and the position the node counts there; it counts the time it has played */
+    private anchor;
     /** When the track the node plays is to end, if `play()` was told */
     private endTime?;
     private currentVolume;
@@ -78,7 +82,7 @@ export default class Player {
      */
     constructor(lavashark: LavaShark, options: PlayerOptions);
     /**
-     * Gets the track position now, counting the time since `position` was taken
+     * Gets the position in the track now, counting the time since `position` was taken
      */
     get exactPosition(): number;
     /**
@@ -219,6 +223,13 @@ export default class Player {
     /** Asks the node to play a track, replacing the one it plays */
     private send;
     private setPosition;
+    /** The node starts to play at `position` of the track, and counts from there */
+    private startPosition;
+    /**
+     * Takes note of the speed that the filters the node was just given play the track at
+     * @inner
+     */
+    setPlaybackRate(playbackRate: number): void;
     /**
      * Asks the node to end its track, which it then reports with a track end event
      * @returns {Promise<boolean>} Whether the node accepted it

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { TestContext } from 'node:test';
 
 import Player from '../src/lib/Player';
 import { NodeState } from '../src/lib/Node';
@@ -7,7 +8,7 @@ import { NodeState } from '../src/lib/Node';
 import type LavaShark from '../src/lib/LavaShark';
 import type Node from '../src/lib/Node';
 import type Track from '../src/lib/queue/Track';
-import type { UpdatePlayerOptions } from '../src/@types';
+import type { PlayerState, UpdatePlayerOptions } from '../src/@types';
 
 
 type UpdateCall = {
@@ -221,4 +222,73 @@ test('moveNode still moves the player when the old node is unreachable', async (
 
     assert.equal(player.node, to.node);
     assert.deepEqual(to.calls, [{ guildId: 'guild', options: { volume: 30 } }]);
+});
+
+
+/** A player that plays a three minute track, with a clock the test moves. */
+async function createPlayingPlayer(context: TestContext): Promise<{ player: Player, stub: StubNode }> {
+    context.mock.timers.enable({ apis: ['Date'] });
+    const stub = createStubNode('a');
+    const player = await createPlayer(stub);
+    player.queue.add({ encoded: 'encoded-track', isStream: false, isSeekable: true, duration: { value: 180_000 } } as unknown as Track);
+    await player.play();
+
+    return { player, stub };
+}
+
+test('the position follows the track, not the clock, under a timescale filter', async (context) => {
+    const { player } = await createPlayingPlayer(context);
+
+    // The node counts 10 s of playing, then the filter makes it go through the track twice as fast
+    context.mock.timers.tick(10_000);
+    await player.filters.setTimescale({ speed: 2 }).apply();
+    context.mock.timers.tick(1000);
+
+    assert.equal(player.exactPosition, 12_000);
+    player.update({ position: 14_000 } as PlayerState);
+    assert.equal(player.position, 18_000);
+
+    // And back to normal from there
+    await player.filters.clear();
+    player.update({ position: 16_000 } as PlayerState);
+    assert.equal(player.position, 20_000);
+});
+
+test('seek() and a new track count from the place they start at under a timescale filter', async (context) => {
+    const { player } = await createPlayingPlayer(context);
+    await player.filters.setTimescale({ speed: 2, rate: 1.5 }).apply();
+
+    await player.seek(60_000);
+    player.update({ position: 61_000 } as PlayerState);
+    assert.equal(player.position, 63_000);
+
+    player.queue.add({ encoded: 'next', isStream: false, duration: { value: 180_000 } } as unknown as Track);
+    // As when the node reports that the track has ended
+    player.current = null;
+    await player.play();
+    player.update({ position: 1000 } as PlayerState);
+    assert.equal(player.position, 3000);
+});
+
+test('a report from before a seek does not give a negative position', async (context) => {
+    const { player } = await createPlayingPlayer(context);
+    await player.filters.setTimescale({ speed: 2 }).apply();
+    await player.seek(60_000);
+
+    player.update({ position: 5000 } as PlayerState);
+
+    assert.equal(player.position, 0);
+});
+
+test('moveNode gives the new node the position in the track and counts from it', async (context) => {
+    const { player } = await createPlayingPlayer(context);
+    await player.filters.setTimescale({ speed: 2 }).apply();
+    player.update({ position: 10_000 } as PlayerState);
+    const to = createStubNode('to');
+
+    await player.moveNode(to.node);
+
+    assert.equal(to.calls[0].options.position, 20_000);
+    player.update({ position: 21_000 } as PlayerState);
+    assert.equal(player.position, 22_000);
 });

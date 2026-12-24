@@ -159,6 +159,8 @@ export default class Filters {
      * @returns The filters instance, for chaining calls
      */
     setLavaDSPXLowPass(options: LavaDSPXPassOptions | null): this;
+    /** How fast these filters play through a track: `1` without a timescale filter */
+    get playbackRate(): number;
     /**
      * Replaces all filters and sends them to the node
      * @param filters - The filters to set

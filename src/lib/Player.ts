@@ -61,7 +61,7 @@ export default class Player {
 
     public repeatMode: RepeatMode;
 
-    /** The position of the current track when the node last reported it or the player changed it, in milliseconds */
+    /** The position in the current track when the node last reported it or the player changed it, in milliseconds */
     public position: number;
 
     /** Whether the node is playing a track, a paused one included */
@@ -77,6 +77,10 @@ export default class Player {
     public moving: boolean;
 
     private positionTimestamp: number;
+    /** How fast the node goes through the track, which a timescale filter changes */
+    private playbackRate: number;
+    /** A place in the track and the position the node counts there; it counts the time it has played */
+    private anchor: { track: number, node: number };
     /** When the track the node plays is to end, if `play()` was told */
     private endTime?: number;
     private currentVolume: number;
@@ -138,6 +142,8 @@ export default class Player {
 
         this.position = 0;
         this.positionTimestamp = 0;
+        this.playbackRate = 1;
+        this.anchor = { track: 0, node: 0 };
         this.currentVolume = DEFAULT_VOLUME;
 
         this.playing = false;
@@ -165,13 +171,12 @@ export default class Player {
     }
 
     /**
-     * Gets the track position now, counting the time since `position` was taken
+     * Gets the position in the track now, counting the time since `position` was taken
      */
     get exactPosition(): number {
         if (this.paused || !this.playing) return this.position;
 
-        // The node counts how long it has played, which a timescale filter does not change
-        const position = this.position + (Date.now() - this.positionTimestamp);
+        const position = this.position + (Date.now() - this.positionTimestamp) * this.playbackRate;
 
         // A live stream has no end to stop at
         return this.current?.isStream ? position : Math.min(this.current?.duration.value ?? 0, position);
@@ -366,6 +371,7 @@ export default class Player {
             if (this.filters.enabled) {
                 update.filters = this.filters.payload;
             }
+            this.playbackRate = this.filters.enabled ? this.filters.playbackRate : 1;
 
             if (track) {
                 update.track = { encoded: track.encoded };
@@ -375,7 +381,7 @@ export default class Player {
 
                 if (this.paused) update.paused = true;
 
-                this.setPosition(update.position);
+                this.startPosition(update.position);
             }
 
             await this.node.rest.updatePlayer(this.guildId, update);
@@ -572,7 +578,7 @@ export default class Player {
             position
         });
 
-        this.setPosition(position);
+        this.startPosition(position);
     }
 
     /**
@@ -720,7 +726,7 @@ export default class Player {
                 if (!next) {
                     this.current = null;
                     this.playing = false;
-                    this.setPosition(0);
+                    this.startPosition(0);
                     return false;
                 }
 
@@ -785,7 +791,7 @@ export default class Player {
         this.skippedTrack = null;
         // Before the request: the node may report on the new track before it answers
         if (!options?.noReplace) {
-            this.setPosition(options?.startTime ?? 0);
+            this.startPosition(options?.startTime ?? 0);
             this.endTime = options?.endTime;
         }
 
@@ -800,6 +806,24 @@ export default class Player {
     private setPosition(position: number): void {
         this.position = position;
         this.positionTimestamp = Date.now();
+    }
+
+    /** The node starts to play at `position` of the track, and counts from there */
+    private startPosition(position: number): void {
+        this.anchor = { track: position, node: position };
+        this.setPosition(position);
+    }
+
+    /**
+     * Takes note of the speed that the filters the node was just given play the track at
+     * @inner
+     */
+    public setPlaybackRate(playbackRate: number): void {
+        const position = this.exactPosition;
+
+        this.anchor = { track: position, node: this.anchor.node + (position - this.anchor.track) / this.playbackRate };
+        this.playbackRate = playbackRate;
+        this.setPosition(position);
     }
 
     /**
@@ -930,7 +954,10 @@ export default class Player {
     public update(state: PlayerState): void {
         // Timed by this machine: the `time` of the node is by its clock, which may be off
         if ('position' in state) {
-            this.setPosition(state.position ?? 0);
+            const position = this.anchor.track + ((state.position ?? 0) - this.anchor.node) * this.playbackRate;
+
+            // A report from before a seek can be behind the place the node starts from
+            this.setPosition(Math.max(0, position));
         }
 
         if ('connected' in state) {

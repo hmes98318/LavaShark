@@ -40,6 +40,7 @@ function createFilters(): StubPlayer {
 
     const player = {
         guildId: 'guild',
+        setPlaybackRate: () => { },
         node: {
             rest: {
                 updatePlayer: async (guildId: string, options: UpdatePlayerOptions): Promise<void> => {

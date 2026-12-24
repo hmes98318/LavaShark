@@ -311,6 +311,13 @@ export default class Filters {
         return this.setPluginFilter('low-pass', options);
     }
 
+    /** How fast these filters play through a track: `1` without a timescale filter */
+    get playbackRate(): number {
+        const { speed = 1, rate = 1 } = this.options.timescale ?? {};
+
+        return speed * rate;
+    }
+
     /**
      * Replaces all filters and sends them to the node
      * @param filters - The filters to set
@@ -360,7 +367,15 @@ export default class Filters {
      * @throws {Error} If the node rejects the update
      */
     public async apply(): Promise<void> {
-        await this.player.node?.rest.updatePlayer(this.player.guildId, { filters: this.payload });
+        const node = this.player.node;
+
+        if (!node) return;
+
+        const filters = this.payload;
+        const playbackRate = this.playbackRate;
+
+        await node.rest.updatePlayer(this.player.guildId, { filters });
+        this.player.setPlaybackRate(playbackRate);
     }
 
     private setObjectFilter<K extends ObjectFilterKey>(key: K, options: NonNullable<BuiltInFilterOptions[K]> | null): this {
