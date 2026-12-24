@@ -147,3 +147,40 @@ client.on('messageCreate', async message => {
     }
 });
 ```
+
+### LavaDSPX 外掛濾鏡
+
+LavaShark 為 [LavaDSPX-Plugin](https://github.com/Devoxin/LavaDSPX-Plugin) 的濾鏡提供專用方法。請先在你的 Lavalink 節點安裝外掛，也就是加到 [`application.yml`](server-config.md) 的 `lavalink.plugins`：
+
+```yaml
+lavalink:
+  plugins:
+    - dependency: com.github.Devoxin:LavaDSPX-Plugin:{VERSION}
+      repository: https://jitpack.io
+```
+
+外掛的濾鏡名稱和 Lavalink 內建濾鏡不同：LavaDSPX 使用 `low-pass` 和 `high-pass`，Lavalink 內建的低通濾鏡則是 `lowPass`。
+
+```ts
+await player.filters
+    .setLavaDSPXNormalization({ maxAmplitude: 0.5, adaptive: true })
+    .setLavaDSPXEcho({ echoLength: 0.3, decay: 0.5 })
+    .setLavaDSPXHighPass({ cutoffFrequency: 80, boostFactor: 1.0 })
+    .setLavaDSPXLowPass({ cutoffFrequency: 16000, boostFactor: 1.0 })
+    .apply();
+```
+
+送給 Lavalink 的播放器更新內容如下：
+
+```json
+{
+  "filters": {
+    "pluginFilters": {
+      "normalization": { "maxAmplitude": 0.5, "adaptive": true },
+      "echo": { "echoLength": 0.3, "decay": 0.5 },
+      "high-pass": { "cutoffFrequency": 80, "boostFactor": 1.0 },
+      "low-pass": { "cutoffFrequency": 16000, "boostFactor": 1.0 }
+    }
+  }
+}
+```
