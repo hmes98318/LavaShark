@@ -62,6 +62,10 @@ const snapshot = [
     join(translations, `version-${version}.json`)
 ];
 
+// Ctrl-C or a timeout must not end the script before the removal below. The running npm gets the signal too, and its
+// failure leads there; a handler of our own is all it takes to stay alive for it.
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { });
+
 try {
     // `docs:version` only copies the English docs, so the translations have to be copied as well.
     run(website, 'docusaurus', '--', 'docs:version', version);
