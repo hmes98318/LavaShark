@@ -33,6 +33,12 @@ const SEARCH_PREFIXES: Record<SEARCH_SOURCE, string> = {
     soundcloud: 'scsearch:'
 };
 
+/**
+ * What a query starts with when it is not words to search for: a URL, or a lookup of a source that the
+ * node or one of its plugins (LavaSrc, for one) provides. Listed one by one, so `research: …` stays words.
+ */
+const NODE_IDENTIFIER = /^(?:https?:\/\/|ftts:\/\/|(?:yt|ytm|sc|sp|am|dz|ym|vk|td|qb|js)(?:search|isrc|rec):)/;
+
 export default class LavaShark extends EventEmitter {
     public clientId: string;
     public nodes: Node[];
@@ -315,8 +321,8 @@ export default class LavaShark extends EventEmitter {
 
     /**
      * Search by song name or use music URL
-     * @param {string} query - The query to search for
-     * @param {('youtube' | 'youtubemusic' | 'soundcloud')} [source=youtube] - The search source
+     * @param {string} query - Words to search for, a URL, or an identifier with a search prefix such as `spsearch:`
+     * @param {('youtube' | 'youtubemusic' | 'soundcloud')} [source=youtube] - Where words are searched
      * @returns {Promise<SearchResult>}
      */
     public async search(query: string, source: SEARCH_SOURCE = this.defaultSearchSource): Promise<SearchResult> {
@@ -339,7 +345,7 @@ export default class LavaShark extends EventEmitter {
             }
         }
 
-        if (!query.startsWith('https://') && !query.startsWith('http://')) {
+        if (!NODE_IDENTIFIER.test(query)) {
             query = `${SEARCH_PREFIXES[source] ?? SEARCH_PREFIXES.youtube}${query}`;
         }
 

@@ -63,6 +63,29 @@ test('a playlist carries its name and the sum of the durations', async () => {
     assert.equal(result.tracks.length, 2);
 });
 
+for (const [query, identifier] of [
+    ['never gonna', 'ytsearch:never gonna'],
+    ['https://example.com/track', 'https://example.com/track'],
+    ['spsearch:never gonna', 'spsearch:never gonna'],
+    ['ytmsearch:never gonna', 'ytmsearch:never gonna'],
+    ['dzisrc:GBARL9300135', 'dzisrc:GBARL9300135'],
+    ['sprec:mix:track:id', 'sprec:mix:track:id'],
+    ['ftts://hello', 'ftts://hello'],
+    ['research: a song', 'ytsearch:research: a song'],
+] as const) {
+    test(`search() asks the node for ${identifier} when given ${query}`, async () => {
+        const lavashark = createClient();
+        const asked: string[] = [];
+        lavashark.bestNode = async () => ({
+            rest: { loadTracks: async (value: string) => { asked.push(value); return { loadType: 'empty', data: {} }; } }
+        }) as unknown as Node;
+
+        await lavashark.search(query);
+
+        assert.deepEqual(asked, [identifier]);
+    });
+}
+
 test('decodeTrack returns the track with its details', async () => {
     const track = await createClient().decodeTrack('encoded-track');
 
