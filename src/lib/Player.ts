@@ -288,15 +288,16 @@ export default class Player {
     }
 
     /**
-     * Destroys the player
+     * Destroys the player. It is gone when this returns; the promise is for the node to have dropped it too.
+     * @returns {Promise<void>} Never rejects, a node that cannot be told is reported with `error`
      */
-    public destroy() {
+    public destroy(): Promise<void> {
         this.destroyed = true;
         this.disconnect();
 
         const node = this.node;
 
-        node?.rest.destroyPlayer(this.guildId)
+        const dropped = node?.rest.destroyPlayer(this.guildId)
             .catch((error) => {
                 this.lavashark.emit('error', node, new Error(`Failed to destroy player ${this.guildId} on node "${node.identifier}": ${error instanceof Error ? error.message : String(error)}`));
             });
@@ -306,6 +307,8 @@ export default class Player {
 
         this.lavashark.emit('playerDestroy', this);
         this.lavashark.emit('debug', `Player ${this.guildId} destroyed`);
+
+        return dropped ?? Promise.resolve();
     }
 
     /**

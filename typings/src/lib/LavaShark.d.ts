@@ -122,6 +122,13 @@ export default class LavaShark extends EventEmitter {
      */
     start(clientId: string): void;
     /**
+     * Ends everything this client runs: destroys the players, gives up the sessions of the nodes,
+     * disconnects them and stops the periodic check. Call it while the Discord gateway is still open,
+     * so that the players can leave their voice channels. `start()` connects again.
+     * @returns {Promise<void>} Never rejects, what fails is reported with `error`
+     */
+    shutdown(): Promise<void>;
+    /**
      * Handles voice state & voice server update packets
      * @param payload - The voice packet
      */

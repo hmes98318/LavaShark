@@ -25,6 +25,9 @@ export default class Node {
     private heartbeatTimer;
     /** Whether the node answered the last heartbeat */
     private isAlive;
+    private retryTimer?;
+    /** Set by `disconnect()`, so that the socket closing is not taken for a failure */
+    private isDisconnecting;
     private readonly lavashark;
     static checkOptions(options: NodeOptions): void;
     /**
@@ -53,7 +56,7 @@ export default class Node {
      */
     connect(): void;
     /**
-     * Disconnect from node
+     * Disconnect from node, without reconnecting on its own
      * @param {boolean} full - Fully disconnect the node. Removes it from the nodes list and stops the periodic reconnection
      */
     disconnect(full?: boolean): void;

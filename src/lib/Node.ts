@@ -59,6 +59,9 @@ export default class Node {
     private heartbeatTimer: NodeJS.Timeout;
     /** Whether the node answered the last heartbeat */
     private isAlive: boolean;
+    private retryTimer?: NodeJS.Timeout;
+    /** Set by `disconnect()`, so that the socket closing is not taken for a failure */
+    private isDisconnecting: boolean;
 
     private readonly lavashark: LavaShark;
 
@@ -158,6 +161,7 @@ export default class Node {
 
         this.packetQueue = [];
         this.isAlive = false;
+        this.isDisconnecting = false;
 
         this.rest = new RESTController(this);
         this.ws = null;
@@ -210,6 +214,8 @@ export default class Node {
     public connect() {
         if (this.state !== NodeState.DISCONNECTED) return;
 
+        clearTimeout(this.retryTimer);
+        this.isDisconnecting = false;
         ++this.retryAttempts;
 
         this.state = NodeState.CONNECTING;
@@ -240,10 +246,13 @@ export default class Node {
     }
 
     /**
-     * Disconnect from node
+     * Disconnect from node, without reconnecting on its own
      * @param {boolean} full - Fully disconnect the node. Removes it from the nodes list and stops the periodic reconnection
      */
     public disconnect(full: boolean = false) {
+        this.isDisconnecting = true;
+        clearTimeout(this.retryTimer);
+
         if (full && this.lavashark) this.lavashark.stopCheckNodeState(this.identifier);
         if (this.ws !== null) this.ws.close(1000, 'LavaShark: disconnect');
     }
@@ -519,7 +528,8 @@ export default class Node {
     }
 
     private error({ error, message }: ErrorEvent) {
-        if (message.includes('connect ECONNREFUSED')) return;
+        // Closing a socket that is still connecting raises an error
+        if (this.isDisconnecting || message.includes('connect ECONNREFUSED')) return;
         if (message.includes('401')) {
             this.retryAttempts = Infinity;
             this.lavashark.emit('error', this, new Error('Authentication failed!'));
@@ -536,7 +546,7 @@ export default class Node {
         this.ws?.removeAllListeners();
         this.ws = null;
 
-        if (wasClean) {
+        if (wasClean || this.isDisconnecting) {
             this.lavashark.emit('nodeDisconnect', this, code, reason);
             return;
         }
@@ -561,10 +571,11 @@ export default class Node {
 
         this.lavashark.emit('error', this, new Error(`WebSocket closed abnormally with code ${code}.`));
 
-        if (this.retryAttempts > (this.options.maxRetryAttempts ?? 10)) return;
+        // `disconnect()` may have been called while the players were moved
+        if (this.isDisconnecting || this.retryAttempts > (this.options.maxRetryAttempts ?? 10)) return;
 
         if (this.retryAttempts === 0) this.connect();
-        else setTimeout(() => this.connect(), this.options.retryAttemptsInterval ?? 5000);
+        else this.retryTimer = setTimeout(() => this.connect(), this.options.retryAttemptsInterval ?? 5000);
     }
 
     private pong(data: Buffer) {

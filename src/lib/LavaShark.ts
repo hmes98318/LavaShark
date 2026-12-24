@@ -397,6 +397,31 @@ export default class LavaShark extends EventEmitter {
     }
 
     /**
+     * Ends everything this client runs: destroys the players, gives up the sessions of the nodes,
+     * disconnects them and stops the periodic check. Call it while the Discord gateway is still open,
+     * so that the players can leave their voice channels. `start()` connects again.
+     * @returns {Promise<void>} Never rejects, what fails is reported with `error`
+     */
+    public async shutdown(): Promise<void> {
+        clearInterval(this.checkNodesStateTimer);
+        this.checkNodesStateTimer = undefined;
+
+        await Promise.all(Array.from(this.players.values(), player => player.destroy()));
+
+        await Promise.all(this.nodes.map(async (node) => {
+            // Lavalink would otherwise keep the session for `resumeTimeout`
+            if (node.state === NodeState.CONNECTED && node.options.resuming) {
+                await node.rest.updateSession(false).catch((error) => {
+                    this.emit('error', node, new Error(`Failed to end the session on node "${node.identifier}": ${error instanceof Error ? error.message : String(error)}`));
+                });
+            }
+
+            node.disconnect();
+            node.rest.sessionId = null;
+        }));
+    }
+
+    /**
      * Handles voice state & voice server update packets
      * @param payload - The voice packet
      */

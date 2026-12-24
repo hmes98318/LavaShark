@@ -939,3 +939,74 @@ test('a request to a node that does not answer is given up', async (context) => 
 
     await assert.rejects(node.rest.stats(50), { name: 'TimeoutError' });
 });
+
+/** Creates a client with one node at the given port that gives up retrying after a few quick attempts. */
+function createOfflineClient(port: number): { lavashark: LavaShark; node: Node; errors: Error[] } {
+    const lavashark = new LavaShark({
+        nodes: [{ hostname: '127.0.0.1', port, retryAttemptsInterval: 10, maxRetryAttempts: 3 }],
+        sendWS: () => { },
+        disabledSources: ['SPOTIFY', 'APPLE_MUSIC', 'DEEZER']
+    });
+    const errors: Error[] = [];
+    lavashark.on('error', (_node, error) => { errors.push(error); });
+    lavashark.clientId = 'client';
+
+    return { lavashark, node: lavashark.nodes[0], errors };
+}
+
+const sleep = (milliseconds: number) => new Promise(resolve => setTimeout(resolve, milliseconds));
+
+test('disconnect() cancels the next connection attempt', async () => {
+    const { node } = createOfflineClient(1);
+    node.connect();
+    while (node.state !== NodeState.DISCONNECTED) await flush();
+    // The close handler schedules the retry after it looked for a node to move the players to
+    await flush();
+
+    node.disconnect();
+    await sleep(50);
+
+    assert.equal(node.retryAttempts, 1);
+    assert.equal(node.state, NodeState.DISCONNECTED);
+});
+
+test('disconnect() while connecting is neither reported nor retried', async () => {
+    const { node, errors } = createOfflineClient(1);
+    node.connect();
+
+    node.disconnect();
+    await sleep(50);
+
+    assert.equal(node.retryAttempts, 1);
+    assert.deepEqual(errors, []);
+});
+
+test('shutdown() destroys the players, gives up the sessions and disconnects', async (context) => {
+    const server = new WebSocketServer({ port: 0 });
+    let connections = 0;
+    server.on('connection', () => { connections++; });
+    context.after(() => server.close());
+    await once(server, 'listening');
+
+    const { lavashark, node, errors } = createOfflineClient((server.address() as AddressInfo).port);
+    const requests: string[] = [];
+    lavashark.start('client');
+    while (node.state !== NodeState.CONNECTED) await sleep(5);
+    node.rest = {
+        sessionId: 'session',
+        updateSession: async (resuming: boolean) => { requests.push(`resuming ${resuming}`); },
+        destroyPlayer: async (guildId: string) => { requests.push(`destroy ${guildId}`); }
+    } as unknown as RESTController;
+    lavashark.createPlayer({ guildId: GUILD, voiceChannelId: 'voice' });
+    await flush();
+
+    await lavashark.shutdown();
+    while (node.state !== NodeState.DISCONNECTED) await sleep(5);
+    await sleep(50);
+
+    assert.deepEqual(requests, [`destroy ${GUILD}`, 'resuming false']);
+    assert.equal(lavashark.players.size, 0);
+    assert.equal(node.rest.sessionId, null);
+    assert.equal(connections, 1);
+    assert.deepEqual(errors, []);
+});

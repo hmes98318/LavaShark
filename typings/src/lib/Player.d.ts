@@ -117,9 +117,10 @@ export default class Player {
      */
     rejoin(): Promise<void>;
     /**
-     * Destroys the player
+     * Destroys the player. It is gone when this returns; the promise is for the node to have dropped it too.
+     * @returns {Promise<void>} Never rejects, a node that cannot be told is reported with `error`
      */
-    destroy(): void;
+    destroy(): Promise<void>;
     /**
      * @param {Node} node - The target node to move the player
      */
