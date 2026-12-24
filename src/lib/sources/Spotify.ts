@@ -98,8 +98,12 @@ export default class Spotify extends AbstractExternalSource {
     private readonly auth: string | null;
     private readonly market: string;
 
+    /** The anonymous token of the web player, and when to renew it */
     private token: string | null;
     private renewDate: number;
+    /** The token of the client credentials, and when to renew it */
+    private apiToken: string | null;
+    private apiRenewDate: number;
 
     private partnerAppVersion: string | null;
     private partnerQueryHashes: Map<string, string>;
@@ -118,6 +122,8 @@ export default class Spotify extends AbstractExternalSource {
 
         this.token = null;
         this.renewDate = 0;
+        this.apiToken = null;
+        this.apiRenewDate = 0;
         this.partnerAppVersion = null;
         this.partnerQueryHashes = new Map();
     }
@@ -147,10 +153,35 @@ export default class Spotify extends AbstractExternalSource {
         return null;
     }
 
-    public async getTrack(id: string): Promise<SearchResult> {
-        if (!this.auth) {
-            return this.getPartnerTrack(id);
+    /**
+     * Asks the official API when there are credentials for it. What it does not answer, as it refuses every
+     * request of an app whose owner has no Premium, is looked up without them.
+     */
+    private async lookUp(official: () => Promise<SearchResult>, anonymous: () => Promise<SearchResult>): Promise<SearchResult> {
+        if (!this.auth) return anonymous();
+
+        let reason: string | null | undefined;
+
+        try {
+            const result = await official();
+
+            if (result.loadType !== 'error') return result;
+
+            reason = result.exception?.message;
+        } catch (error) {
+            reason = String(error);
         }
+
+        this.lavashark.emit('debug', `[Spotify] Looking up without the credentials, the official API failed: ${reason}`);
+
+        return anonymous();
+    }
+
+    public async getTrack(id: string): Promise<SearchResult> {
+        return this.lookUp(() => this.getApiTrack(id), () => this.getPartnerTrack(id));
+    }
+
+    private async getApiTrack(id: string): Promise<SearchResult> {
 
         const res = await this.makeRequest<ISpotifyTrack>(`tracks/${id}`);
 
@@ -166,9 +197,10 @@ export default class Spotify extends AbstractExternalSource {
     }
 
     public async getAlbum(id: string): Promise<SearchResult> {
-        if (!this.auth) {
-            return this.getPartnerAlbum(id);
-        }
+        return this.lookUp(() => this.getApiAlbum(id), () => this.getPartnerAlbum(id));
+    }
+
+    private async getApiAlbum(id: string): Promise<SearchResult> {
 
         const unresolvedTracks: UnresolvedTrack[] = [];
 
@@ -217,9 +249,10 @@ export default class Spotify extends AbstractExternalSource {
     }
 
     public async getPlaylist(id: string): Promise<SearchResult> {
-        if (!this.auth) {
-            return this.getPartnerPlaylist(id);
-        }
+        return this.lookUp(() => this.getApiPlaylist(id), () => this.getPartnerPlaylist(id));
+    }
+
+    private async getApiPlaylist(id: string): Promise<SearchResult> {
 
         const unresolvedTracks: UnresolvedTrack[] = [];
 
@@ -270,9 +303,10 @@ export default class Spotify extends AbstractExternalSource {
     }
 
     public async getArtistTopTracks(id: string): Promise<SearchResult> {
-        if (!this.auth) {
-            return this.getPartnerArtistTopTracks(id);
-        }
+        return this.lookUp(() => this.getApiArtistTopTracks(id), () => this.getPartnerArtistTopTracks(id));
+    }
+
+    private async getApiArtistTopTracks(id: string): Promise<SearchResult> {
 
         const res = await this.makeRequest<{ tracks: ISpotifyTrack[] }>(`artists/${id}/top-tracks?market=${this.market}`);
 
@@ -688,12 +722,12 @@ export default class Spotify extends AbstractExternalSource {
     }
 
     private async makeRequest<T>(endpoint: string): Promise<T | SpotifyError> {
-        if (!this.token || this.renewDate === 0 || Date.now() > this.renewDate) await this.renewToken();
+        if (!this.apiToken || Date.now() > this.apiRenewDate) await this.getToken();
 
         const response = await request(`https://api.spotify.com/v1/${endpoint}`, {
             signal: AbortSignal.timeout(REQUEST_TIMEOUT),
             headers: {
-                Authorization: this.token as string,
+                Authorization: this.apiToken as string,
                 Referer: "https://open.spotify.com/",
                 Origin: "https://open.spotify.com",
             }
@@ -711,9 +745,6 @@ export default class Spotify extends AbstractExternalSource {
     }
 
     private async renewToken() {
-        // The official API refuses an anonymous token, so credentials have nothing to fall back to
-        if (this.auth) return this.getToken();
-
         try {
             await this.getAnonymousToken();
         } catch (error) {
@@ -908,8 +939,6 @@ export default class Spotify extends AbstractExternalSource {
      * The original code is licensed under the MIT License.
      */
     private async getAccessTokenUrl(): Promise<URL | string> {
-        if (this.auth) return "https://accounts.spotify.com/api/token?grant_type=client_credentials";
-
         const selectedSecret = await this.getNextSecret();
 
         if (!selectedSecret) {
@@ -1060,8 +1089,8 @@ export default class Spotify extends AbstractExternalSource {
             throw new Error(`Spotify gave no token for the client credentials: HTTP ${response.statusCode} ${error ?? ''}`);
         }
 
-        this.token = `${token_type} ${access_token}`;
-        this.renewDate = Date.now() + expires_in * 1000 - 5000;
+        this.apiToken = `${token_type} ${access_token}`;
+        this.apiRenewDate = Date.now() + expires_in * 1000 - 5000;
     }
 }
 

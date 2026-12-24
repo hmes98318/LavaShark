@@ -73,33 +73,60 @@ function mockCredentialApi(tokenReplies: Array<{ statusCode: number; data: objec
     return { sent };
 }
 
+/** Lets the source answer lookups without credentials by itself, and notes what it says about them. */
+function createFallbackSource(): { source: Spotify, messages: string[] } {
+    const messages: string[] = [];
+    const client = { emit: (_event: string, message: string) => messages.push(message), useISRC: false } as unknown as LavaShark;
+    const source = new Spotify(client, 'client', 'secret');
+    (source as unknown as { getPartnerTrack: () => Promise<unknown> }).getPartnerTrack = async () => ({ loadType: 'track', tracks: ['anonymous'] });
+
+    return { source, messages };
+}
+
 test('a token request that failed is made again', async () => {
     const { sent } = mockCredentialApi([
         { statusCode: 503, data: { error: 'server_error' } },
         { statusCode: 200, data: { token_type: 'Bearer', access_token: 'good', expires_in: 3600 } }
     ]);
-    const source = new Spotify(lavashark, 'client', 'secret');
+    const { source, messages } = createFallbackSource();
 
-    await assert.rejects(source.getTrack('id'), /HTTP 503 server_error/);
+    assert.deepEqual((await source.getTrack('id')).tracks, ['anonymous']);
     const result = await source.getTrack('id');
 
-    assert.equal(result.loadType, 'track');
+    assert.deepEqual(result.tracks.map(track => track.title), ['title']);
     assert.deepEqual(sent, ['Bearer good']);
+    assert.match(messages.join('\n'), /HTTP 503 server_error/);
 });
 
-test('a refusal that is not JSON is told as it is', async () => {
+test('a lookup that the official API refuses is made without the credentials', async () => {
     const agent = new MockAgent();
     agent.disableNetConnect();
     setGlobalDispatcher(agent);
     agent.get('https://api.spotify.com').intercept({ path: '/v1/tracks/id' })
         .reply(403, 'Active premium subscription required');
-    const source = new Spotify(lavashark, 'client', 'secret');
-    Object.assign(source, { token: 'Bearer token', renewDate: Date.now() + 60_000 });
+    let partnerToken = '';
+    agent.get('https://api-partner.spotify.com').intercept({ path: '/pathfinder/v1/query', method: 'POST' }).reply((options) => {
+        partnerToken = (options.headers as Record<string, string>).Authorization;
+
+        return { statusCode: 200, data: { data: { trackUnion: TRACK } } };
+    });
+    const messages: string[] = [];
+    const client = { emit: (_event: string, message: string) => messages.push(message), useISRC: false } as unknown as LavaShark;
+    const source = new Spotify(client, 'client', 'secret');
+    Object.assign(source, {
+        apiToken: 'Bearer official',
+        apiRenewDate: Date.now() + 60_000,
+        token: 'Bearer anonymous',
+        renewDate: Date.now() + 60_000,
+        partnerAppVersion: 'version',
+        partnerQueryHashes: new Map([['getTrack', 'a'.repeat(64)]])
+    });
 
     const result = await source.getTrack('id');
 
-    assert.equal(result.loadType, 'error');
-    assert.equal(result.exception?.message, 'SpotifyError: HTTP 403: Active premium subscription required');
+    assert.deepEqual(result.tracks.map(track => track.title), ['title']);
+    assert.equal(partnerToken, 'Bearer anonymous');
+    assert.match(messages.join('\n'), /HTTP 403: Active premium subscription required/);
 });
 
 const OLD_HASH = 'a'.repeat(64);

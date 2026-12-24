@@ -14,16 +14,29 @@ export default class Spotify extends AbstractExternalSource {
     private secretsCacheTime;
     private readonly auth;
     private readonly market;
+    /** The anonymous token of the web player, and when to renew it */
     private token;
     private renewDate;
+    /** The token of the client credentials, and when to renew it */
+    private apiToken;
+    private apiRenewDate;
     private partnerAppVersion;
     private partnerQueryHashes;
     constructor(lavashark: LavaShark, clientId?: string, clientSecret?: string, market?: string);
     loadItem(query: string): Promise<SearchResult | null>;
+    /**
+     * Asks the official API when there are credentials for it. What it does not answer, as it refuses every
+     * request of an app whose owner has no Premium, is looked up without them.
+     */
+    private lookUp;
     getTrack(id: string): Promise<SearchResult>;
+    private getApiTrack;
     getAlbum(id: string): Promise<SearchResult>;
+    private getApiAlbum;
     getPlaylist(id: string): Promise<SearchResult>;
+    private getApiPlaylist;
     getArtistTopTracks(id: string): Promise<SearchResult>;
+    private getApiArtistTopTracks;
     private getPartnerTrack;
     private getPartnerPlaylist;
     private getPartnerAlbum;

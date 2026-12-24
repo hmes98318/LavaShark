@@ -79,9 +79,9 @@ export type SEARCH_SOURCE = 'youtube' | 'youtubemusic' | 'soundcloud';
 export type UNRESOLVED_SOURCES = 'APPLE_MUSIC' | 'DEEZER' | 'SPOTIFY';
 
 /**
- * Credentials for the official Spotify Web API. Spotify requires the owner of the app to have a Premium
- * subscription and refuses every request otherwise. Spotify links work without credentials: leave the
- * `spotify` option out. An empty `clientId` or `clientSecret` does the same.
+ * Credentials for the official Spotify Web API. Spotify links work without them: leave the `spotify` option
+ * out, and an empty `clientId` or `clientSecret` does the same. Spotify requires the owner of the app to have
+ * a Premium subscription; what the official API refuses is looked up without the credentials.
  */
 export type SpotifyConfig = {
     clientId: string;
