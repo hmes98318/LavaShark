@@ -94,6 +94,7 @@ export default class Player {
     addTracks(tracks: Track | UnresolvedTrack | Array<Track | UnresolvedTrack>, requester: User): void;
     /**
      * Connects to the voice channel
+     * @throws {Error} If the player is destroyed, or no node is connected
      */
     connect(): Promise<void>;
     /**
@@ -113,6 +114,7 @@ export default class Player {
     rejoin(): Promise<void>;
     /**
      * Destroys the player. It is gone when this returns; the promise is for the node to have dropped it too.
+     * Does nothing when the player is destroyed already.
      * @returns {Promise<void>} Never rejects, a node that cannot be told is reported with `error`
      */
     destroy(): Promise<void>;
@@ -172,7 +174,7 @@ export default class Player {
      */
     stop(): Promise<boolean>;
     /**
-     * Seek to a specific position in the track
+     * Seek to a specific position in the track. A live stream and a track that cannot be sought are left alone.
      * @param {Number} position - The position to seek, in milliseconds
      */
     seek(position: number): Promise<void>;

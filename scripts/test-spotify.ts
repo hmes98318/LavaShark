@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { MockAgent, setGlobalDispatcher } from 'undici';
+
+import Spotify from '../src/lib/sources/Spotify';
+
+import type LavaShark from '../src/lib/LavaShark';
+
+
+const lavashark = { emit: () => true, useISRC: false } as unknown as LavaShark;
+
+/** A playlist entry; `null` stands for a track that Spotify has removed. */
+function entry(name: string | null): unknown {
+    return {
+        track: name && { name, artists: [{ name: 'artist' }], external_urls: { spotify: name }, duration_ms: 1000 }
+    };
+}
+
+/** Creates a source with credentials that serves the entries in pages of `size`. */
+function createPlaylistSource(entries: unknown[], size: number): Spotify {
+    const source = new Spotify(lavashark, 'client', 'secret');
+    let requests = 0;
+
+    (source as unknown as { makeRequest: (endpoint: string) => Promise<unknown> }).makeRequest = async (endpoint) => {
+        assert.ok(++requests <= entries.length, 'the paging does not end');
+
+        const offset = Number(/offset=(\d+)/.exec(endpoint)?.[1] ?? 0);
+        const page = { items: entries.slice(offset, offset + size), next: offset + size < entries.length ? 'more' : null };
+
+        return endpoint.includes('offset=') ? page : { name: 'playlist', tracks: page };
+    };
+
+    return source;
+}
+
+test('removed tracks do not move the pages of a playlist', async () => {
+    const source = createPlaylistSource(['a', null, 'c', 'd', null, null, 'g'].map(entry), 2);
+
+    const result = await source.getPlaylist('id');
+
+    assert.deepEqual(result.tracks.map(track => track.title), ['a', 'c', 'd', 'g']);
+});
+
+const OLD_HASH = 'a'.repeat(64);
+const NEW_HASH = 'b'.repeat(64);
+const TRACK = { name: 'title', uri: 'spotify:track:id', duration: { totalMilliseconds: 1000 } };
+
+/** Creates a source without credentials that knows an outdated query hash, and a mock of Spotify. */
+function createAnonymousSource(): { source: Spotify; agent: MockAgent } {
+    const agent = new MockAgent();
+    agent.disableNetConnect();
+    setGlobalDispatcher(agent);
+
+    const source = new Spotify(lavashark);
+    Object.assign(source, {
+        token: 'Bearer token',
+        renewDate: Date.now() + 60_000,
+        partnerAppVersion: 'old',
+        partnerQueryHashes: new Map([['getTrack', OLD_HASH]])
+    });
+
+    return { source, agent };
+}
+
+/** Lets the mock serve a web player that carries the new query hash. */
+function serveWebPlayer(agent: MockAgent): void {
+    const config = Buffer.from(JSON.stringify({ clientVersion: 'new' })).toString('base64');
+    const bundle = 'https://open.spotifycdn.com/cdn/build/web-player/web-player.abc123.js';
+
+    agent.get('https://open.spotify.com').intercept({ path: '/' })
+        .reply(200, `<script id="appServerConfig" type="text/plain">${config}</script><script src="${bundle}"></script>`);
+    agent.get('https://open.spotifycdn.com').intercept({ path: '/cdn/build/web-player/web-player.abc123.js' })
+        .reply(200, `"getTrack","query","${NEW_HASH}"`);
+}
+
+/** Lets the mock answer partner queries, and only knows the hashes that are given. */
+function servePartnerApi(agent: MockAgent, known: string[], times: number): string[] {
+    const asked: string[] = [];
+
+    agent.get('https://api-partner.spotify.com').intercept({ path: '/pathfinder/v1/query', method: 'POST' })
+        .reply((options) => {
+            const hash = JSON.parse(String(options.body)).extensions.persistedQuery.sha256Hash as string;
+            asked.push(hash);
+
+            // Spotify answers a query it does not know with a 401 and no body
+            return known.includes(hash)
+                ? { statusCode: 200, data: JSON.stringify({ data: { trackUnion: TRACK } }) }
+                : { statusCode: 401, data: '' };
+        })
+        .times(times);
+
+    return asked;
+}
+
+test('a query hash that Spotify no longer knows is loaded again', async () => {
+    const { source, agent } = createAnonymousSource();
+    serveWebPlayer(agent);
+    const asked = servePartnerApi(agent, [NEW_HASH], 2);
+
+    const result = await source.getTrack('id');
+
+    assert.equal(result.loadType, 'track');
+    assert.deepEqual(asked, [OLD_HASH, NEW_HASH]);
+});
+
+test('a query that keeps being rejected is retried once', async () => {
+    const { source, agent } = createAnonymousSource();
+    serveWebPlayer(agent);
+    const asked = servePartnerApi(agent, [], 2);
+
+    const result = await source.getTrack('id');
+
+    assert.equal(result.loadType, 'error');
+    assert.equal(asked.length, 2);
+});

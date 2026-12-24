@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import LavaShark from '../src/lib/LavaShark';
 import { NodeState } from '../src/lib/Node';
+import Track from '../src/lib/queue/Track';
 import { AbstractExternalSource } from '../src/lib/sources/AbstractExternalSource';
 
 import type Node from '../src/lib/Node';
@@ -65,6 +66,20 @@ test('decodeTrack returns the track with its details', async () => {
     assert.equal(track.encoded, 'encoded-track');
     assert.equal(track.title, 'title');
     assert.equal(track.duration.value, 1000);
+});
+
+test('a track takes its artwork from artworkUrl', () => {
+    const withArtwork = new Track({ ...TRACK, info: { ...TRACK.info, sourceName: 'soundcloud', artworkUrl: 'https://example.com/art.jpg' } });
+    const without = new Track({ ...TRACK, info: { ...TRACK.info, sourceName: 'soundcloud', artworkUrl: null } });
+
+    assert.equal(withArtwork.thumbnail, 'https://example.com/art.jpg');
+    assert.equal(without.thumbnail, null);
+});
+
+test('a live stream has no length', () => {
+    const track = new Track({ ...TRACK, info: { ...TRACK.info, isStream: true, isSeekable: false, length: 2 ** 63 } });
+
+    assert.deepEqual(track.duration, { value: 0, label: 'LIVE' });
 });
 
 test('addExternalSource accepts an external source only', async () => {

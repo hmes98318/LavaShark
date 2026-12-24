@@ -11,7 +11,7 @@ export default class Track {
     public readonly uri: string;
     public readonly title: string;
     public readonly author: string;
-    /** The length of the track; not meaningful for a live stream */
+    /** The length of the track; `0`, labelled `LIVE`, for a live stream */
     public readonly duration: Timestamp;
     /** The source manager of Lavalink that loaded the track */
     public readonly source: string;
@@ -35,13 +35,13 @@ export default class Track {
      */
     constructor(data: ITrack) {
         this.identifier = data.info.identifier;
-        if (data.info.thumbnail) this.thumbnailUrl = data.info.thumbnail;
+        if (data.info.artworkUrl) this.thumbnailUrl = data.info.artworkUrl;
         this.isSeekable = data.info.isSeekable;
         this.author = data.info.author;
-        this.duration = {
-            label: formatTime(data.info.length),
-            value: data.info.length
-        };
+        // Lavalink gives a live stream the largest number there is as its length
+        this.duration = data.info.isStream
+            ? { label: 'LIVE', value: 0 }
+            : { label: formatTime(data.info.length), value: data.info.length };
         this.isStream = data.info.isStream;
         this.source = data.info.sourceName ?? 'unknown';
         this.position = data.info.position;

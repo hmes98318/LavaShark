@@ -207,7 +207,8 @@ export default class Node {
         const weightedNullFramePenalty = (weightNullFramePenalty / totalWeight) * nullFramePenalty;
         const weightedCpuPenalty = (weightCpuPenalty / totalWeight) * cpuPenalty;
 
-        this.penalties = ~~((weightedPlayingPlayers + weightedDeficitFramePenalty + weightedNullFramePenalty + weightedCpuPenalty) * 100);
+        // Not cut to 32 bits: the penalty of lost frames gets large enough to wrap around to a small one
+        this.penalties = Math.round((weightedPlayingPlayers + weightedDeficitFramePenalty + weightedNullFramePenalty + weightedCpuPenalty) * 100);
     }
 
     /**

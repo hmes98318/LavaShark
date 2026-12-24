@@ -172,7 +172,10 @@ export default class Player {
 
         const elapsed = (Date.now() - this.positionTimestamp) * rate * speed;
 
-        return Math.min(this.current?.duration.value ?? 0, this.position + elapsed);
+        const position = this.position + elapsed;
+
+        // A live stream has no end to stop at
+        return this.current?.isStream ? position : Math.min(this.current?.duration.value ?? 0, position);
     }
 
     /**
@@ -188,6 +191,9 @@ export default class Player {
      */
     private async assignNode() {
         const node = await this.lavashark.bestNode();
+
+        // `destroy()` may have been called while the node was looked for
+        if (this.destroyed) return;
 
         this.node = node;
         this.lavashark.emit('debug', `Assigned node ${node.identifier} to player ${this.guildId}`);
@@ -210,6 +216,7 @@ export default class Player {
 
     /**
      * Connects to the voice channel
+     * @throws {Error} If the player is destroyed, or no node is connected
      */
     public async connect() {
         if (this.state !== ConnectionState.DISCONNECTED) return;
@@ -224,6 +231,9 @@ export default class Player {
             await this.assignNode();
         }
 
+        // Joining would leave the bot in the channel with no player, or take over from its successor
+        if (this.destroyed) throw new Error('The player is destroyed.');
+
         this.state = ConnectionState.CONNECTING;
         this.sendVoiceState();
 
@@ -234,6 +244,9 @@ export default class Player {
      * Disconnects from the voice channel
      */
     public disconnect() {
+        // A destroyed player has left already, and the guild may have a new one by now
+        if (this.destroyed) return;
+
         this.lavashark.sendWS(this.guildId, {
             op: 4,
             d: {
@@ -275,11 +288,14 @@ export default class Player {
 
     /**
      * Destroys the player. It is gone when this returns; the promise is for the node to have dropped it too.
+     * Does nothing when the player is destroyed already.
      * @returns {Promise<void>} Never rejects, a node that cannot be told is reported with `error`
      */
     public destroy(): Promise<void> {
-        this.destroyed = true;
+        if (this.destroyed) return Promise.resolve();
+
         this.disconnect();
+        this.destroyed = true;
 
         const node = this.node;
 
@@ -338,30 +354,36 @@ export default class Player {
         const track = this.current;
         this.moving = track !== null && this.playing;
 
-        if (this.voiceState.sessionId && this.voiceState.event) {
-            this.state = ConnectionState.CONNECTING;
+        try {
+            if (this.voiceState.sessionId && this.voiceState.event) {
+                this.state = ConnectionState.CONNECTING;
 
-            await this.sendVoiceUpdate();
+                await this.sendVoiceUpdate();
+            }
+
+            // The node starts with a fresh player, so the volume and filters are restored together with the track.
+            const update: UpdatePlayerOptions = { volume: this.volume };
+
+            if (this.filters.enabled) {
+                update.filters = this.filters.payload;
+            }
+
+            if (track) {
+                update.track = { encoded: track.encoded };
+                // A track that never started has no position, and a live stream none to return to
+                update.position = this.playing && !track.isStream ? this.position : 0;
+
+                if (this.paused) update.paused = true;
+
+                this.setPosition(update.position);
+            }
+
+            await this.node.rest.updatePlayer(this.guildId, update);
+        } catch (error) {
+            // No track start follows, so the next one is not to be taken for the restored track
+            this.moving = false;
+            throw error;
         }
-
-        // The node starts with a fresh player, so the volume and filters are restored together with the track.
-        const update: UpdatePlayerOptions = { volume: this.volume };
-
-        if (this.filters.enabled) {
-            update.filters = this.filters.payload;
-        }
-
-        if (track) {
-            update.track = { encoded: track.encoded };
-            // A track that never started has no position, and a live stream none to return to
-            update.position = this.playing && !track.isStream ? this.position : 0;
-
-            if (this.paused) update.paused = true;
-
-            this.setPosition(update.position);
-        }
-
-        await this.node.rest.updatePlayer(this.guildId, update);
 
         if (track) this.playing = true;
     }
@@ -519,11 +541,11 @@ export default class Player {
     }
 
     /**
-     * Seek to a specific position in the track
+     * Seek to a specific position in the track. A live stream and a track that cannot be sought are left alone.
      * @param {Number} position - The position to seek, in milliseconds
      */
     public async seek(position: number) {
-        if (!this.playing || !this.current || !this.current.isSeekable) return;
+        if (!this.playing || !this.current || !this.current.isSeekable || this.current.isStream) return;
         if (typeof position !== 'number') {
             throw new TypeError('Position must be a number');
         }

@@ -7,7 +7,7 @@ export default class Track {
     readonly uri: string;
     readonly title: string;
     readonly author: string;
-    /** The length of the track; not meaningful for a live stream */
+    /** The length of the track; `0`, labelled `LIVE`, for a live stream */
     readonly duration: Timestamp;
     /** The source manager of Lavalink that loaded the track */
     readonly source: string;

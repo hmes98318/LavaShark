@@ -6,8 +6,7 @@ export type PlaylistInfo = {
 
 export type TrackInfo = {
     identifier: string;
-    thumbnail?: string;
-    artworkUrl?: string;
+    artworkUrl?: string | null;
     isrc?: string;
     isSeekable: boolean;
     author: string;

@@ -891,6 +891,92 @@ test('a voice update that cannot be sent is reported as an error', async () => {
     assert.equal(emitted(events, 'error').length, 1);
 });
 
+/** Records what the player asks Discord for. */
+function recordGateway(player: Player): Array<{ d: { channel_id: string | null } }> {
+    const sent: Array<{ d: { channel_id: string | null } }> = [];
+    const lavashark = (player as unknown as { lavashark: LavaShark }).lavashark;
+    lavashark.sendWS = (_guildId: string, payload: unknown) => { sent.push(payload as typeof sent[number]); };
+
+    return sent;
+}
+
+test('a destroyed player leaves the player that replaced it alone', async () => {
+    const { node, player } = await createFixture();
+    const lavashark = (player as unknown as { lavashark: LavaShark }).lavashark;
+    let dropped = 0;
+    node.rest.destroyPlayer = async () => { dropped++; };
+    const sent = recordGateway(player);
+    await player.destroy();
+    const successor = new Player(lavashark, { guildId: GUILD, voiceChannelId: 'voice' });
+    lavashark.players.set(GUILD, successor);
+    sent.length = 0;
+
+    await player.destroy();
+    player.disconnect();
+    await assert.rejects(player.connect(), /destroyed/);
+
+    assert.equal(lavashark.players.get(GUILD), successor);
+    assert.equal(dropped, 1);
+    assert.deepEqual(sent, []);
+});
+
+test('a player destroyed while it connects does not join', async () => {
+    const { node, player } = await createFixture();
+    node.rest.destroyPlayer = async () => { };
+    const sent = recordGateway(player);
+    player.node = null;
+
+    const connecting = player.connect();
+    await player.destroy();
+
+    await assert.rejects(connecting, /destroyed/);
+    assert.deepEqual(sent.filter(payload => payload.d.channel_id !== null), []);
+});
+
+test('a restore that failed does not silence the next track', async () => {
+    const { node, player, events, respond } = await createFixture();
+    startPlaying(player, createStubTrack('current'), [createStubTrack('next')]);
+    failUpdates(respond);
+    await assert.rejects(player.restore(), /fetch failed/);
+    respond.to = () => { };
+
+    sendTrackEnd(node, 'finished');
+    await flush();
+    sendEvent(node, { type: 'TrackStartEvent' });
+
+    assert.equal(emitted(events, 'trackStart').length, 1);
+});
+
+test('a node that loses more frames has a higher penalty', async () => {
+    const { node } = await createFixture();
+    // A node that is not connected has no penalty to compare
+    node.state = NodeState.CONNECTED;
+    (node as unknown as { ws: object }).ws = {};
+    const penalties = [0, 100, 500, 1000, 3000].map((deficit) => {
+        node.stats = { playingPlayers: 1, cpu: { systemLoad: 0.5 }, frameStats: { deficit, nulled: 0 } } as Node['stats'];
+        (node as unknown as { calcPenalties: () => void }).calcPenalties();
+        return node.totalPenalties;
+    });
+
+    assert.deepEqual(penalties, [...penalties].sort((a, b) => a - b));
+    assert.equal(new Set(penalties).size, penalties.length);
+});
+
+test('a live stream is timed without a length and cannot be sought', async (context) => {
+    const { player, updates } = await createFixture();
+    context.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+    const stream = { encoded: 'stream', isStream: true, isSeekable: false, duration: { value: 0, label: 'LIVE' } } as unknown as Track;
+    player.queue.add(stream);
+    await player.play();
+    updates.length = 0;
+
+    context.mock.timers.tick(5000);
+    await player.seek(1000);
+
+    assert.equal(player.exactPosition, 5000);
+    assert.deepEqual(updates, []);
+});
+
 test('setVoiceChannel rejects when the channel cannot be joined', async () => {
     const { player } = await createFixture();
     (player as unknown as { lavashark: { sendWS: () => void } }).lavashark.sendWS = () => { throw new Error('gateway closed'); };

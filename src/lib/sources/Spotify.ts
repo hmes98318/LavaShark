@@ -187,15 +187,18 @@ export default class Spotify extends AbstractExternalSource {
         }
 
         let next = res.tracks.next !== null;
+        // What Spotify has listed so far, removed tracks included, which are not in `unresolvedTracks`
+        let offset = res.tracks.items.length;
 
         while (next && unresolvedTracks.length < 400) {
-            res = await this.makeRequest<ISpotifyAlbumTracks>(`albums/${id}/tracks?offset=${unresolvedTracks.length}&limit=50`);
+            res = await this.makeRequest<ISpotifyAlbumTracks>(`albums/${id}/tracks?offset=${offset}&limit=50`);
 
             if (res instanceof SpotifyError) {
                 return this.handleErrorResult(res);
             }
 
-            next = res.next !== null;
+            offset += res.items.length;
+            next = res.next !== null && res.items.length > 0;
 
             for (const it of res.items) {
                 unresolvedTracks.push(this.buildTrack(it));
@@ -235,15 +238,18 @@ export default class Spotify extends AbstractExternalSource {
         }
 
         let next = res.tracks.next !== null;
+        // What Spotify has listed so far, removed tracks included, which are not in `unresolvedTracks`
+        let offset = res.tracks.items.length;
 
         while (next && unresolvedTracks.length < 400) {
-            res = await this.makeRequest<ISpotifyPlaylistTracks>(`playlists/${id}/tracks?offset=${unresolvedTracks.length}`);
+            res = await this.makeRequest<ISpotifyPlaylistTracks>(`playlists/${id}/tracks?offset=${offset}`);
 
             if (res instanceof SpotifyError) {
                 return this.handleErrorResult(res);
             }
 
-            next = res.next !== null;
+            offset += res.items.length;
+            next = res.next !== null && res.items.length > 0;
 
             for (const it of res.items) {
                 if (it.track === null) continue;
@@ -500,7 +506,8 @@ export default class Spotify extends AbstractExternalSource {
 
     private async makePartnerRequest(
         operationName: string,
-        variables: JsonObject
+        variables: JsonObject,
+        canReloadHash = true
     ): Promise<JsonObject | SpotifyError> {
         try {
             if (!this.token || this.renewDate === 0 || Date.now() > this.renewDate) {
@@ -533,7 +540,15 @@ export default class Spotify extends AbstractExternalSource {
                     })
                 }
             );
-            const payload = await response.body.json() as IPartnerApiResponse;
+            const body = await response.body.text();
+
+            // A query hash that Spotify no longer knows gets a 401 with no body, or this error
+            if (canReloadHash && (response.statusCode === 401 || body.includes('PersistedQueryNotFound'))) {
+                this.partnerQueryHashes.clear();
+                return this.makePartnerRequest(operationName, variables, false);
+            }
+
+            const payload = (body ? JSON.parse(body) : {}) as IPartnerApiResponse;
 
             if (payload.errors?.length) {
                 const message = payload.errors
