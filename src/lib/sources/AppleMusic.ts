@@ -102,7 +102,7 @@ interface IItunesLookupResponse {
 }
 
 export default class AppleMusic extends AbstractExternalSource {
-    public static readonly APPLE_MUSIC_REGEX = /^(?:https?:\/\/|)?(?:music\.)?apple\.com\/(?<storefront>[a-z]{2})\/(?<type>album|playlist|artist|music-video)(?:\/[^/]+)?\/(?<id>[^/?]+)(?:\?i=(?<albumtrackid>\d+))?/;
+    public static readonly APPLE_MUSIC_REGEX = /^(?:https?:\/\/|)?(?:music\.)?apple\.com\/(?<storefront>[a-z]{2})\/(?<type>album|playlist|artist|music-video|song)(?:\/[^/]+)?\/(?<id>[^/?]+)(?:\?i=(?<albumtrackid>\d+))?/;
     private static readonly RENEW_URL = 'https://music.apple.com';
     private static readonly SCRIPTS_REGEX = /<script\b[^>]*\bsrc=["'](?<endpoint>\/assets\/index[^"']+\.js)["'][^>]*>/g;
     private static readonly TOKEN_REGEX = /const \w{2}="(?<token>ey[\w.-]+)"/;
@@ -129,6 +129,9 @@ export default class AppleMusic extends AbstractExternalSource {
         const storefront = appleMusicMatch.groups['storefront'];
 
         switch (appleMusicMatch.groups['type']) {
+            case 'song': {
+                return this.getTrack(appleMusicMatch.groups['id'], storefront);
+            }
             case 'music-video': {
                 return this.getMusicVideo(appleMusicMatch.groups['id'], storefront);
             }

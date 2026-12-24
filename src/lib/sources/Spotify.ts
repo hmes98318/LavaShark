@@ -285,7 +285,7 @@ export default class Spotify extends AbstractExternalSource {
         return {
             loadType: 'playlist',
             playlistInfo: {
-                name: `${res.tracks[0].artists.find(a => a.id === id)?.name ?? ''} Top Tracks`,
+                name: `${res.tracks[0]?.artists.find(a => a.id === id)?.name ?? ''} Top Tracks`,
                 duration: tracks.reduce((acc, curr) => acc + curr.duration.value, 0),
                 selectedTrack: 0
             },

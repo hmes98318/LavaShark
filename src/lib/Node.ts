@@ -486,7 +486,9 @@ export default class Node {
                 break;
             }
             case 'playerUpdate': {
-                this.lavashark.players.get(payload.guildId)?.update(payload.state);
+                const player = this.lavashark.players.get(payload.guildId);
+                // The node a player has left can still report on it
+                if (player?.node === this) player.update(payload.state);
                 break;
             }
             case 'event': {

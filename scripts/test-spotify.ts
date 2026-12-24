@@ -42,6 +42,16 @@ test('removed tracks do not move the pages of a playlist', async () => {
     assert.deepEqual(result.tracks.map(track => track.title), ['a', 'c', 'd', 'g']);
 });
 
+test('an artist without top tracks gives an empty playlist', async () => {
+    const source = new Spotify(lavashark, 'client', 'secret');
+    (source as unknown as { makeRequest: () => Promise<unknown> }).makeRequest = async () => ({ tracks: [] });
+
+    const result = await source.getArtistTopTracks('id');
+
+    assert.equal(result.loadType, 'playlist');
+    assert.deepEqual(result.tracks, []);
+});
+
 const OLD_HASH = 'a'.repeat(64);
 const NEW_HASH = 'b'.repeat(64);
 const TRACK = { name: 'title', uri: 'spotify:track:id', duration: { totalMilliseconds: 1000 } };

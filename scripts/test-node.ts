@@ -977,6 +977,40 @@ test('a live stream is timed without a length and cannot be sought', async (cont
     assert.deepEqual(updates, []);
 });
 
+test('a player update of a node the player has left is ignored', async () => {
+    const { node, player } = await createFixture();
+    player.position = 30_000;
+    player.node = {} as Node;
+
+    (node as unknown as { message: (event: { data: string }) => void }).message({
+        data: JSON.stringify({ op: 'playerUpdate', guildId: GUILD, state: { time: Date.now(), position: 0, connected: false } })
+    });
+
+    assert.equal(player.position, 30_000);
+});
+
+test('a skip that the node refuses keeps the queue', async () => {
+    const { player, respond } = await createFixture();
+    const queued = ['b', 'c', 'd'].map(createStubTrack);
+    startPlaying(player, createStubTrack('a'), queued);
+    failUpdates(respond);
+
+    assert.equal(await player.skip(3), false);
+    assert.deepEqual(player.queue.tracks, queued);
+});
+
+test('self mute and self deaf set before connecting are sent when it connects', async () => {
+    const { player } = await createFixture();
+    const sent = recordGateway(player);
+
+    player.setSelfMute(true);
+    player.setSelfDeaf(true);
+    assert.deepEqual(sent, []);
+    await player.connect();
+
+    assert.deepEqual(sent.map(payload => payload.d), [{ guild_id: GUILD, channel_id: 'voice', self_mute: true, self_deaf: true }]);
+});
+
 test('setVoiceChannel rejects when the channel cannot be joined', async () => {
     const { player } = await createFixture();
     (player as unknown as { lavashark: { sendWS: () => void } }).lavashark.sendWS = () => { throw new Error('gateway closed'); };

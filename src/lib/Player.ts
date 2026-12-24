@@ -498,14 +498,19 @@ export default class Player {
 
         if (!this.playing) return false;
 
-        // The playing track is the first one skipped, the rest come from the queue
+        // The playing track is the first one skipped, the rest come from the queue. They leave it before
+        // the request, because the node can report the end of the track before it answers.
+        const skipped = this.queue.tracks.slice(0, amount - 1);
         this.queue.skipNTracks(amount - 1);
 
         this.skippedTrack = this.current;
 
         const isSkipped = await this.endTrack();
 
-        if (!isSkipped) this.skippedTrack = null;
+        if (!isSkipped) {
+            this.skippedTrack = null;
+            this.queue.tracks.unshift(...skipped);
+        }
 
         return isSkipped;
     }
@@ -828,10 +833,11 @@ export default class Player {
     public setSelfDeaf(state: boolean) {
         if (typeof state !== 'boolean') throw new TypeError('state must be a boolean');
 
-        if (this.selfDeaf !== state && this.state !== ConnectionState.DISCONNECTED) {
-            this.selfDeaf = state;
-            this.sendVoiceState();
-        }
+        if (this.selfDeaf === state) return;
+
+        this.selfDeaf = state;
+        // A player that is not in a channel sends it when it joins
+        if (this.state !== ConnectionState.DISCONNECTED) this.sendVoiceState();
     }
 
     /**
@@ -841,10 +847,11 @@ export default class Player {
     public setSelfMute(state: boolean) {
         if (typeof state !== 'boolean') throw new TypeError('state must be a boolean');
 
-        if (this.selfMute !== state && this.state !== ConnectionState.DISCONNECTED) {
-            this.selfMute = state;
-            this.sendVoiceState();
-        }
+        if (this.selfMute === state) return;
+
+        this.selfMute = state;
+        // A player that is not in a channel sends it when it joins
+        if (this.state !== ConnectionState.DISCONNECTED) this.sendVoiceState();
     }
 
     /**

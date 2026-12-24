@@ -77,6 +77,13 @@ export default class LavaShark extends EventEmitter {
             throw new TypeError('LavaSharkOptions.nodes must contain at least one node');
         }
 
+        // Nodes are told apart, reconnected and removed by this
+        const identifiers = options.nodes.map(node => node.id ?? node.hostname);
+
+        if (new Set(identifiers).size !== identifiers.length) {
+            throw new TypeError('LavaSharkOptions.nodes must have unique identifiers: set `id` for nodes that share a hostname');
+        }
+
         if (!options.sendWS || typeof options.sendWS !== 'function') {
             throw new TypeError('LavaSharkOptions.sendWS must be a function');
         }
@@ -319,9 +326,18 @@ export default class LavaShark extends EventEmitter {
         }
 
         for (const externalSource of this.externalSources) {
-            const loadRes = await externalSource.loadItem(query);
+            try {
+                const loadRes = await externalSource.loadItem(query);
 
-            if (loadRes) return loadRes;
+                if (loadRes) return loadRes;
+            } catch (error) {
+                // A failed lookup is a result, the same as when Lavalink cannot load something
+                return {
+                    loadType: 'error',
+                    tracks: [],
+                    exception: { message: String(error), severity: 'suspicious', cause: '' }
+                };
+            }
         }
 
         if (!query.startsWith('https://') && !query.startsWith('http://')) {
@@ -459,7 +475,7 @@ export default class LavaShark extends EventEmitter {
                 throw new Error('Assertion failed. The Player does not have a node.');
             }
 
-            this.emit('debug', `Received voiceServerUpdate from discord gateway for player ${player.guildId}. Endpoint: ${player.voiceState.event.endpoint}. Token: ${player.voiceState.event.token}`);
+            this.emit('debug', `Received voiceServerUpdate from discord gateway for player ${player.guildId}. Endpoint: ${player.voiceState.event.endpoint}`);
 
             if (player.voiceState.sessionId) {
                 player.refreshVoice();

@@ -4,9 +4,11 @@ import { test } from 'node:test';
 import LavaShark from '../src/lib/LavaShark';
 import { NodeState } from '../src/lib/Node';
 import Track from '../src/lib/queue/Track';
+import AppleMusic from '../src/lib/sources/AppleMusic';
 import { AbstractExternalSource } from '../src/lib/sources/AbstractExternalSource';
 
 import type Node from '../src/lib/Node';
+import type Player from '../src/lib/Player';
 import type { ITrack, LoadTracksResult, SearchResult } from '../src/@types';
 
 
@@ -80,6 +82,64 @@ test('a live stream has no length', () => {
     const track = new Track({ ...TRACK, info: { ...TRACK.info, isStream: true, isSeekable: false, length: 2 ** 63 } });
 
     assert.deepEqual(track.duration, { value: 0, label: 'LIVE' });
+});
+
+test('nodes that would share an identifier are refused', () => {
+    const node = { hostname: 'localhost', port: 2333 };
+
+    assert.throws(() => new LavaShark({ nodes: [node, { ...node, port: 2334 }], sendWS: () => { } }), /unique/);
+    assert.throws(() => new LavaShark({ nodes: [{ ...node, id: 'a' }, { ...node, id: 'a' }], sendWS: () => { } }), /unique/);
+    assert.equal(new LavaShark({ nodes: [{ ...node, id: 'a' }, { ...node, id: 'b' }], sendWS: () => { } }).nodes.length, 2);
+});
+
+test('the voice token is not part of a debug message', () => {
+    const lavashark = createClient();
+    const messages: string[] = [];
+    lavashark.on('debug', (message) => messages.push(message));
+    lavashark.players.set('guild', { guildId: 'guild', node: {}, voiceState: {} } as unknown as Player);
+
+    lavashark.handleVoiceUpdate({
+        op: 0, t: 'VOICE_SERVER_UPDATE',
+        d: { guild_id: 'guild', token: 'secret-voice-token', endpoint: 'endpoint' }
+    });
+
+    assert.ok(messages.some(message => message.includes('endpoint')));
+    assert.ok(!messages.some(message => message.includes('secret-voice-token')));
+});
+
+test('a music source that throws gives a failed search', async () => {
+    class BrokenSource extends AbstractExternalSource {
+        public async loadItem(): Promise<SearchResult> {
+            throw new SyntaxError('Unexpected token');
+        }
+    }
+
+    const lavashark = createClient();
+    lavashark.addExternalSource(new BrokenSource(lavashark));
+
+    assert.deepEqual(await lavashark.search('query'), {
+        loadType: 'error',
+        tracks: [],
+        exception: { message: 'SyntaxError: Unexpected token', severity: 'suspicious', cause: '' }
+    });
+});
+
+test('an Apple Music song link loads that song', async () => {
+    const lavashark = new LavaShark({
+        nodes: [{ hostname: 'localhost', port: 2333 }],
+        sendWS: () => { },
+        disabledSources: ['SPOTIFY', 'DEEZER']
+    });
+    const found: SearchResult = { loadType: 'track', tracks: [] };
+    const asked: string[][] = [];
+    const source = (lavashark as unknown as { externalSources: AppleMusic[] }).externalSources[0];
+    source.getTrack = async (id, storefront) => {
+        asked.push([id, storefront]);
+        return found;
+    };
+
+    assert.equal(await lavashark.search('https://music.apple.com/us/song/name/1440857781'), found);
+    assert.deepEqual(asked, [['1440857781', 'us']]);
 });
 
 test('addExternalSource accepts an external source only', async () => {
